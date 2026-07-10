@@ -131,7 +131,7 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: "", // Removed text for cleaner kids UI
+        title: widget.activity.title,
         themeColor: const Color(0xFF2F9E44), // Forest Green
       ),
       body: IgnorePointer(
