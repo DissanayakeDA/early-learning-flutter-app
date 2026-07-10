@@ -152,7 +152,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: "",
+        title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
       body: IgnorePointer(
