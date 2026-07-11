@@ -36,17 +36,11 @@ class _VesakCountingGameState extends State<VesakCountingGame>
   final AudioPlayer _audioPlayer = MediaFocus.voicePlayer();
 
   Future<void> _playAudio(String path) async {
-    try {
-      await _audioPlayer.stop();
-      await ThemeSounds.stop();
-      if (ThemeSounds.isEnglish) {
-        await ThemeSounds.play(path);
-        return;
-      }
-      await _audioPlayer.play(AppAssets.audioSource(path));
-    } catch (e) {
-      debugPrint("Error playing audio $path: $e");
-    }
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
   }
 
   final int targetCount = 5;
@@ -77,13 +71,21 @@ class _VesakCountingGameState extends State<VesakCountingGame>
         alignments.add(Alignment(ax, ay));
       }
 
+      final firstAlign = alignments.isNotEmpty ? alignments[0] : Alignment.center;
       showAvuruduTeacherGuide(
         context,
+        action: AvuruduGuideAction.tap,
         guideType: TeacherGuideType.pointer,
-        start: alignments.isNotEmpty ? alignments[0] : Alignment.center,
-        end: alignments.isNotEmpty ? alignments.last : Alignment.center,
-        targets: alignments,
+        start: firstAlign,
+        end: firstAlign,
+        targets: [firstAlign],
       );
+
+      Future.delayed(const Duration(milliseconds: 2000), () {
+        if (mounted && _countedLanterns.isEmpty) {
+          _tapLantern(0);
+        }
+      });
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;

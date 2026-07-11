@@ -31,13 +31,11 @@ class _VesakSortingGameState extends State<VesakSortingGame>
   final AudioPlayer _audioPlayer = MediaFocus.voicePlayer();
 
   Future<void> _playAudio(String path) async {
-    try {
-      await _audioPlayer.stop();
-      await ThemeSounds.stop();
-      await _audioPlayer.play(AppAssets.audioSource(path));
-    } catch (e) {
-      debugPrint("Error playing audio $path: $e");
-    }
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
   }
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;

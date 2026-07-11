@@ -52,17 +52,21 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      const firstAlign = Alignment(-0.45, -0.12);
       showAvuruduTeacherGuide(
         context,
+        action: AvuruduGuideAction.tap,
         guideType: TeacherGuideType.pointer,
-        start: const Alignment(-0.45, -0.12),
-        end: const Alignment(0.45, 0.32),
-        targets: const [
-          Alignment(-0.45, -0.12),
-          Alignment(0.0, 0.10),
-          Alignment(0.45, 0.32),
-        ],
+        start: firstAlign,
+        end: firstAlign,
+        targets: const [firstAlign],
       );
+
+      Future.delayed(const Duration(milliseconds: 2000), () {
+        if (mounted && _countedGifts.isEmpty) {
+          _tapGift(0);
+        }
+      });
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;

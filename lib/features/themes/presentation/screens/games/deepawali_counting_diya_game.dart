@@ -50,18 +50,21 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
     ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      const firstAlign = Alignment(-0.55, 0.05);
       showAvuruduTeacherGuide(
         context,
-        guideType: TeacherGuideType.hand,
-        start: const Alignment(-0.55, 0.05),
-        end: const Alignment(0.0, 0.05),
-        targets: const [
-          Alignment(-0.55, 0.05),
-          Alignment(-0.18, 0.05),
-          Alignment(0.18, 0.05),
-          Alignment(0.55, 0.05),
-        ],
+        action: AvuruduGuideAction.tap,
+        guideType: TeacherGuideType.pointer,
+        start: firstAlign,
+        end: firstAlign,
+        targets: const [firstAlign],
       );
+
+      Future.delayed(const Duration(milliseconds: 2000), () {
+        if (mounted && _count == 0) {
+          _onItemTapped(0);
+        }
+      });
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
