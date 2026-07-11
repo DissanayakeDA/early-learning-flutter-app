@@ -69,7 +69,7 @@ class _PhotoAnswerCardState extends State<PhotoAnswerCard>
     final emoji = widget.label.split(' ').last;
     final text = hasImage
         ? widget.label
-        : widget.label.replaceAll(RegExp(r'[^\w\s\u0D80-\u0DFF]'), '').trim();
+        : widget.label.replaceAll(RegExp(r'[^\w\s\u0B80-\u0BFF\u0D80-\u0DFF]'), '').trim();
 
     return GestureDetector(
       onTapDown: _onTapDown,

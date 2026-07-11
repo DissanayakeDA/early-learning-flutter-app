@@ -17,13 +17,24 @@ class MathDub {
   MathDub._();
 
   static bool _playedIntermediate = false;
-  static void resetIntermediate() => _playedIntermediate = false;
+  static bool _playedWrongVoice = false;
+  static void resetIntermediate() {
+    _playedIntermediate = false;
+    _playedWrongVoice = false;
+  }
+
+  static Future<void> _playWrongOnce(Future<void> Function() playVoice) async {
+    if (_playedWrongVoice) return;
+    _playedWrongVoice = true;
+    await playVoice();
+  }
 
   static bool get _isTamil => AppLanguageScope.code == 'ta';
   static bool get _isEnglish => AppLanguageScope.code == 'en';
 
   static Future<void> _tts(String text) async {
     isSpeaking.value = true;
+    isQuizSpeaking.value = true;
     try {
       await EnglishTts.speakAndWait(text);
     } finally {
@@ -45,6 +56,7 @@ class MathDub {
 
   static Future<void> _ttsTamilWait(String text) async {
     isSpeaking.value = true;
+    isQuizSpeaking.value = true;
     try {
       final tts = await _getTamilTts();
       final completer = Completer<void>();
@@ -82,6 +94,7 @@ class MathDub {
 
   static Future<void> _play(String fileName) async {
     isSpeaking.value = true;
+    isQuizSpeaking.value = true;
     try {
       await _player.stop();
       try { await EnglishTts.stop(); } catch (_) {}
@@ -93,6 +106,7 @@ class MathDub {
   /// for clips that don't live under `images/math-func/audio/`.
   static Future<void> _playFullPath(String assetPath) async {
     isSpeaking.value = true;
+    isQuizSpeaking.value = true;
     try {
       await _player.stop();
       try { await EnglishTts.stop(); } catch (_) {}
@@ -100,9 +114,22 @@ class MathDub {
     } catch (_) {}
   }
 
+  static Future<void> _playFullPathAndWait(String assetPath) async {
+    isSpeaking.value = true;
+    isQuizSpeaking.value = true;
+    try {
+      await _player.stop();
+      try { await EnglishTts.stop(); } catch (_) {}
+      final done = _player.onPlayerComplete.first;
+      await _player.play(AppAssets.audioSource(assetPath));
+      await done;
+    } catch (_) {}
+  }
+
   /// Play a Sinhala clip but skip the first [ms] milliseconds (breath noise).
   static Future<void> _playSkip(String fileName, {int ms = 500}) async {
     isSpeaking.value = true;
+    isQuizSpeaking.value = true;
     try {
       await _player.stop();
       await _player.play(AppAssets.audioSource('images/math-func/audio/$fileName'));
@@ -112,6 +139,7 @@ class MathDub {
 
   static Future<void> _playTamil(String fileName) async {
     isSpeaking.value = true;
+    isQuizSpeaking.value = true;
     try {
       await _player.stop();
       await _player.play(AppAssets.audioSource('images/math-func/audio-tamil/activities/$fileName'));
@@ -120,8 +148,22 @@ class MathDub {
     }
   }
 
+  static Future<void> _playTamilAndWait(String fileName) async {
+    isSpeaking.value = true;
+    isQuizSpeaking.value = true;
+    try {
+      await _player.stop();
+      final done = _player.onPlayerComplete.first;
+      await _player.play(AppAssets.audioSource('images/math-func/audio-tamil/activities/$fileName'));
+      await done;
+    } catch (e) {
+      debugPrint('MathDub: Tamil audio failed for $fileName: $e');
+    }
+  }
+
   static Future<void> _playAndWait(String fileName) async {
     isSpeaking.value = true;
+    isQuizSpeaking.value = true;
     try {
       await _player.stop();
       final done = _player.onPlayerComplete.first;
@@ -132,6 +174,7 @@ class MathDub {
 
   static Future<void> _playSkipAndWait(String fileName, {int ms = 500}) async {
     isSpeaking.value = true;
+    isQuizSpeaking.value = true;
     try {
       await _player.stop();
       final done = _player.onPlayerComplete.first;
@@ -144,6 +187,7 @@ class MathDub {
 
   static Future<void> playNewVoice(String fileName) async {
     isSpeaking.value = true;
+    isQuizSpeaking.value = true;
     try {
       await _player.stop();
       try { await EnglishTts.stop(); } catch (_) {}
@@ -151,10 +195,32 @@ class MathDub {
     } catch (_) {}
   }
 
+  static Future<void> playNewVoiceAndWait(String fileName) async {
+    isSpeaking.value = true;
+    isQuizSpeaking.value = true;
+    try {
+      await _player.stop();
+      try { await EnglishTts.stop(); } catch (_) {}
+      final done = _player.onPlayerComplete.first;
+      await _player.play(AppAssets.audioSource('assets/images/new/$fileName'));
+      await done;
+    } catch (_) {}
+  }
+
   static Future<void> playItemVoice(String id) {
     if (_isEnglish) return _tts(_kEnglishItemNames[id] ?? id);
     if (_isTamil) return _playFullPath('images/new/tamil/${_kTamilItemAudio[id] ?? '$id-tamil'}.mp3');
 
+    return playNewVoice(_itemVoiceFileName(id));
+  }
+
+  static Future<void> playItemVoiceAndWait(String id) {
+    if (_isEnglish) return _tts(_kEnglishItemNames[id] ?? id);
+    if (_isTamil) return _playFullPathAndWait('images/new/tamil/${_kTamilItemAudio[id] ?? '$id-tamil'}.mp3');
+    return playNewVoiceAndWait(_itemVoiceFileName(id));
+  }
+
+  static String _itemVoiceFileName(String id) {
     String filename;
     switch (id) {
       case 'banana':
@@ -169,7 +235,7 @@ class MathDub {
       default:
         filename = '$id.mp4';
     }
-    return playNewVoice(filename);
+    return filename;
   }
 
   static const Map<String, String> _kEnglishItemNames = {
@@ -251,9 +317,9 @@ class MathDub {
       : _play('biscuit-quiz.wav');
   }
 
-  static Future<void> wrongBiscuit() =>
+  static Future<void> wrongBiscuit() => _playWrongOnce(() =>
       _isEnglish ? _tts("Let's try again. Where are more biscuits?")
-      : _isTamil ? _playTamil('try-again.mp3') : _play('wrong-biscuit.wav');
+      : _isTamil ? _playTamil('try-again.mp3') : _play('wrong-biscuit.wav'));
 
   static Future<void> biscuitEnd() =>
       _isEnglish ? _tts('Very good! This plate has more biscuits.')
@@ -273,9 +339,17 @@ class MathDub {
       : _playFullPath('images/new/new_fruitsort.mp3');
   }
 
-  static Future<void> wrongFruitSmall() =>
+  static Future<void> fruitVegQuizAndWait() {
+    isQuizSpeaking.value = true;
+    resetIntermediate();
+    return _isEnglish ? _tts('Sort the fruits into the red basket and the vegetables into the green basket!')
+      : _isTamil ? _playFullPathAndWait('images/new/tamil/fruit-veg-sort-tamil.mp3')
+      : _playFullPathAndWait('images/new/new_fruitsort.mp3');
+  }
+
+  static Future<void> wrongFruitSmall() => _playWrongOnce(() =>
       _isEnglish ? _tts("Let's try again. This goes in the other basket.")
-      : _isTamil ? _playTamil('try-again.mp3') : _play('wrong-fruit-small.wav');
+      : _isTamil ? _playTamil('try-again.mp3') : _play('wrong-fruit-small.wav'));
 
   static Future<void> veryGoodEnd() =>
       _isEnglish ? _tts('Very good! You sorted the fruits and vegetables correctly.')
@@ -295,9 +369,9 @@ class MathDub {
       : _play('big-small-quiz.wav');
   }
 
-  static Future<void> wrongBigSmall() =>
+  static Future<void> wrongBigSmall() => _playWrongOnce(() =>
       _isEnglish ? _tts("Let's look again. Is this big or small?")
-      : _isTamil ? _playTamil('try-again.mp3') : _play('wrong-big-small.wav');
+      : _isTamil ? _playTamil('try-again.mp3') : _play('wrong-big-small.wav'));
 
   static Future<void> bigSmallEnd() =>
       _isEnglish ? _tts('Very good! You sorted big and small things correctly.')
@@ -323,9 +397,9 @@ class MathDub {
 
   // ── Common feedback ─────────────────────────────────────────────────
 
-  static Future<void> tryAgain() =>
+  static Future<void> tryAgain() => _playWrongOnce(() =>
       _isEnglish ? _tts("Let's try again!")
-      : _isTamil ? _playTamil('try-again.mp3') : _play('try-again.wav');
+      : _isTamil ? _playTamil('try-again.mp3') : _play('try-again.wav'));
 
   static Future<void> goodContinue() async {
     if (_playedIntermediate) return;
@@ -364,9 +438,9 @@ class MathDub {
       _isEnglish ? _tts('Very good! Seven mangoes!')
       : _isTamil ? _playTamil('very-good.mp3') : _play('dub/dub_123.wav');
 
-  static Future<void> countMangoWrong() =>
+  static Future<void> countMangoWrong() => _playWrongOnce(() =>
       _isEnglish ? _tts("Let's count again.")
-      : _isTamil ? _playTamil('try-again.mp3') : _play('dub/dub_124.wav');
+      : _isTamil ? _playTamil('try-again.mp3') : _play('dub/dub_124.wav'));
 
   static Future<void> partialCorrect() async {
     if (_playedIntermediate) return;
@@ -406,9 +480,9 @@ class MathDub {
       : _isTamil ? _playTamil('good-continue.mp3') : _play('dub/dub_131.wav');
   }
 
-  static Future<void> patternContinueWrong() =>
+  static Future<void> patternContinueWrong() => _playWrongOnce(() =>
       _isEnglish ? _tts("Let's look again. Check the pattern.")
-      : _isTamil ? _playTamil('try-again.mp3') : _playSkip('dub/dub_132.wav');
+      : _isTamil ? _playTamil('try-again.mp3') : _playSkip('dub/dub_132.wav'));
 
   static Future<void> patternFixQuiz() {
     isQuizSpeaking.value = true;
@@ -421,9 +495,9 @@ class MathDub {
       _isEnglish ? _tts('Great! You fixed the broken pattern.')
       : _isTamil ? _playTamil('very-good.mp3') : _play('dub/dub_106.wav');
 
-  static Future<void> patternFixWrong() =>
+  static Future<void> patternFixWrong() => _playWrongOnce(() =>
       _isEnglish ? _tts("Let's choose the right shape for the pattern to continue.")
-      : _isTamil ? _playTamil('try-again.mp3') : _play('dub/dub_107.wav');
+      : _isTamil ? _playTamil('try-again.mp3') : _play('dub/dub_107.wav'));
 
   static Future<void> patternCreateQuiz() {
     isQuizSpeaking.value = true;
@@ -436,9 +510,9 @@ class MathDub {
       _isEnglish ? _tts('Very good! You created a beautiful pattern.')
       : _isTamil ? _playTamil('very-good.mp3') : _play('dub/dub_79.wav');
 
-  static Future<void> patternCreateWrong() =>
+  static Future<void> patternCreateWrong() => _playWrongOnce(() =>
       _isEnglish ? _tts("That's not a pattern. Place them one after another.")
-      : _isTamil ? _playTamil('if-pattern-incorrect.mp3') : _play('one-more-time.wav');
+      : _isTamil ? _playTamil('if-pattern-incorrect.mp3') : _play('one-more-time.wav'));
 
   static Future<void> matchNumberQuiz() {
     isQuizSpeaking.value = true;
@@ -451,9 +525,9 @@ class MathDub {
       _isEnglish ? _tts('Very good! The number matches the bananas.')
       : _isTamil ? _playTamil('very-good.mp3') : _play('dub/dub_144.wav');
 
-  static Future<void> matchNumberWrong() =>
+  static Future<void> matchNumberWrong() => _playWrongOnce(() =>
       _isEnglish ? _tts("Let's count again. Pick the basket with the right number.")
-      : _isTamil ? _playTamil('try-again.mp3') : _playSkip('dub/dub_145.wav');
+      : _isTamil ? _playTamil('try-again.mp3') : _playSkip('dub/dub_145.wav'));
 
   static Future<void> sortByColorIntroThenQuiz() async {
     isQuizSpeaking.value = true;
@@ -486,9 +560,9 @@ class MathDub {
       _isEnglish ? _tts('Very good! You sorted by color correctly.')
       : _isTamil ? _playTamil('very-good.mp3') : _play('dub/dub_114.wav');
 
-  static Future<void> sortByColorWrong() =>
+  static Future<void> sortByColorWrong() => _playWrongOnce(() =>
       _isEnglish ? _tts("Let's look again. What color is this?")
-      : _isTamil ? _playTamil('try-again.mp3') : _play('dub/dub_124.wav');
+      : _isTamil ? _playTamil('try-again.mp3') : _play('dub/dub_124.wav'));
 
   static Future<void> sortByShapeQuiz() {
     isQuizSpeaking.value = true;
@@ -508,9 +582,9 @@ class MathDub {
       _isEnglish ? _tts('Very good! You sorted by shape correctly.')
       : _isTamil ? _playTamil('very-good.mp3') : _play('dub/dub_141.wav');
 
-  static Future<void> sortByShapeWrong() =>
+  static Future<void> sortByShapeWrong() => _playWrongOnce(() =>
       _isEnglish ? _tts("Let's try again. Find the same shape.")
-      : _isTamil ? _playTamil('try-again.mp3') : _playSkip('dub/dub_140.wav');
+      : _isTamil ? _playTamil('try-again.mp3') : _playSkip('dub/dub_140.wav'));
 
   static Future<void> roundShapeIntroThenQuiz() async {
     isQuizSpeaking.value = true;
@@ -550,9 +624,9 @@ class MathDub {
       _isEnglish ? _tts('Very good!')
       : _isTamil ? _playTamil('very-good.mp3') : _play('very-good-end.wav');
 
-  static Future<void> roundShapeWrong() =>
+  static Future<void> roundShapeWrong() => _playWrongOnce(() =>
       _isEnglish ? _tts("Let's look again. Find the round shape.")
-      : _isTamil ? _playTamil('try-again.mp3') : _playSkip('dub/dub_62.wav');
+      : _isTamil ? _playTamil('try-again.mp3') : _playSkip('dub/dub_62.wav'));
 
   static Future<void> positionUnderQuiz() {
     isQuizSpeaking.value = true;
@@ -565,9 +639,9 @@ class MathDub {
       _isEnglish ? _tts('Very good! The cat is under the table.')
       : _isTamil ? _playTamil('very-good.mp3') : _play('dub/dub_88.wav');
 
-  static Future<void> positionUnderWrong() =>
+  static Future<void> positionUnderWrong() => _playWrongOnce(() =>
       _isEnglish ? _tts("Let's try again. Under means below the table.")
-      : _isTamil ? _playTamil('try-again.mp3') : _play('dub/dub_89.wav');
+      : _isTamil ? _playTamil('try-again.mp3') : _play('dub/dub_89.wav'));
 
   static Future<void> catOnTableQuiz() {
     isQuizSpeaking.value = true;

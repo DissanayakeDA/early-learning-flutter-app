@@ -205,7 +205,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
     while (MathDub.isSpeaking.value) {
       await Future.delayed(const Duration(milliseconds: 100));
     }
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (mounted) {
       _showCompletionPopup();
     }
@@ -319,12 +319,14 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
                 ),
               ),
             ),
-            if (!_completed)
-              DragPathHint(
-                fromKey: _firstSourceKey,
-                toKey: _firstSlotKey,
-                visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && _slots.every((slot) => slot == null),
-              ),
+            DragPathHint(
+              fromKey: _firstSourceKey,
+              toKey: _firstSlotKey,
+              visible: !_completed &&
+                  _introVoiceEnded &&
+                  !MathDub.isQuizSpeaking.value &&
+                  _slots.every((slot) => slot == null),
+            ),
           ],
         ),
       ),

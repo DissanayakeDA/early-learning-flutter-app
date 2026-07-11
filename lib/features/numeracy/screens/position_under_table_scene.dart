@@ -333,14 +333,15 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
                 ],
               ),
             )),
-            if (!_completed && !_stepCompleted)
-              DragPathHint(
-                fromKey: _catKey,
-                toKey: _dropTargetKey,
-                visible: _introVoiceEnded &&
-                    !MathDub.isQuizSpeaking.value &&
-                    !_hasInteracted,
-              ),
+            DragPathHint(
+              fromKey: _catKey,
+              toKey: _dropTargetKey,
+              visible: !_completed &&
+                  !_stepCompleted &&
+                  _introVoiceEnded &&
+                  !MathDub.isQuizSpeaking.value &&
+                  !_hasInteracted,
+            ),
           ],
         ),
       ),

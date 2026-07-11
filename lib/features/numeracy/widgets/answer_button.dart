@@ -7,12 +7,21 @@ class AnswerButton extends StatefulWidget {
     required this.number,
     required this.onTap,
     this.enabled = true,
+    this.dimmed,
     super.key,
   });
 
   final int number;
   final VoidCallback onTap;
+
+  /// Whether tapping is allowed at all.
   final bool enabled;
+
+  /// Whether to render the greyed-out/dimmed look. Defaults to mirroring
+  /// [enabled] (the original behavior), but callers that only want to block
+  /// taps — e.g. while a voice is playing — without visually disabling the
+  /// button can pass `dimmed: false` alongside `enabled: false`.
+  final bool? dimmed;
 
   @override
   State<AnswerButton> createState() => _AnswerButtonState();
@@ -33,21 +42,22 @@ class _AnswerButtonState extends State<AnswerButton> {
   Widget build(BuildContext context) {
     final int number = widget.number;
     final VoidCallback onTap = widget.onTap;
-    final color = widget.enabled ? _colors[(number - 1) % _colors.length] : Colors.grey;
+    final bool dimmed = widget.dimmed ?? !widget.enabled;
+    final color = dimmed ? Colors.grey : _colors[(number - 1) % _colors.length];
     return GestureDetector(
       onTap: widget.enabled ? onTap : null,
       onTapDown: widget.enabled ? (_) => _setPressed(true) : null,
       onTapUp: widget.enabled ? (_) => _setPressed(false) : null,
       onTapCancel: widget.enabled ? () => _setPressed(false) : null,
       child: AnimatedOpacity(
-        opacity: widget.enabled ? 1.0 : 0.5,
+        opacity: dimmed ? 0.5 : 1.0,
         duration: const Duration(milliseconds: 150),
         child: AnimatedScale(
           scale: _pressed ? 0.9 : 1.0,
           duration: const Duration(milliseconds: 110),
           curve: Curves.easeOut,
           child: HoverFloat(
-            amplitude: widget.enabled ? 3 : 0,
+            amplitude: dimmed ? 0 : 3,
             duration: const Duration(milliseconds: 2000),
             delay: Duration(milliseconds: number * 150),
             child: FittedBox(

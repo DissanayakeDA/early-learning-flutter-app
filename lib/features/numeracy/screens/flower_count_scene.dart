@@ -165,7 +165,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
     while (MathDub.isSpeaking.value) {
       await Future.delayed(const Duration(milliseconds: 100));
     }
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (mounted) {
       _showCompletionPopup();
     }
@@ -394,7 +394,12 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
 
   Widget _buildAnswerButtons() {
     final bool allClicked = _isAwake.every((awake) => awake);
-    final bool enabled = allClicked && _introVoiceEnded && !MathDub.isQuizSpeaking.value;
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
+    final bool enabled = allClicked && !voiceActive;
+    // Grey out only while counting isn't finished — once all flowers are
+    // tapped, keep the normal colors even while a voice is playing; just
+    // block the tap (via `enabled`) until it ends.
+    final bool dimmed = !allClicked;
     return Padding(
       padding: const EdgeInsets.fromLTRB(28, 10, 28, 0),
       child: Stack(
@@ -403,7 +408,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
         children: [
           Container(
             height: 110,
-            decoration: mathCardDecoration(borderColor: enabled ? _kThemeColor : Colors.grey),
+            decoration: mathCardDecoration(borderColor: dimmed ? Colors.grey : _kThemeColor),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -413,6 +418,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
                         number: n,
                         onTap: () => _onAnswer(n),
                         enabled: enabled,
+                        dimmed: dimmed,
                       ),
                     ))
                 .toList(),

@@ -37,6 +37,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
   @override
   void initState() {
     super.initState();
+    SelDub.isSpeaking.addListener(_onSelSpeakingChanged);
     SystemChrome.setPreferredOrientations(const [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     _attempt = SelAttempt(activityId: 'SEL_SHARE_TOY_001', ageBand: '3-5', concepts: ['emotion_recognition', 'sharing', 'turn_taking']);
     _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
@@ -142,8 +143,14 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
     if (mounted) setState(() => _narrationActive = false);
   }
 
+  void _onSelSpeakingChanged() {
+    if (mounted) setState(() {});
+  }
+
+
   @override
   void dispose() {
+    SelDub.isSpeaking.removeListener(_onSelSpeakingChanged);
     SelDub.stopAll();
     _sparkleCtrl.dispose();
     super.dispose();
@@ -178,7 +185,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
   }
 
   /// Plays the correct-answer end voice, then auto-advances to the next
-  /// scene 3 seconds after it finishes — no manual "next" tap required.
+  /// scene 0.5 seconds after it finishes — no manual "next" tap required.
   Future<void> _playEndVoiceThenAdvance() async {
     if (_isEnglish) {
       await SelDub.englishSpeakAndWait('Very good! Amali is sad.');
@@ -188,7 +195,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
       await SelDub.playFileAndWait('feelings-q1ans.mp3');
     }
     if (!mounted) return;
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     _goToNext();
   }
@@ -256,7 +263,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 24.0),
                   child: IgnorePointer(
-                    ignoring: _narrationActive,
+                    ignoring: _narrationActive || SelDub.isSpeaking.value,
                     child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       _buildEmojiCard(_happy.current, '\u{1F604}', false),
                       const SizedBox(width: 24),
