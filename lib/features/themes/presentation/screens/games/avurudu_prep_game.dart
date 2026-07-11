@@ -51,8 +51,8 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
 
       final filename = path.split('/').last;
       final Set<String> physicalThemeSounds = {
+        'avurudu_prep_walls_painted.mp3',
         'avurudu_prep_door_painted.mp3',
-        'avurudu_prep_roof_painted.mp3',
       };
       
       final bool isPhysical = physicalThemeSounds.contains(filename);
@@ -1311,7 +1311,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                             } else if (_stage == 3) {
                               if (_paintStep == 1) {
                                 _playAudio(
-                                    'audio/themes/avurudu_prep_roof_painted.mp3');
+                                    'audio/themes/avurudu_prep_paint_start.mp3');
                               } else if (_paintStep == 2) {
                                 _playAudio(
                                     'audio/themes/avurudu_prep_walls_painted.mp3');
@@ -1474,7 +1474,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                       _selectedColor = null;
                                                     });
                                                     _playAudio(
-                                                        'audio/themes/avurudu_prep_door_painted.mp3');
+                                                        'audio/themes/avurudu_prep_walls_painted.mp3');
                                                   };
                                                 } else if (_paintStep == 2) {
                                                   correctColorForStep =
@@ -1491,7 +1491,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                       _selectedColor = null;
                                                     });
                                                     _playAudio(
-                                                        'audio/themes/avurudu_prep_walls_painted.mp3');
+                                                        'audio/themes/avurudu_prep_door_painted.mp3');
                                                   };
                                                 } else if (_paintStep == 3) {
                                                   correctColorForStep =
