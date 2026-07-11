@@ -15,7 +15,6 @@ import 'avurudu_prep_game.dart';
 import 'eid_drawing_game.dart';
 import 'eid_moon_game.dart';
 import 'eid_mosque_game.dart';
-import 'eid_charity_game.dart';
 import 'eid_iftar_game.dart';
 
 import 'eid_shadow_game.dart';
@@ -47,7 +46,6 @@ import 'deepawali_decorate_diya_game.dart';
 import 'deepawali_drawing_rangoli_game.dart';
 import 'deepawali_finding_diya_game.dart';
 import 'deepawali_finding_star_game.dart';
-import 'deepawali_greeting_card_game.dart';
 
 import 'deepawali_memory_game.dart';
 import 'deepawali_pattern_game.dart';
@@ -91,8 +89,6 @@ Widget getGameScreen(ThemeActivity activity, ThemeModule module) {
       return EidMoonGame(activity: activity, module: module);
     case 'eid_mosque':
       return EidMosqueGame(activity: activity, module: module);
-    case 'eid_charity':
-      return EidCharityGame(activity: activity, module: module);
     case 'eid_deeds':
     case 'eid_iftar':
       return EidIftarGame(activity: activity, module: module);
@@ -169,8 +165,6 @@ Widget getGameScreen(ThemeActivity activity, ThemeModule module) {
       return DeepawaliDrawingRangoliGame(activity: activity, module: module);
     case 'deepawali_decorate_diya':
       return DeepawaliDecorateDiyaGame(activity: activity, module: module);
-    case 'deepawali_sharing':
-      return DeepawaliGreetingCardGame(activity: activity, module: module);
     default:
       return AvuruduKohaGame(activity: activity, module: module);
   }

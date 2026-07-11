@@ -376,8 +376,6 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         return '🌙';
       case 'eid_mosque':
         return '✨';
-      case 'eid_charity':
-        return '🪙';
       case 'eid_deeds':
         return '🤲';
       case 'eid_iftar':
@@ -455,8 +453,6 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         return '🖍️';
       case 'deepawali_decorate_diya':
         return '🎉';
-      case 'deepawali_sharing':
-        return '💖';
 
       default:
         return '⭐';
@@ -494,8 +490,6 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         return 'assets/icons/theme/Eid/eid_moon.png';
       case 'eid_mosque':
         return 'assets/icons/theme/Eid/eid_mosque.png';
-      case 'eid_charity':
-        return 'assets/icons/theme/Eid/eid_charity.png';
       case 'eid_deeds':
         return 'assets/icons/theme/Eid/eid_deeds.png';
       case 'eid_iftar':
@@ -555,7 +549,6 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         return 'assets/icons/theme/Deepawali/deepawali_sweet_tray.png';
       case 'deepawali_finding_star':
         return 'assets/icons/theme/Deepawali/deepawali_stars.png';
-      case 'deepawali_sharing':
       case 'deepawali_greeting_card':
         return 'assets/icons/theme/Deepawali/deepawali_greeting_card.png';
 

@@ -28,7 +28,7 @@ class _EidIftarGameState extends State<EidIftarGame>
   bool _isNarrating = true;
   final Set<String> _droppedItems = {};
   bool _showError = false;
-  String _errorMsg = '';
+  final String _errorMsg = '';
 
   final List<Map<String, dynamic>> _iftarFoods = [
     {
@@ -80,12 +80,11 @@ class _EidIftarGameState extends State<EidIftarGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/themes/eid_iftar_prompt.mp3');
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
-    Future.delayed(const Duration(seconds: 8), () {
-      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final duration = await ThemeSounds.playPrompt('audio/themes/eid_iftar_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
     });
 
     _stars = List.generate(60, (_) => _StarParticle(_rng));
@@ -217,16 +216,25 @@ class _EidIftarGameState extends State<EidIftarGame>
     // Spaced horizontally: dates at index 0, water at index 1, sweets at index 2
     final startX = (fromIndex - 1.0) * 0.6;
 
+    final Alignment endAlign;
+    if (nextId == 'dates') {
+      endAlign = const Alignment(-0.68, 0.38);
+    } else if (nextId == 'water') {
+      endAlign = const Alignment(0.68, 0.26);
+    } else {
+      endAlign = const Alignment(0.0, 0.12);
+    }
+
     return Positioned.fill(
       child: AvuruduTeacherGuideOverlay(
         key: ValueKey(nextId),
         action: AvuruduGuideAction.drag,
         guideType: TeacherGuideType.hand,
         start: Alignment(startX, 0.72),
-        end: const Alignment(0.0, -0.10),
+        end: endAlign,
         targets: [
           Alignment(startX, 0.72),
-          const Alignment(0.0, -0.10),
+          endAlign,
         ],
       ),
     );
@@ -575,47 +583,9 @@ _speechText,
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         child: _isCompleted
-            ? Stack(
-                children: [
-                  AutoNavigateOverlay(
-                      activity: widget.activity, module: widget.module),
-                  ScaleTransition(
-                    scale: _successAnim,
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => AvuruduCompletionScreen(
-                                completedActivity: widget.activity,
-                                module: widget.module,
-                              ),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.star_rounded, size: 24),
-                        label: const Text(
-                          'නියමයි! ඊළඟට යමු 🎉',
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFFD700),
-                          foregroundColor: const Color(0xFF1A0A4E),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          elevation: 8,
-                          shadowColor:
-                              const Color(0xFFFFD700).withValues(alpha: 0.5),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+            ? AutoNavigateOverlay(
+                activity: widget.activity,
+                module: widget.module,
               )
             : Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,

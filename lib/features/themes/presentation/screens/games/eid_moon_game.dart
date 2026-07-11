@@ -71,7 +71,7 @@ class _EidMoonGameState extends State<EidMoonGame>
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
@@ -81,13 +81,11 @@ class _EidMoonGameState extends State<EidMoonGame>
           Alignment(0.04, -0.56),
         ],
       );
-    });
-    ThemeSounds.play('audio/themes/eid_moon_prompt.mp3');
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
-    Future.delayed(const Duration(seconds: 8), () {
-      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+
+      final duration = await ThemeSounds.playPrompt('audio/themes/eid_moon_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
     });
 
     _glowCtrl = AnimationController(
@@ -434,37 +432,9 @@ class _EidMoonGameState extends State<EidMoonGame>
                     width: double.infinity,
                     alignment: Alignment.center,
                     child: _foundMoon
-                        ? Stack(
-                            children: [
-                              AutoNavigateOverlay(
-                                  activity: widget.activity,
-                                  module: widget.module),
-                              ScaleTransition(
-                                scale: _successAnim,
-                                child: SizedBox(
-                                  width: double.infinity,
-                                  child: _Next3DButton(
-                                    onPressed: () {
-                                      Future.delayed(const Duration(seconds: 4), () {
-                                        if (mounted) {
-                                          Navigator.pushReplacement(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (_) =>
-                                                  AvuruduCompletionScreen(
-                                                completedActivity:
-                                                    widget.activity,
-                                                module: widget.module,
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      });
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ],
+                        ? AutoNavigateOverlay(
+                            activity: widget.activity,
+                            module: widget.module,
                           )
                         : const SizedBox.shrink(),
                   ),
@@ -529,6 +499,7 @@ class _Next3DButtonState extends State<_Next3DButton> {
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF1E3C72),
+                  decoration: TextDecoration.none,
                 ),
               ),
             ],

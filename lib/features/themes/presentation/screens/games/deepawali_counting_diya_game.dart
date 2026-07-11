@@ -11,6 +11,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class DeepawaliCountingDiyaGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -43,29 +44,36 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      const firstAlign = Alignment(-0.55, 0.05);
       showAvuruduTeacherGuide(
         context,
-        guideType: TeacherGuideType.hand,
-        start: const Alignment(-0.55, 0.05),
-        end: const Alignment(0.0, 0.05),
-        targets: const [
-          Alignment(-0.55, 0.05),
-          Alignment(-0.18, 0.05),
-          Alignment(0.18, 0.05),
-          Alignment(0.55, 0.05),
-        ],
+        action: AvuruduGuideAction.tap,
+        guideType: TeacherGuideType.pointer,
+        start: firstAlign,
+        end: firstAlign,
+        targets: const [firstAlign],
       );
+
+      Future.delayed(const Duration(milliseconds: 2000), () {
+        if (mounted && _count == 0) {
+          _onItemTapped(0);
+        }
+      });
     });
-    ThemeSounds.play('audio/themes/deepawali_counting_diya_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_counting_diya_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -102,6 +110,14 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
     return 'පහන් එකින් එක ගණන් කරමු.';
   }
 
+  Future<void> _playFeedbackAndLock(String path) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _onItemTapped(int index) {
     if (!_isTappedList[index]) {
       setState(() {
@@ -112,11 +128,9 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
       if (_count == _targetCount) {
         widget.activity.isCompleted = true;
         _successCtrl.forward();
-        Future.delayed(const Duration(milliseconds: 800), () {
-          ThemeSounds.play('audio/themes/deepawali_counting_diya_completed.mp3');
-        });
+        _playFeedbackAndLock('audio/themes/deepawali_counting_diya_completed.mp3');
       } else {
-        ThemeSounds.playCorrectDing();
+        _playFeedbackAndLock('audio/correct.mp3');
       }
     }
   }
@@ -139,7 +153,13 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
                   if (_count == _targetCount) {
                     ThemeSounds.play('audio/themes/deepawali_counting_diya_completed.mp3');
                   } else {
-                    ThemeSounds.play('audio/themes/deepawali_counting_diya_prompt.mp3');
+                    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_counting_diya_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
                   }
                 },
                 child: Text(

@@ -10,6 +10,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class DrawingPoint {
   final Offset point;
@@ -58,9 +59,7 @@ class _DeepawaliDrawingRangoliGameState
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -78,7 +77,13 @@ class _DeepawaliDrawingRangoliGameState
         ],
       );
     });
-    ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_drawing_rangoli_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -109,8 +114,16 @@ class _DeepawaliDrawingRangoliGameState
     return 'රංගෝලි රටාව ලස්සනට පාට කරමු.';
   }
 
+  Future<void> _playFeedbackAndLock(String path) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _completeGame() {
-    ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_completed.mp3');
+    _playFeedbackAndLock('audio/themes/deepawali_drawing_rangoli_completed.mp3');
     widget.activity.isCompleted = true;
     _successCtrl.forward();
     setState(() {});
@@ -136,7 +149,13 @@ class _DeepawaliDrawingRangoliGameState
                   if (isCompleted) {
                     ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_completed.mp3');
                   } else {
-                    ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_prompt.mp3');
+                    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_drawing_rangoli_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
                   }
                 },
                 child: Text(
