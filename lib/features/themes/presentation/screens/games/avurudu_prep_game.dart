@@ -1314,10 +1314,10 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                     'audio/themes/avurudu_prep_paint_start.mp3');
                               } else if (_paintStep == 2) {
                                 _playAudio(
-                                    'audio/themes/avurudu_prep_walls_painted.mp3');
+                                    'audio/themes/avurudu_prep_door_painted.mp3');
                               } else if (_paintStep == 3) {
                                 _playAudio(
-                                    'audio/themes/avurudu_prep_door_painted.mp3');
+                                    'audio/themes/avurudu_prep_walls_painted.mp3');
                               } else if (_paintStep == 4) {
                                 _playAudio(
                                     'audio/themes/avurudu_prep_window_prompt.mp3');
@@ -1474,7 +1474,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                       _selectedColor = null;
                                                     });
                                                     _playAudio(
-                                                        'audio/themes/avurudu_prep_walls_painted.mp3');
+                                                        'audio/themes/avurudu_prep_door_painted.mp3');
                                                   };
                                                 } else if (_paintStep == 2) {
                                                   correctColorForStep =
@@ -1491,7 +1491,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                       _selectedColor = null;
                                                     });
                                                     _playAudio(
-                                                        'audio/themes/avurudu_prep_door_painted.mp3');
+                                                        'audio/themes/avurudu_prep_walls_painted.mp3');
                                                   };
                                                 } else if (_paintStep == 3) {
                                                   correctColorForStep =
