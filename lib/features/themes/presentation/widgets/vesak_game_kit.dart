@@ -405,37 +405,7 @@ class VesakProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(kVesakCardRadius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            decoration: vesakCardDecoration(borderColor: kVesakTeal),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: List.generate(total, (i) {
-                final isLit = i < filled;
-                return AnimatedScale(
-                  scale: isLit ? 1.15 : 1.0,
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.elasticOut,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: Icon(
-                      isLit ? Icons.star_rounded : Icons.star_outline_rounded,
-                      color: isLit ? kVesakGold : Colors.white38,
-                      size: 36,
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ),
-        ),
-      ),
-    );
+    return const SizedBox.shrink();
   }
 }
 

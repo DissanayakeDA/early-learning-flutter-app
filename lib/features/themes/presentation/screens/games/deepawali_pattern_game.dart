@@ -200,24 +200,7 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
                 ),
               ),
 
-              // --- Progress Stars ---
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(_questions.length, (index) {
-                    bool passed = index < _currentQuestionIndex;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: Icon(
-                        passed ? Icons.star_rounded : Icons.star_outline_rounded,
-                        color: passed ? const Color(0xFFFFB703) : Colors.white54,
-                        size: 40,
-                      ),
-                    );
-                  }),
-                ),
-              ),
+              const SizedBox.shrink(),
 
               // --- Pattern Display Area ---
               Expanded(

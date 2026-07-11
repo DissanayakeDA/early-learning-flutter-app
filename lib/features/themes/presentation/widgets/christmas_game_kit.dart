@@ -381,38 +381,7 @@ class ChristmasProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(kChristmasCardRadius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: christmasCardDecoration(borderColor: kChristmasGreen),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: List.generate(total, (i) {
-                final isLit = i < filled;
-                return AnimatedScale(
-                  scale: isLit ? 1.18 : 1.0,
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.elasticOut,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                    child: Text(
-                      isLit ? '🎁' : '⚪',
-                      style: TextStyle(
-                        fontSize: isLit ? 26 : 14,
-                      ),
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ),
-        ),
-      ),
-    );
+    return const SizedBox.shrink();
   }
 }
 
