@@ -71,7 +71,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
       List<Alignment> alignments = [];
       for (var pos in _lanternPositions) {
         double cx = pos.dx + 40;
-        double cy = pos.dy + 60;
+        double cy = 100 + pos.dy + 60;
         double ax = (cx - (size.width / 2)) / (size.width / 2);
         double ay = (cy - (size.height / 2)) / (size.height / 2);
         alignments.add(Alignment(ax, ay));
@@ -79,6 +79,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
 
       showAvuruduTeacherGuide(
         context,
+        guideType: TeacherGuideType.pointer,
         start: alignments.isNotEmpty ? alignments[0] : Alignment.center,
         end: alignments.isNotEmpty ? alignments.last : Alignment.center,
         targets: alignments,

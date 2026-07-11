@@ -122,6 +122,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
     final p2 = getAlignment(index2);
     showAvuruduTeacherGuide(
       context,
+      guideType: TeacherGuideType.pointer,
       start: Alignment(p1.dx, p1.dy),
       end: Alignment(p2.dx, p2.dy),
       action: AvuruduGuideAction.tap,
