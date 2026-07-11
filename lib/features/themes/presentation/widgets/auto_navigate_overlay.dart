@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import '../../models/theme_activity.dart';
 import '../../models/theme_module.dart';
 import '../screens/games/avurudu_completion_screen.dart';
@@ -21,25 +22,63 @@ class AutoNavigateOverlay extends StatefulWidget {
 
 class _AutoNavigateOverlayState extends State<AutoNavigateOverlay> {
   bool _navigated = false;
+  VoidCallback? _audioListener;
 
   @override
   void initState() {
     super.initState();
-    // Wait for the completion sound to finish before navigating
-    Future.delayed(widget.delay, () {
-      if (mounted && !_navigated) {
-        _navigated = true;
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => AvuruduCompletionScreen(
-              completedActivity: widget.activity,
-              module: widget.module,
-            ),
-          ),
-        );
-      }
-    });
+    _startNavigationTimer();
+  }
+
+  void _startNavigationTimer() {
+    // If completion audio is currently playing, listen for it to finish
+    if (ThemeSounds.isAudioPlaying.value) {
+      _audioListener = () {
+        if (!ThemeSounds.isAudioPlaying.value && mounted && !_navigated) {
+          _doNavigation();
+        }
+      };
+      ThemeSounds.isAudioPlaying.addListener(_audioListener!);
+
+      // Safety fallback: auto-navigate after 12 seconds anyway if listener is not triggered
+      Future.delayed(const Duration(seconds: 12), () {
+        if (mounted && !_navigated) {
+          _doNavigation();
+        }
+      });
+    } else {
+      // If no audio is active, wait for the specified delay
+      Future.delayed(widget.delay, () {
+        if (mounted && !_navigated) {
+          _doNavigation();
+        }
+      });
+    }
+  }
+
+  void _doNavigation() {
+    if (_navigated) return;
+    _navigated = true;
+    if (_audioListener != null) {
+      ThemeSounds.isAudioPlaying.removeListener(_audioListener!);
+    }
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AvuruduCompletionScreen(
+          completedActivity: widget.activity,
+          module: widget.module,
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    if (_audioListener != null) {
+      ThemeSounds.isAudioPlaying.removeListener(_audioListener!);
+    }
+    super.dispose();
   }
 
   @override
