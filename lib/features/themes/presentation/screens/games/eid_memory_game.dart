@@ -53,25 +53,40 @@ class _EidMemoryGameState extends State<EidMemoryGame>
   void initState() {
     super.initState();
     _initCards();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
+      
+      final targetEmoji = _cards[0].emoji;
+      final firstIndex = 0;
+      final secondIndex = _cards.indexWhere((c) => c.emoji == targetEmoji && c != _cards[0]);
+
+      Offset getAlignment(int idx) {
+        int r = idx ~/ 3;
+        int c = idx % 3;
+        double ax = (c - 1.0) * 0.65;
+        double ay = (r - 1.0) * 0.38 - 0.05;
+        return Offset(ax, ay);
+      }
+
+      final p1 = getAlignment(firstIndex);
+      final p2 = getAlignment(secondIndex);
+
       showAvuruduTeacherGuide(
         context,
-        guideType: TeacherGuideType.hand,
-        start: const Alignment(-0.6, -0.6),
-        end: const Alignment(0.0, -0.6),
-        targets: const [
-          Alignment(-0.6, -0.6),
-          Alignment(0.0, -0.6),
+        guideType: TeacherGuideType.pointer,
+        action: AvuruduGuideAction.tap,
+        start: Alignment(p1.dx, p1.dy),
+        end: Alignment(p2.dx, p2.dy),
+        targets: [
+          Alignment(p1.dx, p1.dy),
+          Alignment(p2.dx, p2.dy),
         ],
       );
-    });
-    ThemeSounds.play('audio/themes/eid_memory_prompt.mp3');
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
-    Future.delayed(const Duration(seconds: 8), () {
-      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+
+      final duration = await ThemeSounds.playPrompt('audio/themes/eid_memory_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
     });
 
     _successCtrl = AnimationController(
