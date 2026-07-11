@@ -583,49 +583,9 @@ _speechText,
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         child: _isCompleted
-            ? Stack(
-                children: [
-                  AutoNavigateOverlay(
-                      activity: widget.activity, module: widget.module),
-                  ScaleTransition(
-                    scale: _successAnim,
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => AvuruduCompletionScreen(
-                                completedActivity: widget.activity,
-                                module: widget.module,
-                              ),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.star_rounded, size: 24),
-                        label: const Text(
-                          'නියමයි! ඊළඟට යමු 🎉',
-                          style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              decoration: TextDecoration.none),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFFD700),
-                          foregroundColor: const Color(0xFF1A0A4E),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          elevation: 8,
-                          shadowColor:
-                              const Color(0xFFFFD700).withValues(alpha: 0.5),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+            ? AutoNavigateOverlay(
+                activity: widget.activity,
+                module: widget.module,
               )
             : Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,

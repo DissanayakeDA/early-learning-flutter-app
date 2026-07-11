@@ -15,7 +15,6 @@ import 'avurudu_prep_game.dart';
 import 'eid_drawing_game.dart';
 import 'eid_moon_game.dart';
 import 'eid_mosque_game.dart';
-import 'eid_charity_game.dart';
 import 'eid_iftar_game.dart';
 
 import 'eid_shadow_game.dart';
@@ -91,8 +90,6 @@ Widget getGameScreen(ThemeActivity activity, ThemeModule module) {
       return EidMoonGame(activity: activity, module: module);
     case 'eid_mosque':
       return EidMosqueGame(activity: activity, module: module);
-    case 'eid_charity':
-      return EidCharityGame(activity: activity, module: module);
     case 'eid_deeds':
     case 'eid_iftar':
       return EidIftarGame(activity: activity, module: module);

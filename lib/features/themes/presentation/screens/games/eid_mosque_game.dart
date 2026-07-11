@@ -431,34 +431,9 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     child: _isCompleted
-                        ? Stack(
-                            children: [
-                              AutoNavigateOverlay(
-                                  activity: widget.activity, module: widget.module),
-                              ScaleTransition(
-                                scale: _successAnim,
-                                child: SizedBox(
-                                  width: double.infinity,
-                                  child: _Next3DButton(
-                                    onPressed: () {
-                                      Future.delayed(const Duration(seconds: 4), () {
-                                        if (mounted) {
-                                          Navigator.pushReplacement(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (_) => AvuruduCompletionScreen(
-                                                completedActivity: widget.activity,
-                                                module: widget.module,
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      });
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ],
+                        ? AutoNavigateOverlay(
+                            activity: widget.activity,
+                            module: widget.module,
                           )
                         : Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,

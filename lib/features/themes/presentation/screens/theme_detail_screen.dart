@@ -376,8 +376,6 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         return '🌙';
       case 'eid_mosque':
         return '✨';
-      case 'eid_charity':
-        return '🪙';
       case 'eid_deeds':
         return '🤲';
       case 'eid_iftar':
@@ -494,8 +492,6 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         return 'assets/icons/theme/Eid/eid_moon.png';
       case 'eid_mosque':
         return 'assets/icons/theme/Eid/eid_mosque.png';
-      case 'eid_charity':
-        return 'assets/icons/theme/Eid/eid_charity.png';
       case 'eid_deeds':
         return 'assets/icons/theme/Eid/eid_deeds.png';
       case 'eid_iftar':

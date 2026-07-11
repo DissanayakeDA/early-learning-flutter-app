@@ -432,37 +432,9 @@ class _EidMoonGameState extends State<EidMoonGame>
                     width: double.infinity,
                     alignment: Alignment.center,
                     child: _foundMoon
-                        ? Stack(
-                            children: [
-                              AutoNavigateOverlay(
-                                  activity: widget.activity,
-                                  module: widget.module),
-                              ScaleTransition(
-                                scale: _successAnim,
-                                child: SizedBox(
-                                  width: double.infinity,
-                                  child: _Next3DButton(
-                                    onPressed: () {
-                                      Future.delayed(const Duration(seconds: 4), () {
-                                        if (mounted) {
-                                          Navigator.pushReplacement(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (_) =>
-                                                  AvuruduCompletionScreen(
-                                                completedActivity:
-                                                    widget.activity,
-                                                module: widget.module,
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      });
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ],
+                        ? AutoNavigateOverlay(
+                            activity: widget.activity,
+                            module: widget.module,
                           )
                         : const SizedBox.shrink(),
                   ),
