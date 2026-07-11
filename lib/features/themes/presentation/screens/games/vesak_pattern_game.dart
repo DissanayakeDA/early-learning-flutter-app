@@ -11,6 +11,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../../../core/assets/app_assets.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class PatternQuestion {
   final List<String> pattern;
@@ -122,6 +123,21 @@ class _VesakPatternGameState extends State<VesakPatternGame>
     super.dispose();
   }
 
+  Future<void> _playFeedbackAndLock(bool isCorrect, {VoidCallback? onComplete}) async {
+    setState(() => _isNarrating = true);
+    final isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
+    final path = isCorrect
+        ? 'audio/themes/vesak_sorting_correct.mp3'
+        : (isSinhala ? 'audio/wrong.mp3' : 'audio/themes/avurudu_work_wrong.mp3');
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) {
+        setState(() => _isNarrating = false);
+        if (onComplete != null) onComplete();
+      }
+    });
+  }
+
   void _checkAnswer(String selectedAnswer) {
     if (_currentQuestionIndex >= _questions.length) return;
     final question = _questions[_currentQuestionIndex];
@@ -131,10 +147,8 @@ class _VesakPatternGameState extends State<VesakPatternGame>
         _selectedAnswer = selectedAnswer;
         _wrongAnswer = null;
       });
-      ThemeSounds.playCorrectVoice();
 
-      Future.delayed(const Duration(milliseconds: 900), () {
-        if (!mounted) return;
+      _playFeedbackAndLock(true, onComplete: () {
         setState(() {
           _selectedAnswer = null;
           _currentQuestionIndex++;
@@ -143,15 +157,16 @@ class _VesakPatternGameState extends State<VesakPatternGame>
         if (_currentQuestionIndex >= _questions.length) {
           widget.activity.isCompleted = true;
           _successCtrl.forward();
-          ThemeSounds.playCorrectVoice();
+          _playFeedbackAndLock(true);
         } else {
+          setState(() => _isNarrating = true);
           WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
-      final duration = await ThemeSounds.playPrompt('audio/themes/vesak_pattern_prompt.mp3');
-      Future.delayed(duration, () {
-        if (mounted) setState(() => _isNarrating = false);
-      });
-    });
+            if (!mounted) return;
+            final duration = await ThemeSounds.playPrompt('audio/themes/vesak_pattern_prompt.mp3');
+            Future.delayed(duration, () {
+              if (mounted) setState(() => _isNarrating = false);
+            });
+          });
         }
       });
     } else {
@@ -159,9 +174,8 @@ class _VesakPatternGameState extends State<VesakPatternGame>
         _wrongAnswer = selectedAnswer;
         _wrongTrigger++;
       });
-      ThemeSounds.playWrongVoice();
-      Future.delayed(const Duration(milliseconds: 800), () {
-        if (mounted) setState(() => _wrongAnswer = null);
+      _playFeedbackAndLock(false, onComplete: () {
+        setState(() => _wrongAnswer = null);
       });
     }
   }

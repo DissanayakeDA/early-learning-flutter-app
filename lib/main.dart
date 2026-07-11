@@ -18,6 +18,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'core/assets/app_assets.dart';
 import 'core/audio/media_focus.dart';
 import 'core/utils/tts_helper.dart';
+import 'core/utils/theme_sounds.dart';
 import 'features/numeracy/widgets/math_dub.dart';
 import 'features/sel/widgets/sel_dub.dart';
 
@@ -127,7 +128,28 @@ class EarlyLearningApp extends ConsumerWidget {
       // Wrap every route in the screen-time gate so the daily-limit lock can be
       // painted over the live navigator without tearing down the current
       // activity (the child resumes exactly where they were once unlocked).
-      builder: (context, child) => ScreenTimeGate(child: child!),
+      builder: (context, child) {
+        return ScreenTimeGate(
+          child: ValueListenableBuilder<bool>(
+            valueListenable: ThemeSounds.isAudioPlaying,
+            builder: (context, isPlaying, childWidget) {
+              return Stack(
+                children: [
+                  childWidget!,
+                  if (isPlaying)
+                    const Positioned.fill(
+                      child: ModalBarrier(
+                        dismissible: false,
+                        color: Colors.transparent,
+                      ),
+                    ),
+                ],
+              );
+            },
+            child: child!,
+          ),
+        );
+      },
       home: const AuthGate(),
     );
   }

@@ -879,25 +879,6 @@ final List<ThemeModule> themesData = [
           },
         },
       ),
-      ThemeActivity(
-        id: 'deepawali_sharing',
-        title: 'සතුට බෙදා දෙමු',
-        description: 'සතුටින් තෑගි බෙදා දෙමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'සතුටින් තෑගි බෙදා දෙමු.',
-        gameData: {
-          'english': {
-            'title': 'Share Happiness',
-            'description': 'Share gifts with joy',
-            'voicePrompt': 'Let\'s share gifts with joy.',
-          },
-          'tamil': {
-            'title': 'மகிழ்ச்சியைப் பகிர்வோம்',
-            'description': 'பரிசுகளை மகிழ்ச்சியோடு பகிர்ந்து கொள்ளுங்கள்',
-            'voicePrompt': 'பரிசுகளை மகிழ்ச்சியோடு பகிர்ந்து கொள்வோம்.',
-          },
-        },
-      ),
     ],
   ),
 ];

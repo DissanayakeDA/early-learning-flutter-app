@@ -13,6 +13,7 @@ import '../../../models/theme_module.dart';
 import 'vesak_grand_finale_screen.dart';
 import 'dart:math';
 import '../../../../../core/assets/app_assets.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class VesakSharingGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -77,6 +78,18 @@ class _VesakSharingGameState extends State<VesakSharingGame>
     super.dispose();
   }
 
+  Future<void> _playFeedbackAndLock(bool isCorrect) async {
+    setState(() => _isNarrating = true);
+    final isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
+    final path = isCorrect
+        ? 'audio/themes/vesak_sorting_correct.mp3'
+        : (isSinhala ? 'audio/wrong.mp3' : 'audio/themes/avurudu_work_wrong.mp3');
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _onItemShared(String id) {
     if (_sharedItems.contains(id)) return;
     final item = _itemsToShare.firstWhere((i) => i['id'] == id);
@@ -91,11 +104,11 @@ class _VesakSharingGameState extends State<VesakSharingGame>
     });
 
     if (_sharedItems.length == _itemsToShare.length) {
-      ThemeSounds.playCorrectVoice();
+      _playFeedbackAndLock(true);
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      ThemeSounds.playCorrectVoice();
+      _playFeedbackAndLock(true);
     }
   }
 

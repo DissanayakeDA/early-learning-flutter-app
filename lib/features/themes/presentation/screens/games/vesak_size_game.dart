@@ -11,6 +11,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../../../core/assets/app_assets.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class VesakSizeGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -65,6 +66,18 @@ class _VesakSizeGameState extends State<VesakSizeGame>
     super.dispose();
   }
 
+  Future<void> _playFeedbackAndLock(bool isCorrect) async {
+    setState(() => _isNarrating = true);
+    final isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
+    final path = isCorrect
+        ? 'audio/themes/vesak_sorting_correct.mp3'
+        : (isSinhala ? 'audio/wrong.mp3' : 'audio/themes/avurudu_work_wrong.mp3');
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _onItemDropped(double sizeData, int targetIndex) {
     if (_sizes[targetIndex] == sizeData) {
       setState(() {
@@ -72,14 +85,14 @@ class _VesakSizeGameState extends State<VesakSizeGame>
         _placedItems[targetIndex] = sizeData;
       });
       if (_placedItems.every((item) => item != null)) {
-        ThemeSounds.playCorrectVoice();
+        _playFeedbackAndLock(true);
         widget.activity.isCompleted = true;
         _successCtrl.forward();
       } else {
-        ThemeSounds.playCorrectVoice();
+        _playFeedbackAndLock(true);
       }
     } else {
-      ThemeSounds.playWrongVoice();
+      _playFeedbackAndLock(false);
     }
   }
 

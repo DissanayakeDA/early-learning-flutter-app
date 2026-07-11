@@ -46,7 +46,6 @@ import 'deepawali_decorate_diya_game.dart';
 import 'deepawali_drawing_rangoli_game.dart';
 import 'deepawali_finding_diya_game.dart';
 import 'deepawali_finding_star_game.dart';
-import 'deepawali_greeting_card_game.dart';
 
 import 'deepawali_memory_game.dart';
 import 'deepawali_pattern_game.dart';
@@ -166,8 +165,6 @@ Widget getGameScreen(ThemeActivity activity, ThemeModule module) {
       return DeepawaliDrawingRangoliGame(activity: activity, module: module);
     case 'deepawali_decorate_diya':
       return DeepawaliDecorateDiyaGame(activity: activity, module: module);
-    case 'deepawali_sharing':
-      return DeepawaliGreetingCardGame(activity: activity, module: module);
     default:
       return AvuruduKohaGame(activity: activity, module: module);
   }

@@ -12,6 +12,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../../../core/assets/app_assets.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class MemoryCard {
   final String emoji;
@@ -145,10 +146,26 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
     super.dispose();
   }
 
+  Future<void> _playFeedbackAndLock(bool isCorrect, {VoidCallback? onComplete}) async {
+    setState(() => _isNarrating = true);
+    final isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
+    final path = isCorrect
+        ? 'audio/themes/vesak_sorting_correct.mp3'
+        : (isSinhala ? 'audio/wrong.mp3' : 'audio/themes/avurudu_work_wrong.mp3');
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) {
+        setState(() => _isNarrating = false);
+        if (onComplete != null) onComplete();
+      }
+    });
+  }
+
   void _onCardTap(int index) async {
     if (_isProcessing ||
         _cards[index].isFlipped ||
-        _cards[index].isMatched) {
+        _cards[index].isMatched ||
+        _isNarrating) {
       return;
     }
 
@@ -163,45 +180,45 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
 
       if (_cards[firstIndex].emoji == _cards[index].emoji) {
         // Match!
-        ThemeSounds.playCorrectVoice();
-        await Future.delayed(const Duration(milliseconds: 400));
-        if (mounted) {
-          setState(() {
-            _cards[firstIndex].isMatched = true;
-            _cards[index].isMatched = true;
-          });
-        }
+        _playFeedbackAndLock(true, onComplete: () {
+          if (mounted) {
+            setState(() {
+              _cards[firstIndex].isMatched = true;
+              _cards[index].isMatched = true;
+            });
+          }
 
-        if (_cards.every((c) => c.isMatched)) {
-          widget.activity.isCompleted = true;
-          _successCtrl.forward();
-          ThemeSounds.playCorrectVoice();
-        }
+          if (_cards.every((c) => c.isMatched)) {
+            widget.activity.isCompleted = true;
+            _successCtrl.forward();
+            _playFeedbackAndLock(true);
+          }
 
-        _firstSelectedIndex = null;
-        _isProcessing = false;
+          _firstSelectedIndex = null;
+          _isProcessing = false;
+        });
       } else {
         // No match — shake & flip back
-        ThemeSounds.playWrongVoice();
         if (mounted) {
           setState(() {
             _cards[firstIndex].isError = true;
             _cards[index].isError = true;
           });
         }
-        await Future.delayed(const Duration(milliseconds: 900));
-        if (mounted) {
-          setState(() {
-            _cards[firstIndex].isError = false;
-            _cards[index].isError = false;
-            _cards[firstIndex].isFlipped = false;
-            _cards[index].isFlipped = false;
-          });
-          _flipCtrls[firstIndex].reverse();
-          _flipCtrls[index].reverse();
-          _firstSelectedIndex = null;
-          _isProcessing = false;
-        }
+        _playFeedbackAndLock(false, onComplete: () {
+          if (mounted) {
+            setState(() {
+              _cards[firstIndex].isError = false;
+              _cards[index].isError = false;
+              _cards[firstIndex].isFlipped = false;
+              _cards[index].isFlipped = false;
+            });
+            _flipCtrls[firstIndex].reverse();
+            _flipCtrls[index].reverse();
+            _firstSelectedIndex = null;
+            _isProcessing = false;
+          }
+        });
       }
     }
   }

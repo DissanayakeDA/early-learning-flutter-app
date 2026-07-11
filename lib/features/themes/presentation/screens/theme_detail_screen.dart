@@ -453,8 +453,6 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         return '🖍️';
       case 'deepawali_decorate_diya':
         return '🎉';
-      case 'deepawali_sharing':
-        return '💖';
 
       default:
         return '⭐';
@@ -551,7 +549,6 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         return 'assets/icons/theme/Deepawali/deepawali_sweet_tray.png';
       case 'deepawali_finding_star':
         return 'assets/icons/theme/Deepawali/deepawali_stars.png';
-      case 'deepawali_sharing':
       case 'deepawali_greeting_card':
         return 'assets/icons/theme/Deepawali/deepawali_greeting_card.png';
 

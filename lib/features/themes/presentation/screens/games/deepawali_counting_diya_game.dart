@@ -11,6 +11,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class DeepawaliCountingDiyaGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -109,6 +110,14 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
     return 'පහන් එකින් එක ගණන් කරමු.';
   }
 
+  Future<void> _playFeedbackAndLock(String path) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _onItemTapped(int index) {
     if (!_isTappedList[index]) {
       setState(() {
@@ -119,11 +128,9 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
       if (_count == _targetCount) {
         widget.activity.isCompleted = true;
         _successCtrl.forward();
-        Future.delayed(const Duration(milliseconds: 800), () {
-          ThemeSounds.play('audio/themes/deepawali_counting_diya_completed.mp3');
-        });
+        _playFeedbackAndLock('audio/themes/deepawali_counting_diya_completed.mp3');
       } else {
-        ThemeSounds.playCorrectDing();
+        _playFeedbackAndLock('audio/correct.mp3');
       }
     }
   }
