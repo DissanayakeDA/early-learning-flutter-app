@@ -13,6 +13,7 @@ class SeedDiaryOptionCard extends StatelessWidget {
     this.imageAsset,
     this.color = const Color(0xFF558B2F),
     this.onReplayAudio,
+    this.imageSize = 96,
     super.key,
   });
 
@@ -22,6 +23,7 @@ class SeedDiaryOptionCard extends StatelessWidget {
   final VoidCallback onTap;
   final Color color;
   final VoidCallback? onReplayAudio;
+  final double imageSize;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +42,9 @@ class SeedDiaryOptionCard extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: selected ? Colors.green.shade400 : color.withValues(alpha: 0.18),
+            color: selected
+                ? Colors.green.shade400
+                : color.withValues(alpha: 0.18),
             width: selected ? 3 : 2,
           ),
           boxShadow: selected
@@ -57,7 +61,11 @@ class SeedDiaryOptionCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (imageAsset != null)
-              SeedDiaryImage(assetPath: imageAsset!, width: 96, height: 96)
+              SeedDiaryImage(
+                assetPath: imageAsset!,
+                width: imageSize,
+                height: imageSize,
+              )
             else
               const Text('🌱', style: TextStyle(fontSize: 56)),
             const SizedBox(height: 8),
@@ -73,7 +81,9 @@ class SeedDiaryOptionCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w900,
-                      color: selected ? Colors.green.shade800 : const Color(0xFF33433C),
+                      color: selected
+                          ? Colors.green.shade800
+                          : const Color(0xFF33433C),
                     ),
                   ),
                 ),

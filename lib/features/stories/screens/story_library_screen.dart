@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/localization/tr.dart';
 import '../../good_habits/screens/good_habits_library_screen.dart';
 import '../data/stories_data.dart';
+import '../data/stories_progress.dart';
 import '../models/story_model.dart';
 import 'story_book_screen.dart';
 import '../../../core/assets/app_assets.dart';
@@ -18,8 +19,23 @@ const _kCardAccents = [
   Color(0xFFFFCA28), // sunny yellow
 ];
 
-class StoryLibraryScreen extends StatelessWidget {
+class StoryLibraryScreen extends StatefulWidget {
   const StoryLibraryScreen({super.key});
+
+  @override
+  State<StoryLibraryScreen> createState() => _StoryLibraryScreenState();
+}
+
+class _StoryLibraryScreenState extends State<StoryLibraryScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Restores which stories the active child has already finished, so the
+    // grid can show a "read" badge on those covers.
+    loadStoriesProgress().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +52,14 @@ class StoryLibraryScreen extends StatelessWidget {
             children: [
               const _GalleryHeader(),
               Expanded(
-                child: _StoryCoverGrid(),
+                child: _StoryCoverGrid(
+                  onReturned: () {
+                    // A story may have just been finished — refresh badges.
+                    loadStoriesProgress().then((_) {
+                      if (mounted) setState(() {});
+                    });
+                  },
+                ),
               ),
             ],
           ),
@@ -192,6 +215,12 @@ class _GalleryHeader extends StatelessWidget {
 // ─── Grid ─────────────────────────────────────────────────────────────────────
 
 class _StoryCoverGrid extends StatelessWidget {
+  const _StoryCoverGrid({required this.onReturned});
+
+  /// Called after the child returns from a story — the one they just read
+  /// may have just been completed, so the caller can refresh badges.
+  final VoidCallback onReturned;
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -214,6 +243,8 @@ class _StoryCoverGrid extends StatelessWidget {
           itemBuilder: (context, i) => _StoryCoverCard(
             story: allStories[i],
             accent: _kCardAccents[i % _kCardAccents.length],
+            completed: isStoryCompleted(allStories[i].id),
+            onReturned: onReturned,
           ),
         );
       },
@@ -227,10 +258,17 @@ class _StoryCoverGrid extends StatelessWidget {
 // eye and make the cover obviously tappable.
 
 class _StoryCoverCard extends StatefulWidget {
-  const _StoryCoverCard({required this.story, required this.accent});
+  const _StoryCoverCard({
+    required this.story,
+    required this.accent,
+    required this.completed,
+    required this.onReturned,
+  });
 
   final StoryModel story;
   final Color accent;
+  final bool completed;
+  final VoidCallback onReturned;
 
   @override
   State<_StoryCoverCard> createState() => _StoryCoverCardState();
@@ -260,7 +298,12 @@ class _StoryCoverCardState extends State<_StoryCoverCard> {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: accent, width: 3.5),
+            border: Border.all(
+              color: widget.completed
+                  ? const Color(0xFFFFD700).withValues(alpha: 0.85)
+                  : accent,
+              width: widget.completed ? 4 : 3.5,
+            ),
             boxShadow: [
               BoxShadow(
                 color: accent.withValues(alpha: 0.35),
@@ -315,25 +358,51 @@ class _StoryCoverCardState extends State<_StoryCoverCard> {
                   ),
                 ),
 
-                // Star sticker, top-right — purely decorative sparkle
+                // Star sticker, top-right — purely decorative sparkle, unless
+                // the child has already finished this story, in which case a
+                // completed check takes its place (same visual language as
+                // Little Explorer's completed activity tiles).
                 Positioned(
                   top: 8,
                   right: 8,
-                  child: Container(
-                    padding: const EdgeInsets.all(5),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.15),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
+                  child: widget.completed
+                      ? Container(
+                          width: 26,
+                          height: 26,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0xFF66BB6A), Color(0xFF43A047)],
+                            ),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.green.withValues(alpha: 0.35),
+                                blurRadius: 6,
+                              ),
+                            ],
+                          ),
+                          child: const Icon(Icons.check,
+                              color: Colors.white, size: 15),
+                        )
+                      : Container(
+                          padding: const EdgeInsets.all(5),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.15),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child:
+                              Icon(Icons.star_rounded, color: accent, size: 16),
                         ),
-                      ],
-                    ),
-                    child: Icon(Icons.star_rounded, color: accent, size: 16),
-                  ),
                 ),
 
                 // Title
@@ -431,8 +500,8 @@ class _StoryCoverCardState extends State<_StoryCoverCard> {
     );
   }
 
-  void _openBook(BuildContext context) {
-    Navigator.of(context).push(
+  Future<void> _openBook(BuildContext context) async {
+    await Navigator.of(context).push(
       PageRouteBuilder(
         pageBuilder: (_, __, ___) => StoryBookScreen(story: widget.story),
         transitionsBuilder: (_, anim, __, child) {
@@ -449,5 +518,6 @@ class _StoryCoverCardState extends State<_StoryCoverCard> {
         transitionDuration: const Duration(milliseconds: 380),
       ),
     );
+    widget.onReturned();
   }
 }

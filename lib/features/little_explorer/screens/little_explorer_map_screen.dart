@@ -20,6 +20,29 @@ const _kMapTitle = LocalizedText(
   en: 'Little Explorer',
 );
 
+/// These zones are visible as coming-soon content, but cannot be opened yet.
+/// Keeping the ids here makes the lock independent of their position in the
+/// grid, so reordering the map cannot accidentally unlock one of them.
+const _kLockedZoneIds = {
+  'made_world',
+  'community_helpers',
+  'eco_hero',
+  'steam_lab',
+};
+
+/// Child-facing map order. Keep the source data order untouched because
+/// progress is keyed by stable zone/activity ids, not by tile position.
+List<ExplorerZone> _orderedExplorerZones() {
+  const firstZoneIds = ['plant_lab', 'water_explorer'];
+  final byId = {for (final zone in littleExplorerZones) zone.id: zone};
+  return [
+    for (final id in firstZoneIds)
+      if (byId[id] case final zone?) zone,
+    for (final zone in littleExplorerZones)
+      if (!firstZoneIds.contains(zone.id)) zone,
+  ];
+}
+
 class LittleExplorerMapScreen extends StatefulWidget {
   const LittleExplorerMapScreen({super.key});
 
@@ -30,7 +53,7 @@ class LittleExplorerMapScreen extends StatefulWidget {
 
 class _LittleExplorerMapScreenState extends State<LittleExplorerMapScreen>
     with SingleTickerProviderStateMixin {
-  final List<ExplorerZone> _zones = littleExplorerZones;
+  final List<ExplorerZone> _zones = _orderedExplorerZones();
 
   @override
   void initState() {
@@ -123,14 +146,17 @@ class _ExplorerZoneGrid extends StatelessWidget {
         final rows = <Widget>[];
 
         for (int i = 0; i < zones.length; i += 2) {
+          final firstLocked = _kLockedZoneIds.contains(zones[i].id);
           final first = _ZoneTile(
             zone: zones[i],
             phase: i * 0.45,
             delayMs: i * 120,
-            onTap: () => _openZone(context, zones[i]),
+            locked: firstLocked,
+            onTap: firstLocked ? null : () => _openZone(context, zones[i]),
           );
 
           if (i + 1 < zones.length) {
+            final secondLocked = _kLockedZoneIds.contains(zones[i + 1].id);
             rows.add(
               Row(
                 children: [
@@ -143,7 +169,10 @@ class _ExplorerZoneGrid extends StatelessWidget {
                       zone: zones[i + 1],
                       phase: (i + 1) * 0.45,
                       delayMs: (i + 1) * 120,
-                      onTap: () => _openZone(context, zones[i + 1]),
+                      locked: secondLocked,
+                      onTap: secondLocked
+                          ? null
+                          : () => _openZone(context, zones[i + 1]),
                     ),
                   ),
                 ],
@@ -188,13 +217,15 @@ class _ZoneTile extends StatefulWidget {
     required this.zone,
     required this.phase,
     required this.delayMs,
+    required this.locked,
     required this.onTap,
   });
 
   final ExplorerZone zone;
   final double phase;
   final int delayMs;
-  final VoidCallback onTap;
+  final bool locked;
+  final VoidCallback? onTap;
 
   @override
   State<_ZoneTile> createState() => _ZoneTileState();
@@ -226,7 +257,7 @@ class _ZoneTileState extends State<_ZoneTile> with TickerProviderStateMixin {
     });
     final completedCount =
         widget.zone.activities.where((a) => a.isCompleted).length;
-    if (completedCount < widget.zone.activities.length) {
+    if (!widget.locked && completedCount < widget.zone.activities.length) {
       _pulseGlow.repeat(reverse: true);
     }
   }
@@ -268,8 +299,7 @@ class _ZoneTileState extends State<_ZoneTile> with TickerProviderStateMixin {
                         borderRadius: BorderRadius.circular(24),
                         boxShadow: [
                           BoxShadow(
-                            color:
-                                color.withValues(alpha: 0.15 + 0.15 * glowT),
+                            color: color.withValues(alpha: 0.15 + 0.15 * glowT),
                             blurRadius: 12 + 8 * glowT,
                             spreadRadius: 2 * glowT,
                           ),
@@ -282,9 +312,11 @@ class _ZoneTileState extends State<_ZoneTile> with TickerProviderStateMixin {
         );
       },
       child: GestureDetector(
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapUp: (_) => setState(() => _pressed = false),
-        onTapCancel: () => setState(() => _pressed = false),
+        onTapDown:
+            widget.locked ? null : (_) => setState(() => _pressed = true),
+        onTapUp: widget.locked ? null : (_) => setState(() => _pressed = false),
+        onTapCancel:
+            widget.locked ? null : () => setState(() => _pressed = false),
         onTap: widget.onTap,
         child: Container(
           decoration: BoxDecoration(
@@ -324,8 +356,9 @@ class _ZoneTileState extends State<_ZoneTile> with TickerProviderStateMixin {
                           ClipRRect(
                             borderRadius: BorderRadius.circular(18),
                             child: widget.zone.imageAsset != null
-                                ? Image(image: AppAssets.image(
-                                    widget.zone.imageAsset!),
+                                ? Image(
+                                    image: AppAssets.image(
+                                        widget.zone.imageAsset!),
                                     fit: BoxFit.cover,
                                     width: double.infinity,
                                     height: double.infinity,
@@ -408,8 +441,8 @@ class _ZoneTileState extends State<_ZoneTile> with TickerProviderStateMixin {
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFFFD700),
                                   shape: BoxShape.circle,
-                                  border: Border.all(
-                                      color: Colors.white, width: 2),
+                                  border:
+                                      Border.all(color: Colors.white, width: 2),
                                   boxShadow: [
                                     BoxShadow(
                                       color: const Color(0xFFFFD700)
@@ -420,6 +453,37 @@ class _ZoneTileState extends State<_ZoneTile> with TickerProviderStateMixin {
                                 ),
                                 child: const Icon(Icons.star_rounded,
                                     color: Colors.white, size: 16),
+                              ),
+                            ),
+                          if (widget.locked)
+                            Positioned.fill(
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.38),
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                alignment: Alignment.center,
+                                child: Container(
+                                  width: 54,
+                                  height: 54,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.94),
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black
+                                            .withValues(alpha: 0.22),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Icon(
+                                    Icons.lock_rounded,
+                                    color: _darken(color, 0.15),
+                                    size: 30,
+                                  ),
+                                ),
                               ),
                             ),
                         ],
@@ -448,8 +512,9 @@ class _ZoneTileState extends State<_ZoneTile> with TickerProviderStateMixin {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(4),
                           child: LinearProgressIndicator(
-                            value:
-                                totalCount == 0 ? 0 : completedCount / totalCount,
+                            value: totalCount == 0
+                                ? 0
+                                : completedCount / totalCount,
                             minHeight: 5,
                             backgroundColor:
                                 Colors.white.withValues(alpha: 0.25),

@@ -10,15 +10,20 @@ import '../../../core/services/learning_progress_service.dart';
 import '../../../core/utils/english_tts.dart';
 import '../../../core/utils/tamil_tts.dart';
 import '../data/little_explorer_data.dart';
+import '../data/seed_diary_api_service.dart';
+import '../data/seed_diary_observation_model.dart';
+import '../../auth/data/services/auth_service.dart';
 import '../models/explorer_activity.dart';
 import '../widgets/explorer_background.dart';
 import '../widgets/explorer_stars_badge.dart';
 import '../widgets/explorer_title_bar.dart';
 import 'animal_exploration_screen.dart';
+import 'seed_diary/seed_diary_calendar_screen.dart';
 import '../../../core/assets/app_assets.dart';
 import '../../../core/audio/media_focus.dart';
 import '../../../core/widgets/drag_drop_teaching_demo.dart';
 import '../../../core/widgets/tap_hint_arrow.dart';
+import '../../../core/widgets/video_controls.dart';
 
 enum _ActivityPhase { videoIntro, videoQuiz, mainActivity }
 
@@ -45,6 +50,8 @@ class _ExplorerActivityPlayerScreenState
     extends State<ExplorerActivityPlayerScreen> {
   bool _completed = false;
   int _videoIndex = 0;
+  int _quizInitialIndex = 0;
+  bool _videoQuizCompleted = false;
   bool _introAudioPlayed = false;
 
   /// True while the main-activity intro narration (title + prompt) is still
@@ -153,13 +160,61 @@ class _ExplorerActivityPlayerScreenState
     final nextPhase = (questions != null && questions.isNotEmpty)
         ? _ActivityPhase.videoQuiz
         : _ActivityPhase.mainActivity;
-    setState(() => _phase = nextPhase);
+    setState(() {
+      _phase = nextPhase;
+      if (nextPhase == _ActivityPhase.videoQuiz) _quizInitialIndex = 0;
+    });
     if (nextPhase == _ActivityPhase.mainActivity) _scheduleIntroAudio();
   }
 
   void _onQuizDone() {
-    setState(() => _phase = _ActivityPhase.mainActivity);
+    setState(() => _videoQuizCompleted = true);
+  }
+
+  void _continueAfterVideoQuiz() {
+    setState(() {
+      _videoQuizCompleted = false;
+      _phase = _ActivityPhase.mainActivity;
+    });
     _scheduleIntroAudio();
+  }
+
+  void _handleBack() {
+    final videos = widget.activity.videoPaths;
+    if (_phase == _ActivityPhase.videoIntro) {
+      if (_videoIndex > 0) {
+        setState(() => _videoIndex--);
+      } else {
+        Navigator.of(context).pop();
+      }
+      return;
+    }
+
+    if (_phase == _ActivityPhase.videoQuiz) {
+      _setLandscape();
+      setState(() {
+        _phase = _ActivityPhase.videoIntro;
+        _videoIndex = videos.length - 1;
+      });
+      return;
+    }
+
+    if (videos.isNotEmpty) {
+      final questions = widget.activity.data['videoQuestions'] as List?;
+      setState(() {
+        _phase = questions != null && questions.isNotEmpty
+            ? _ActivityPhase.videoQuiz
+            : _ActivityPhase.videoIntro;
+        _videoIndex = videos.length - 1;
+        if (_phase == _ActivityPhase.videoQuiz) {
+          _quizInitialIndex = questions!.length - 1;
+        }
+      });
+      if (_phase == _ActivityPhase.videoIntro) _setLandscape();
+      return;
+    }
+
+    Navigator.of(context).pop();
   }
 
   @override
@@ -192,15 +247,28 @@ class _ExplorerActivityPlayerScreenState
         stepIndex: _videoIndex,
         stepCount: videos.length,
         onFinished: _onVideoFinished,
+        onBack: _handleBack,
       );
     }
 
     if (_phase == _ActivityPhase.videoQuiz) {
-      return _VideoQuizScreen(
-        questions: List<Map<String, dynamic>>.from(resolved['videoQuestions']),
-        audioPaths: _videoQuestionAudioPaths(widget.activity),
-        color: widget.color,
-        onDone: _onQuizDone,
+      return Stack(
+        children: [
+          _VideoQuizScreen(
+            questions:
+                List<Map<String, dynamic>>.from(resolved['videoQuestions']),
+            initialIndex: _quizInitialIndex,
+            audioPaths: _videoQuestionAudioPaths(widget.activity),
+            color: widget.color,
+            onDone: _onQuizDone,
+            onBack: _handleBack,
+          ),
+          if (_videoQuizCompleted)
+            _VideoQuizCompletionOverlay(
+              color: widget.color,
+              onContinue: _continueAfterVideoQuiz,
+            ),
+        ],
       );
     }
 
@@ -221,22 +289,16 @@ class _ExplorerActivityPlayerScreenState
                     activityIndex: widget.activityIndex,
                     totalActivities: widget.totalActivities,
                     stars: totalExplorerStars,
-                    onBack: () => Navigator.of(context).pop(),
+                    onBack: _handleBack,
                   ),
                   Expanded(
-                    child: Stack(
-                      children: [
-                        AbsorbPointer(
-                          absorbing: _activityLocked,
-                          child: _activityBody(resolved),
-                        ),
-                        if (_activityLocked)
-                          Positioned.fill(
-                            child: IgnorePointer(
-                              child: _ListeningLock(color: widget.color),
-                            ),
-                          ),
-                      ],
+                    // Blocks every tap until the instruction narration
+                    // finishes — deliberately no visible overlay (no dimming,
+                    // no icon): the screen looks completely normal, it just
+                    // doesn't respond to touch yet.
+                    child: AbsorbPointer(
+                      absorbing: _activityLocked,
+                      child: _activityBody(resolved),
                     ),
                   ),
                   if (!isLandscape &&
@@ -249,7 +311,12 @@ class _ExplorerActivityPlayerScreenState
                 ],
               ),
             ),
-            if (_completed) _CompletionOverlay(onClose: _finish),
+            if (_completed)
+              _CompletionOverlay(
+                title: widget.activity.title.of(context),
+                color: widget.color,
+                onClose: _finish,
+              ),
           ],
         ),
       ),
@@ -275,6 +342,7 @@ class _ExplorerActivityPlayerScreenState
         );
       case ExplorerActivityType.observationJournal:
         return _ObservationJournal(
+          activity: widget.activity,
           data: data,
           color: widget.color,
           onCompleted: _showCompleted,
@@ -316,7 +384,8 @@ class _ExplorerActivityPlayerScreenState
         'assets/audio/little_explorer/sinhala/ui_strings/well_done.mp3',
       );
     } else {
-      _ExplorerAudio.speak(lang == 'ta' ? _Ui.evidenceBody.ta : _Ui.evidenceBody.en);
+      _ExplorerAudio.speak(
+          lang == 'ta' ? _Ui.evidenceBody.ta : _Ui.evidenceBody.en);
     }
   }
 
@@ -365,6 +434,7 @@ class _VideoIntroScreen extends StatefulWidget {
     required this.stepIndex,
     required this.stepCount,
     required this.onFinished,
+    required this.onBack,
     this.voiceOverPath,
     this.narrationText,
     super.key,
@@ -387,16 +457,24 @@ class _VideoIntroScreen extends StatefulWidget {
   /// Total number of videos in the activity's video sequence.
   final int stepCount;
   final VoidCallback onFinished;
+  final VoidCallback onBack;
 
   @override
   State<_VideoIntroScreen> createState() => _VideoIntroScreenState();
 }
 
-class _VideoIntroScreenState extends State<_VideoIntroScreen> {
+class _VideoIntroScreenState extends State<_VideoIntroScreen>
+    with SingleTickerProviderStateMixin {
   late VideoPlayerController _controller;
   late Future<void> _initFuture;
+  late final AnimationController _nextBlinkController = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 650),
+  )..repeat(reverse: true);
   bool _videoEnded = false;
+  bool _replayInProgress = false;
   bool _showTapIcon = false;
+  bool _leavingVideo = false;
   AudioPlayer? _voiceOverPlayer;
 
   @override
@@ -456,6 +534,10 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
 
   void _onUpdate() {
     if (!mounted) return;
+    // Seeking away from the final frame emits intermediate controller updates.
+    // Ignore them or they immediately mark the replay as ended again and make
+    // the next button flash back onto the screen.
+    if (_replayInProgress) return;
     final v = _controller.value;
     if (!_videoEnded &&
         v.duration > Duration.zero &&
@@ -468,7 +550,9 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
 
   @override
   void dispose() {
+    _nextBlinkController.dispose();
     _controller.removeListener(_onUpdate);
+    _controller.pause();
     _controller.dispose();
     _voiceOverPlayer?.stop();
     _voiceOverPlayer?.dispose();
@@ -479,7 +563,27 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
     super.dispose();
   }
 
+  Future<void> _handleBackTap() async {
+    if (_leavingVideo) return;
+    _leavingVideo = true;
+    try {
+      await _controller.pause();
+      await _controller.setVolume(0);
+    } catch (_) {}
+    try {
+      await _voiceOverPlayer?.stop();
+    } catch (_) {}
+    TamilTts.stop();
+    EnglishTts.stop();
+    if (mounted) widget.onBack();
+  }
+
   Future<void> _replay() async {
+    if (_replayInProgress) return;
+    setState(() {
+      _replayInProgress = true;
+      _videoEnded = false;
+    });
     if (widget.narrationText != null) {
       switch (AppLanguageScope.code) {
         case 'ta':
@@ -489,9 +593,12 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
       }
     }
     _voiceOverPlayer?.stop();
-    setState(() => _videoEnded = false);
-    await _controller.seekTo(Duration.zero);
-    await _controller.play();
+    try {
+      await _controller.seekTo(Duration.zero);
+      await _controller.play();
+    } finally {
+      if (mounted) setState(() => _replayInProgress = false);
+    }
     if (widget.narrationText != null) {
       _playNarration();
     } else {
@@ -500,6 +607,9 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
   }
 
   void _togglePlay() {
+    // Once the clip has ended, tapping the video surface must do nothing.
+    // Restarting is intentionally available only through the Replay control.
+    if (_videoEnded || _replayInProgress) return;
     if (_controller.value.isPlaying) {
       _controller.pause();
       _voiceOverPlayer?.pause();
@@ -562,7 +672,7 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
                 );
               }
               return GestureDetector(
-                onTap: _togglePlay,
+                onTap: _videoEnded ? null : _togglePlay,
                 child: SizedBox.expand(
                   child: FittedBox(
                     fit: BoxFit.cover,
@@ -602,7 +712,7 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: GestureDetector(
-                  onTap: () => Navigator.of(context).pop(),
+                  onTap: _handleBackTap,
                   child: Container(
                     width: 36,
                     height: 36,
@@ -664,58 +774,55 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
           // and much harder to miss than a small corner button.
           if (_videoEnded)
             Center(
-              child: GestureDetector(
-                onTap: widget.onFinished,
-                child: Container(
-                  width: 84,
-                  height: 84,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.35),
-                        blurRadius: 20,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
+              child: AnimalTapHint(
+                color: widget.color,
+                child: FadeTransition(
+                  opacity: Tween<double>(begin: 0.55, end: 1.0).animate(
+                    CurvedAnimation(
+                      parent: _nextBlinkController,
+                      curve: Curves.easeInOut,
+                    ),
                   ),
-                  child: Icon(
-                    Icons.arrow_forward_rounded,
-                    color: widget.color,
-                    size: 44,
+                  child: GestureDetector(
+                    onTap: widget.onFinished,
+                    child: Container(
+                      width: 84,
+                      height: 84,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.35),
+                            blurRadius: 20,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        Icons.arrow_forward_rounded,
+                        color: widget.color,
+                        size: 44,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
 
-          // Replay button — bottom-right. Always present (not just after the
-          // video ends) so it permanently covers the Gemini overlay icon
-          // that sits in that corner; disabled/dimmed until the video ends,
-          // then becomes tappable.
+          // Play/pause + replay controls — bottom-right, same look/position
+          // as the "Feelings" (SEL) video scenes (see
+          // calm_down_video_scene.dart). Also permanently covers the corner
+          // where the OS Gemini overlay icon sits.
           Positioned(
-            bottom: 2,
-            right: 52,
+            bottom: 8,
+            right: 40,
             child: SafeArea(
-              child: GestureDetector(
-                onTap: _videoEnded ? _replay : null,
-                child: AnimatedOpacity(
-                  opacity: _videoEnded ? 1.0 : 0.35,
-                  duration: const Duration(milliseconds: 200),
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.45),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.replay_rounded,
-                      color: Colors.white,
-                      size: 26,
-                    ),
-                  ),
-                ),
+              child: VideoPlayPauseReplayButtons(
+                isPlaying: v.isPlaying,
+                showPlayPause: !_videoEnded,
+                onTogglePlay: _togglePlay,
+                onReplay: _replay,
               ),
             ),
           ),
@@ -730,15 +837,19 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
 class _VideoQuizScreen extends StatefulWidget {
   const _VideoQuizScreen({
     required this.questions,
+    required this.initialIndex,
     required this.audioPaths,
     required this.color,
     required this.onDone,
+    required this.onBack,
   });
 
   final List<Map<String, dynamic>> questions;
+  final int initialIndex;
   final List<List<String>> audioPaths;
   final Color color;
   final VoidCallback onDone;
+  final VoidCallback onBack;
 
   @override
   State<_VideoQuizScreen> createState() => _VideoQuizScreenState();
@@ -764,12 +875,8 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
   @override
   void initState() {
     super.initState();
+    _index = widget.initialIndex.clamp(0, widget.questions.length - 1);
     WidgetsBinding.instance.addPostFrameCallback((_) => _playQuestionAudio());
-    // Sinhala uses one recorded clip that narrates all options together, so
-    // the highlight just cycles on a timer; Tamil/English narrate each
-    // option individually and drive the highlight themselves (see
-    // _playQuestionAudio) so it stays in sync with what's being spoken.
-    if (AppLanguageScope.code == 'si') _startShowcase();
   }
 
   @override
@@ -778,7 +885,7 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
     super.dispose();
   }
 
-  void _startShowcase() {
+  Future<void> _startShowcase() async {
     _showcase?.cancel();
     final itemCount =
         (widget.questions[_index]['options'] as List?)?.length ?? 0;
@@ -788,16 +895,44 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
       onIndexChanged: (i) {
         if (mounted) setState(() => _showcaseIndex = i);
       },
-    )..play();
+    );
+    await _showcase!.play();
   }
 
   Future<void> _playQuestionAudio() async {
     final lang = AppLanguageScope.code;
     if (lang == 'si') {
       if (_index < widget.audioPaths.length) {
-        await _ExplorerAudio.playSequence(widget.audioPaths[_index]);
+        final paths = widget.audioPaths[_index];
+        if (paths.length == 1) {
+          // A single Sinhala clip may contain both the question and answers;
+          // in that fallback, spotlight the cards during the combined clip.
+          await Future.wait([
+            _ExplorerAudio.playItemAudio(paths.first, waitForComplete: true),
+            _startShowcase(),
+          ]);
+        } else if (paths.isNotEmpty) {
+          // The first clip is the question. Do not focus answer cards while
+          // the child is still hearing the question itself.
+          await _ExplorerAudio.playItemAudio(
+            paths.first,
+            waitForComplete: true,
+          );
+          if (!mounted) return;
+
+          // Sinhala commonly uses one combined clip for all answer labels.
+          // Start the card-by-card spotlight at the same moment as that clip.
+          final answerAudio =
+              _ExplorerAudio.playSequence(paths.skip(1).toList());
+          await Future.wait([answerAudio, _startShowcase()]);
+        }
       }
-      if (mounted) setState(() => _locked = false);
+      if (mounted) {
+        setState(() {
+          _showcaseIndex = null;
+          _locked = false;
+        });
+      }
       return;
     }
 
@@ -849,7 +984,6 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
           _locked = true;
         });
         _playQuestionAudio();
-        if (AppLanguageScope.code == 'si') _startShowcase();
       } else {
         await _ExplorerAudio.playTaskDone();
         if (mounted) widget.onDone();
@@ -858,6 +992,22 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
       await _ExplorerAudio.playWrongBeep();
       if (mounted) setState(() => _correct = null);
     }
+  }
+
+  void _handleBack() {
+    if (_index == 0) {
+      widget.onBack();
+      return;
+    }
+    _showcase?.cancel();
+    setState(() {
+      _index--;
+      _correct = null;
+      _advancing = false;
+      _locked = true;
+      _showcaseIndex = null;
+    });
+    _playQuestionAudio();
   }
 
   @override
@@ -875,7 +1025,7 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
         centerTitle: true,
         automaticallyImplyLeading: false,
         toolbarHeight: isLandscape ? 48 : kToolbarHeight,
-        leading: ExplorerBackButton(color: widget.color),
+        leading: ExplorerBackButton(color: widget.color, onTap: _handleBack),
         title: ExplorerTitlePill(
           text: _Ui.videoQuestion(_index, widget.questions.length, context),
           color: widget.color,
@@ -910,8 +1060,9 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
                   isCorrectAnswer: isCorrect,
                   answeredCorrectly: _correct,
                   showHint: showAnswerHint,
-                  onTap:
-                      (wasAnswered || _locked) ? null : () => _onChoice(isCorrect),
+                  onTap: (wasAnswered || _locked)
+                      ? null
+                      : () => _onChoice(isCorrect),
                 ),
               );
             }).toList();
@@ -930,8 +1081,9 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
                   isCorrectAnswer: isCorrect,
                   answeredCorrectly: _correct,
                   showHint: showAnswerHint,
-                  onTap:
-                      (wasAnswered || _locked) ? null : () => _onChoice(isCorrect),
+                  onTap: (wasAnswered || _locked)
+                      ? null
+                      : () => _onChoice(isCorrect),
                 ),
               );
             }).toList();
@@ -1097,111 +1249,98 @@ class _QuizAnswerCard extends StatelessWidget {
             ? Colors.orange.shade400
             : color.withValues(alpha: 0.18);
 
-    return Stack(
-      clipBehavior: Clip.none,
-      alignment: Alignment.topCenter,
-      children: [
-        GestureDetector(
-      onTap: onTap,
-      child: AnimatedScale(
-        duration: const Duration(milliseconds: 180),
-        scale: showCorrect ? 1.05 : 1.0,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                showCorrect
-                    ? Colors.green.shade50
-                    : showWrong
-                        ? Colors.orange.shade50
-                        : Colors.white.withValues(alpha: 0.7),
-                showCorrect
-                    ? Colors.green.shade50.withValues(alpha: 0.4)
-                    : showWrong
-                        ? Colors.orange.shade50.withValues(alpha: 0.4)
-                        : color.withValues(alpha: 0.06),
-              ],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
+    // Pulses (same glow used on Little Explorer's own animal hotspots)
+    // until this question is answered.
+    return AnimalTapHint(
+      active: showHint && !answered,
+      color: color,
+      borderRadius: BorderRadius.circular(24),
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedScale(
+          duration: const Duration(milliseconds: 180),
+          scale: showCorrect ? 1.05 : 1.0,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  showCorrect
+                      ? Colors.green.shade50
+                      : showWrong
+                          ? Colors.orange.shade50
+                          : Colors.white.withValues(alpha: 0.7),
+                  showCorrect
+                      ? Colors.green.shade50.withValues(alpha: 0.4)
+                      : showWrong
+                          ? Colors.orange.shade50.withValues(alpha: 0.4)
+                          : color.withValues(alpha: 0.06),
+                ],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: borderColor, width: 2),
             ),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: borderColor, width: 2),
-          ),
-          clipBehavior: Clip.hardEdge,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (!answered)
-                Align(
-                  alignment: Alignment.topRight,
-                  child: Icon(
-                    Icons.touch_app_rounded,
-                    color: color.withValues(alpha: 0.22),
-                    size: 18,
-                  ),
-                ),
-              imageAsset != null
-                  ? ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: Image(
-                        image: AppAssets.image(imageAsset!),
-                        width: 120,
-                        height: 120,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => SizedBox(
+            clipBehavior: Clip.hardEdge,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                imageAsset != null
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Image(
+                          image: AppAssets.image(imageAsset!),
                           width: 120,
                           height: 120,
-                          child: Center(
-                            child: Text(emoji,
-                                style: const TextStyle(fontSize: 56)),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => SizedBox(
+                            width: 120,
+                            height: 120,
+                            child: Center(
+                              child: Text(emoji,
+                                  style: const TextStyle(fontSize: 56)),
+                            ),
                           ),
                         ),
-                      ),
-                    )
-                  : Text(emoji, style: const TextStyle(fontSize: 56)),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: showCorrect
-                      ? Colors.green.shade700
-                      : showWrong
-                          ? Colors.orange.shade700
-                          : _darken(color, 0.22),
-                  fontSize: 15,
-                  height: 1.18,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              if (answered)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Icon(
-                    showCorrect
-                        ? Icons.check_circle_rounded
-                        : Icons.cancel_rounded,
+                      )
+                    : Text(emoji, style: const TextStyle(fontSize: 56)),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
                     color: showCorrect
-                        ? Colors.green.shade500
-                        : Colors.orange.shade400,
-                    size: 24,
+                        ? Colors.green.shade700
+                        : showWrong
+                            ? Colors.orange.shade700
+                            : _darken(color, 0.22),
+                    fontSize: 15,
+                    height: 1.18,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
-            ],
+                if (answered)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Icon(
+                      showCorrect
+                          ? Icons.check_circle_rounded
+                          : Icons.cancel_rounded,
+                      color: showCorrect
+                          ? Colors.green.shade500
+                          : Colors.orange.shade400,
+                      size: 24,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
-        ),
-        if (!answered)
-          Positioned(
-            top: -30,
-            child: BlackTapHintArrow(visible: showHint),
-          ),
-      ],
     );
   }
 }
@@ -1234,69 +1373,69 @@ class _QuizCompactAnswerButton extends StatelessWidget {
     final showWrong =
         answered && !isCorrectAnswer && answeredCorrectly == false;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Row(
-        children: [
-          if (showHint && !answered)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: SizedBox(
-                width: 30,
-                height: 30,
-                child: FittedBox(child: TapHintArrow(color: color)),
-              ),
-            ),
-          if (imageAsset != null)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Image(
-                image: AppAssets.image(imageAsset!),
-                width: 72,
-                height: 72,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => SizedBox(
+    // Pulses (same glow used on Little Explorer's own animal hotspots)
+    // until this question is answered.
+    return AnimalTapHint(
+      active: showHint && !answered,
+      color: color,
+      borderRadius: BorderRadius.circular(16),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Row(
+          children: [
+            if (imageAsset != null)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image(
+                  image: AppAssets.image(imageAsset!),
                   width: 72,
                   height: 72,
-                  child: Center(
-                    child: Text(emoji, style: const TextStyle(fontSize: 40)),
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => SizedBox(
+                    width: 72,
+                    height: 72,
+                    child: Center(
+                      child: Text(emoji, style: const TextStyle(fontSize: 40)),
+                    ),
                   ),
                 ),
-              ),
-            )
-          else
-            Text(emoji, style: const TextStyle(fontSize: 40)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: showCorrect
-                    ? Colors.green.shade700
-                    : showWrong
-                        ? Colors.orange.shade700
-                        : _darken(color, 0.2),
-                fontSize: 16,
-                height: 1.15,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ),
-          if (answered)
-            Padding(
-              padding: const EdgeInsets.only(left: 6),
-              child: Icon(
-                showCorrect ? Icons.check_circle_rounded : Icons.cancel_rounded,
-                color: showCorrect
-                    ? Colors.green.shade500
-                    : Colors.orange.shade400,
-                size: 22,
+              )
+            else
+              Text(emoji, style: const TextStyle(fontSize: 40)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: showCorrect
+                      ? Colors.green.shade700
+                      : showWrong
+                          ? Colors.orange.shade700
+                          : _darken(color, 0.2),
+                  fontSize: 16,
+                  height: 1.15,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
             ),
-        ],
+            if (answered)
+              Padding(
+                padding: const EdgeInsets.only(left: 6),
+                child: Icon(
+                  showCorrect
+                      ? Icons.check_circle_rounded
+                      : Icons.cancel_rounded,
+                  color: showCorrect
+                      ? Colors.green.shade500
+                      : Colors.orange.shade400,
+                  size: 22,
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -1369,67 +1508,6 @@ class _QuizProgressTrail extends StatelessWidget {
               : null,
         );
       }),
-    );
-  }
-}
-
-/// Dims the activity behind it and shows a gently pulsing speaker icon while
-/// [ExplorerActivityPlayerScreen] is playing the intro narration — a visual
-/// cue that the screen isn't frozen, it's just waiting for the child to
-/// finish listening before letting them touch anything.
-class _ListeningLock extends StatefulWidget {
-  const _ListeningLock({required this.color});
-
-  final Color color;
-
-  @override
-  State<_ListeningLock> createState() => _ListeningLockState();
-}
-
-class _ListeningLockState extends State<_ListeningLock>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 700),
-  )..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: Colors.white.withValues(alpha: 0.5),
-      alignment: Alignment.topCenter,
-      padding: const EdgeInsets.only(top: 16),
-      child: ScaleTransition(
-        scale: Tween(begin: 0.85, end: 1.15).animate(
-          CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-        ),
-        child: Container(
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
-            color: widget.color,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.2),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: const Icon(
-            Icons.volume_up_rounded,
-            color: Colors.white,
-            size: 28,
-          ),
-        ),
-      ),
     );
   }
 }
@@ -1635,8 +1713,9 @@ class _ExplorerMascotBarState extends State<_ExplorerMascotBar>
                 ],
               ),
               child: ClipOval(
-                child: Image(image: AppAssets.image(
-                  'assets/images/math-func/bunny-smile.png'),
+                child: Image(
+                  image: AppAssets.image(
+                      'assets/images/math-func/bunny-smile.png'),
                   width: 52,
                   height: 52,
                   fit: BoxFit.contain,
@@ -2094,6 +2173,7 @@ class _SortingActivityState extends State<_SortingActivity> {
   int _lastPlayedIndex = -1;
   bool _playingFeedback = false;
   bool _startupDone = false;
+  bool _audioLocked = true;
   _OptionShowcase? _showcase;
   int? _showcaseIndex;
   final GlobalKey _dragItemKey = GlobalKey();
@@ -2103,7 +2183,8 @@ class _SortingActivityState extends State<_SortingActivity> {
   @override
   void initState() {
     super.initState();
-    _teachCtrl = DragDropTeachingController(activityId: widget.activityId)..init();
+    _teachCtrl = DragDropTeachingController(activityId: widget.activityId)
+      ..init();
     _playStartupAudio();
   }
 
@@ -2165,19 +2246,35 @@ class _SortingActivityState extends State<_SortingActivity> {
     final firstIndex = List<int>.generate(_items.length, (i) => i)
         .firstWhere((i) => !_sorted.contains(i), orElse: () => -1);
     if (firstIndex >= 0) {
-      _lastPlayedIndex = firstIndex;
-      _ExplorerAudio.speak(_items[firstIndex]['name'] as String?,
-          siAudioPath: _items[firstIndex]['siAudioPath'] as String?);
+      await _playCurrentItemAudio(firstIndex);
     }
   }
 
-  void _playCurrentItemAudio(int index) {
+  Future<void> _playCurrentItemAudio(int index, {bool force = false}) async {
     if (index < 0 || index >= _items.length || index == _lastPlayedIndex) {
+      if (force && index >= 0 && index < _items.length) {
+        // Explicit replay is allowed for the same current item.
+      } else {
+        return;
+      }
+    }
+    if (mounted) setState(() => _audioLocked = true);
+    _lastPlayedIndex = index;
+    await _ExplorerAudio.speak(
+      _items[index]['name'] as String?,
+      siAudioPath: _items[index]['siAudioPath'] as String?,
+      waitForComplete: true,
+    );
+    if (mounted) setState(() => _audioLocked = false);
+  }
+
+  bool get _canDrag => _startupDone && !_audioLocked && !_playingFeedback;
+
+  void _playCurrentItemAudioIfNeeded(int index) {
+    if (!_startupDone || _playingFeedback || _audioLocked) {
       return;
     }
-    _lastPlayedIndex = index;
-    _ExplorerAudio.speak(_items[index]['name'] as String?,
-        siAudioPath: _items[index]['siAudioPath'] as String?);
+    _playCurrentItemAudio(index);
   }
 
   @override
@@ -2191,7 +2288,7 @@ class _SortingActivityState extends State<_SortingActivity> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_startupDone && !_playingFeedback) {
-        _playCurrentItemAudio(currentIndex);
+        _playCurrentItemAudioIfNeeded(currentIndex);
       }
     });
 
@@ -2208,110 +2305,111 @@ class _SortingActivityState extends State<_SortingActivity> {
         child: KeyedSubtree(
           key: categoryIndex == 0 ? _firstBasketKey : null,
           child: _ShowcasePop(
-          active: _showcaseIndex == categoryIndex,
-          color: widget.color,
-          child: DragTarget<Map<String, dynamic>>(
-            onWillAcceptWithDetails: (_) => true,
-            onAcceptWithDetails: (details) async {
-              final item = details.data;
-              if (item['category'] == category['id']) {
-                _playingFeedback = true;
-                _teachCtrl.recordAttempt(correct: true);
-                setState(() {
-                  _sorted.add(item['_index'] as int);
-                });
-                await _ExplorerAudio.playCorrectBeep();
-                if (!mounted) return;
-                if (_sorted.length == _items.length) {
-                  await _ExplorerAudio.playTaskDone();
-                  if (mounted) widget.onCompleted();
+            active: _showcaseIndex == categoryIndex,
+            color: widget.color,
+            child: DragTarget<Map<String, dynamic>>(
+              onWillAcceptWithDetails: (_) => _canDrag,
+              onAcceptWithDetails: (details) async {
+                final item = details.data;
+                if (item['category'] == category['id']) {
+                  _playingFeedback = true;
+                  _teachCtrl.recordAttempt(correct: true);
+                  setState(() {
+                    _sorted.add(item['_index'] as int);
+                  });
+                  await _ExplorerAudio.playCorrectBeep();
+                  if (!mounted) return;
+                  if (_sorted.length == _items.length) {
+                    await _ExplorerAudio.playTaskDone();
+                    if (mounted) widget.onCompleted();
+                  } else {
+                    _playingFeedback = false;
+                    _lastPlayedIndex = -1;
+                    final nextIndex =
+                        List<int>.generate(_items.length, (i) => i).firstWhere(
+                            (i) => !_sorted.contains(i),
+                            orElse: () => -1);
+                    _playCurrentItemAudio(nextIndex);
+                  }
                 } else {
-                  _playingFeedback = false;
-                  _lastPlayedIndex = -1;
-                  final nextIndex = List<int>.generate(_items.length, (i) => i)
-                      .firstWhere((i) => !_sorted.contains(i),
-                          orElse: () => -1);
-                  _playCurrentItemAudio(nextIndex);
+                  _playingFeedback = true;
+                  _teachCtrl.recordAttempt(correct: false);
+                  await _ExplorerAudio.playWrongBeep();
+                  if (mounted) _playingFeedback = false;
                 }
-              } else {
-                _playingFeedback = true;
-                _teachCtrl.recordAttempt(correct: false);
-                await _ExplorerAudio.playWrongBeep();
-                if (mounted) _playingFeedback = false;
-              }
-            },
-            builder: (context, candidate, rejected) {
-              final active = candidate.isNotEmpty;
-              return AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                margin: const EdgeInsets.all(8),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                decoration: BoxDecoration(
-                  color: active
-                      ? widget.color.withValues(alpha: 0.10)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(26),
-                  border: Border.all(
+              },
+              builder: (context, candidate, rejected) {
+                final active = candidate.isNotEmpty;
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  margin: const EdgeInsets.all(8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  decoration: BoxDecoration(
                     color: active
-                        ? widget.color.withValues(alpha: 0.40)
+                        ? widget.color.withValues(alpha: 0.10)
                         : Colors.transparent,
-                    width: 2,
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(
+                      color: active
+                          ? widget.color.withValues(alpha: 0.40)
+                          : Colors.transparent,
+                      width: 2,
+                    ),
                   ),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Flexible(
-                      child: category['iconAsset'] != null
-                          ? Image(
-                              image: AppAssets.image(category['iconAsset']),
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => Text(
-                                  category['icon'] ?? '',
-                                  style: const TextStyle(fontSize: 50)),
-                            )
-                          : Text(category['icon'] ?? '',
-                              style: const TextStyle(fontSize: 50)),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        category['name'],
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: widget.color,
-                          fontSize: 13,
-                          height: 1.15,
-                          fontWeight: FontWeight.w900,
-                        ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: category['iconAsset'] != null
+                            ? Image(
+                                image: AppAssets.image(category['iconAsset']),
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => Text(
+                                    category['icon'] ?? '',
+                                    style: const TextStyle(fontSize: 50)),
+                              )
+                            : Text(category['icon'] ?? '',
+                                style: const TextStyle(fontSize: 50)),
                       ),
-                    ),
-                    if (placed > 0)
-                      Container(
-                        margin: const EdgeInsets.only(top: 2),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 9, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: widget.color.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
                         child: Text(
-                          '$placed',
+                          category['name'],
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: widget.color,
-                            fontSize: 12,
+                            fontSize: 13,
+                            height: 1.15,
                             fontWeight: FontWeight.w900,
                           ),
                         ),
                       ),
-                  ],
-                ),
-              );
-            },
-          ),
+                      if (placed > 0)
+                        Container(
+                          margin: const EdgeInsets.only(top: 2),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 9, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: widget.color.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            '$placed',
+                            style: TextStyle(
+                              color: widget.color,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ),
       );
@@ -2319,8 +2417,7 @@ class _SortingActivityState extends State<_SortingActivity> {
 
     void replayCurrent() {
       if (current != null) {
-        _ExplorerAudio.speak(current['name'] as String?,
-            siAudioPath: current['siAudioPath'] as String?);
+        _playCurrentItemAudio(currentIndex, force: true);
       }
     }
 
@@ -2331,31 +2428,36 @@ class _SortingActivityState extends State<_SortingActivity> {
           // (triggered by widget.onCompleted() once the correct-beep/
           // task-done audio finishes), so there's nothing to show here.
           ? const SizedBox.shrink()
-          : Draggable<Map<String, dynamic>>(
-              data: {...current, '_index': currentIndex},
-              feedback: Material(
-                color: Colors.transparent,
-                child: _ObjectCard(item: current, color: widget.color),
-              ),
-              childWhenDragging: Opacity(
-                opacity: 0.3,
-                child: _ObjectCard(item: current, color: widget.color),
-              ),
-              child: _ObjectCard(
-                item: current,
-                color: widget.color,
-                onReplay: replayCurrent,
-              ),
-            ),
+          : !_canDrag
+              ? _ObjectCard(
+                  item: current,
+                  color: widget.color,
+                  onReplay: replayCurrent,
+                )
+              : Draggable<Map<String, dynamic>>(
+                  data: {...current, '_index': currentIndex},
+                  feedback: Material(
+                    color: Colors.transparent,
+                    child: _ObjectCard(item: current, color: widget.color),
+                  ),
+                  childWhenDragging: Opacity(
+                    opacity: 0.3,
+                    child: _ObjectCard(item: current, color: widget.color),
+                  ),
+                  child: _ObjectCard(
+                    item: current,
+                    color: widget.color,
+                    onReplay: replayCurrent,
+                  ),
+                ),
     );
 
-    final teachingDemo = current == null
+    final teachingDemo = current == null || !_canDrag
         ? const SizedBox.shrink()
         : DragDropTeachingDemo(
             controller: _teachCtrl,
             fromKey: _dragItemKey,
             toKey: _firstBasketKey,
-            itemBuilder: (context) => _ObjectCard(item: current, color: widget.color),
           );
 
     return LayoutBuilder(
@@ -2419,11 +2521,13 @@ class _SortingActivityState extends State<_SortingActivity> {
 
 class _ObservationJournal extends StatefulWidget {
   const _ObservationJournal({
+    required this.activity,
     required this.data,
     required this.color,
     required this.onCompleted,
   });
 
+  final ExplorerActivity activity;
   final Map<String, dynamic> data;
   final Color color;
   final VoidCallback onCompleted;
@@ -2436,6 +2540,7 @@ class _ObservationJournalState extends State<_ObservationJournal> {
   String? _selected;
   _OptionShowcase? _showcase;
   int? _showcaseIndex;
+  bool _choicesEnabled = false;
 
   @override
   void initState() {
@@ -2448,8 +2553,14 @@ class _ObservationJournalState extends State<_ObservationJournal> {
         onIndexChanged: (i) {
           if (mounted) setState(() => _showcaseIndex = i);
         },
-      )..play();
+      );
+      _playShowcaseThenEnableChoices();
     }
+  }
+
+  Future<void> _playShowcaseThenEnableChoices() async {
+    await _showcase?.play();
+    if (mounted) setState(() => _choicesEnabled = true);
   }
 
   @override
@@ -2468,6 +2579,10 @@ class _ObservationJournalState extends State<_ObservationJournal> {
   }
 
   Future<void> _onSaveTapped() async {
+    if (widget.activity.id == 'today_weather') {
+      final saved = await _saveWeatherObservation();
+      if (!saved || !mounted) return;
+    }
     final reflection = widget.data['reflection'] as String;
     final reflectionImage = widget.data['reflectionImageAsset'] as String?;
     final nav = Navigator.of(context);
@@ -2548,7 +2663,54 @@ class _ObservationJournalState extends State<_ObservationJournal> {
     await Future.delayed(const Duration(milliseconds: 300));
     if (!mounted) return;
 
+    if (widget.activity.id == 'today_weather') {
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => SeedDiaryCalendarScreen(
+            activity: widget.activity,
+            color: widget.color,
+            weatherMode: true,
+          ),
+        ),
+      );
+      if (!mounted) return;
+    }
+
     widget.onCompleted();
+  }
+
+  Future<bool> _saveWeatherObservation() async {
+    try {
+      final childId = await AuthService().activeChildId();
+      if (childId == null) return false;
+      final options = List<Map<String, dynamic>>.from(widget.data['options']);
+      final option = options.firstWhere((o) => o['label'] == _selected);
+      final rawOptions =
+          List<Map<String, dynamic>>.from(widget.activity.data['options']);
+      final rawOption = rawOptions.firstWhere((o) => o['key'] == option['key']);
+      final label = rawOption['label'] as LocalizedText;
+      final now = DateTime.now();
+      await SeedDiaryApiService().saveObservation(
+        SeedDiaryObservation(
+          childId: childId,
+          activityId: widget.activity.id,
+          observationDate: DateTime(now.year, now.month, now.day),
+          selectedOptionKey: option['key'] as String,
+          selectedLabelSi: label.si,
+          selectedLabelTa: label.ta ?? label.si,
+          selectedLabelEn: label.en ?? label.si,
+          selectedImageAsset: option['imageAsset'] as String,
+        ),
+      );
+      return true;
+    } on SeedDiaryException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message)),
+        );
+      }
+      return false;
+    }
   }
 
   @override
@@ -2596,7 +2758,7 @@ class _ObservationJournalState extends State<_ObservationJournal> {
                       widget.data['question'],
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 20,
+                        fontSize: 16,
                         fontWeight: FontWeight.w900,
                         color: _darken(widget.color, 0.2),
                       ),
@@ -2632,15 +2794,18 @@ class _ObservationJournalState extends State<_ObservationJournal> {
                     emoji: option['emoji'] as String?,
                     selected: selected,
                     color: widget.color,
-                    onTap: () {
-                      _ExplorerAudio.playItemAudio(
-                          'assets/audio/little_explorer/sinhala/ui_strings/ok.mp3');
-                      _showcase?.cancel();
-                      setState(() {
-                        _selected = option['label'];
-                        _showcaseIndex = null;
-                      });
-                    },
+                    showHint: index == 0 && _selected == null,
+                    onTap: !_choicesEnabled
+                        ? null
+                        : () {
+                            _ExplorerAudio.playItemAudio(
+                                'assets/audio/little_explorer/sinhala/ui_strings/ok.mp3');
+                            _showcase?.cancel();
+                            setState(() {
+                              _selected = option['label'];
+                              _showcaseIndex = null;
+                            });
+                          },
                   ),
                 );
               }).toList(),
@@ -3127,8 +3292,11 @@ class _SteamChallengeState extends State<_SteamChallenge> {
                         if (image != null)
                           ClipRRect(
                             borderRadius: BorderRadius.circular(14),
-                            child: Image(image: AppAssets.image(image),
-                                width: 64, height: 64, fit: BoxFit.cover),
+                            child: Image(
+                                image: AppAssets.image(image),
+                                width: 64,
+                                height: 64,
+                                fit: BoxFit.cover),
                           ),
                         if (image != null) const SizedBox(width: 14),
                         Expanded(
@@ -3473,75 +3641,75 @@ class _EcoMissionState extends State<_EcoMission> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-          if (promiseImageAsset != null)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: Image(
-                image: AppAssets.image(promiseImageAsset),
-                width: 200,
-                height: 200,
-                fit: BoxFit.contain,
-              ),
-            ),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.white,
-                  widget.color.withValues(alpha: 0.08),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: widget.color.withValues(alpha: 0.25),
-                width: 2.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: widget.color.withValues(alpha: 0.12),
-                  blurRadius: 12,
-                  offset: const Offset(0, 5),
-                ),
-              ],
-            ),
-            child: Column(
-              children: [
-                Text(
-                  _Ui.promisePrefix.of(context),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: widget.color,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  widget.data['promise'],
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    height: 1.4,
-                  ),
-                ),
-              ],
+        if (promiseImageAsset != null)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Image(
+              image: AppAssets.image(promiseImageAsset),
+              width: 200,
+              height: 200,
+              fit: BoxFit.contain,
             ),
           ),
-          const SizedBox(height: 28),
-          _PrimaryButton(
-            color: widget.color,
-            label: _Ui.saveEcoMission.of(context),
-            enabled: true,
-            onTap: () async {
-              await _ExplorerAudio.playTaskDone();
-              if (mounted) widget.onCompleted();
-            },
+        const SizedBox(height: 20),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Colors.white,
+                widget.color.withValues(alpha: 0.08),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: widget.color.withValues(alpha: 0.25),
+              width: 2.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: widget.color.withValues(alpha: 0.12),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
+              ),
+            ],
           ),
+          child: Column(
+            children: [
+              Text(
+                _Ui.promisePrefix.of(context),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: widget.color,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                widget.data['promise'],
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 28),
+        _PrimaryButton(
+          color: widget.color,
+          label: _Ui.saveEcoMission.of(context),
+          enabled: true,
+          onTap: () async {
+            await _ExplorerAudio.playTaskDone();
+            if (mounted) widget.onCompleted();
+          },
+        ),
       ],
     );
   }
@@ -3649,6 +3817,7 @@ class _PillChoice extends StatelessWidget {
     required this.selected,
     required this.color,
     required this.onTap,
+    this.showHint = true,
   });
 
   final String label;
@@ -3657,11 +3826,19 @@ class _PillChoice extends StatelessWidget {
   final bool selected;
   final Color color;
   final VoidCallback? onTap;
+  final bool showHint;
 
   @override
   Widget build(BuildContext context) {
-    if (imageAsset != null) return _buildImageCard();
-    return _buildEmojiCard();
+    final card = imageAsset != null ? _buildImageCard() : _buildEmojiCard();
+    // Pulses (same glow used on Little Explorer's own animal hotspots)
+    // until this answer is chosen.
+    return AnimalTapHint(
+      active: showHint && !selected && onTap != null,
+      color: color,
+      borderRadius: BorderRadius.circular(imageAsset != null ? 20 : 22),
+      child: card,
+    );
   }
 
   Widget _buildImageCard() {
@@ -3873,9 +4050,148 @@ class _PrimaryButtonState extends State<_PrimaryButton> {
   }
 }
 
-class _CompletionOverlay extends StatefulWidget {
-  const _CompletionOverlay({required this.onClose});
+class _VideoQuizCompletionOverlay extends StatefulWidget {
+  const _VideoQuizCompletionOverlay({
+    required this.color,
+    required this.onContinue,
+  });
 
+  final Color color;
+  final VoidCallback onContinue;
+
+  @override
+  State<_VideoQuizCompletionOverlay> createState() =>
+      _VideoQuizCompletionOverlayState();
+}
+
+class _VideoQuizCompletionOverlayState
+    extends State<_VideoQuizCompletionOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 650),
+  )..forward();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned.fill(
+      child: Material(
+        color: Colors.black.withValues(alpha: 0.55),
+        child: Center(
+          child: ScaleTransition(
+            scale: CurvedAnimation(
+              parent: _controller,
+              curve: Curves.elasticOut,
+            ),
+            child: Container(
+              width: 330,
+              padding: const EdgeInsets.all(28),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFFFEF5), Colors.white],
+                ),
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: const Color(0xFFFFD54F), width: 4),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.25),
+                    blurRadius: 28,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 92,
+                    height: 92,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF3CD),
+                      shape: BoxShape.circle,
+                      border:
+                          Border.all(color: const Color(0xFFFFD700), width: 4),
+                    ),
+                    child: const Icon(
+                      Icons.quiz_rounded,
+                      color: Color(0xFFFFB300),
+                      size: 50,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    _Ui.videoQuestionsDone.of(context),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: _darken(widget.color, 0.16),
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _Ui.videoQuestionsDoneBody.of(context),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.grey.shade700,
+                      fontSize: 15,
+                      height: 1.4,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  AnimalTapHint(
+                    color: widget.color,
+                    borderRadius: BorderRadius.circular(18),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: widget.onContinue,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: widget.color,
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                        ),
+                        icon: const Icon(Icons.arrow_forward_rounded),
+                        label: Text(
+                          _Ui.nextActivity.of(context),
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CompletionOverlay extends StatefulWidget {
+  const _CompletionOverlay({
+    required this.title,
+    required this.color,
+    required this.onClose,
+  });
+
+  final String title;
+  final Color color;
   final VoidCallback onClose;
 
   @override
@@ -3966,12 +4282,20 @@ class _CompletionOverlayState extends State<_CompletionOverlay>
               child: ScaleTransition(
                 scale: _scaleAnim,
                 child: Container(
-                  width: 300,
+                  width: 340,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFFFFEF5), Colors.white],
+                    ),
                     borderRadius: BorderRadius.circular(36),
+                    border: Border.all(
+                      color: const Color(0xFFFFD54F),
+                      width: 4,
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.18),
@@ -3993,15 +4317,34 @@ class _CompletionOverlayState extends State<_CompletionOverlay>
                             child: child,
                           );
                         },
-                        child: Image(
-                          image: AppAssets.image('assets/images/baby_proud.png'),
-                          width: 130,
-                          height: 130,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => const Icon(
-                            Icons.stars_rounded,
-                            size: 80,
-                            color: Color(0xFFFFD700),
+                        child: Container(
+                          width: 126,
+                          height: 126,
+                          padding: const EdgeInsets.all(5),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: const Color(0xFFFFF3CD),
+                            border: Border.all(
+                              color: const Color(0xFFFFD700),
+                              width: 5,
+                            ),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x88FFD700),
+                                blurRadius: 24,
+                                spreadRadius: 2,
+                              ),
+                            ],
+                          ),
+                          child: Image(
+                            image:
+                                AppAssets.image('assets/images/baby_proud.png'),
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, __, ___) => const Icon(
+                              Icons.stars_rounded,
+                              size: 76,
+                              color: Color(0xFFFFD700),
+                            ),
                           ),
                         ),
                       ),
@@ -4017,6 +4360,18 @@ class _CompletionOverlayState extends State<_CompletionOverlay>
                       ),
                       const SizedBox(height: 6),
                       Text(
+                        widget.title,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: _darken(widget.color, 0.16),
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
                         _Ui.evidenceBody.of(context),
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -4026,22 +4381,55 @@ class _CompletionOverlayState extends State<_CompletionOverlay>
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF3CD),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: const Color(0xFFFFD54F),
+                            width: 2,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.star_rounded,
+                              color: Color(0xFFFFB300),
+                              size: 24,
+                            ),
+                            const SizedBox(width: 7),
+                            Text(
+                              _Ui.explorerStar.of(context),
+                              style: const TextStyle(
+                                color: Color(0xFF8D5A00),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
                       SizedBox(
                         width: double.infinity,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               colors: [
-                                Color(0xFF1B9E6B),
-                                Color(0xFF14805A),
+                                _lighten(widget.color, 0.08),
+                                widget.color,
                               ],
                             ),
                             borderRadius: BorderRadius.circular(18),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF1B7F5A)
-                                    .withValues(alpha: 0.35),
+                                color: widget.color.withValues(alpha: 0.38),
                                 blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),
@@ -4163,6 +4551,26 @@ class _Ui {
     ta: 'நன்றாக செய்தீர்கள்! ⭐',
     en: 'Well done! ⭐',
   );
+  static const explorerStar = LocalizedText(
+    'අලුත් ගවේෂක තරුවක්!',
+    ta: 'புதிய ஆய்வாளர் நட்சத்திரம்!',
+    en: 'New Explorer Star!',
+  );
+  static const videoQuestionsDone = LocalizedText(
+    'ප්‍රශ්න අවසන්!',
+    ta: 'கேள்விகள் முடிந்தன!',
+    en: 'Questions Complete!',
+  );
+  static const videoQuestionsDoneBody = LocalizedText(
+    'නියමයි! දැන් ඊළඟ ක්‍රියාකාරකම කරමු.',
+    ta: 'அருமை! இப்போது அடுத்த செயல்பாட்டைச் செய்வோம்.',
+    en: 'Great work! Now let\'s continue to the next activity.',
+  );
+  static const nextActivity = LocalizedText(
+    'ඊළඟ ක්‍රියාකාරකම',
+    ta: 'அடுத்த செயல்பாடு',
+    en: 'Next Activity',
+  );
   static const ok = LocalizedText('හරි', ta: 'சரி', en: 'OK');
   static const videoLoadFailed = LocalizedText('වීඩියෝව load වුණේ නැහැ',
       ta: 'வீடியோ ஏற்றப்படவில்லை', en: 'Video failed to load');
@@ -4212,12 +4620,11 @@ class _OptionShowcase {
   _OptionShowcase({
     required this.itemCount,
     required this.onIndexChanged,
-    this.stepDuration = const Duration(milliseconds: 650),
   });
 
   final int itemCount;
   final ValueChanged<int?> onIndexChanged;
-  final Duration stepDuration;
+  static const stepDuration = Duration(milliseconds: 650);
   bool _cancelled = false;
 
   Future<void> play() async {
