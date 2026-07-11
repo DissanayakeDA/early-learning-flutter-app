@@ -57,19 +57,30 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final size = MediaQuery.of(context).size;
+      _initPositions(size);
+
+      List<Alignment> alignments = [];
+      for (var item in _items) {
+        double px = item.position.dx * (size.width - 120) + 72;
+        double py = item.position.dy * (size.height * 0.4) + 292;
+        double ax = (px - (size.width / 2)) / (size.width / 2);
+        double ay = (py - (size.height / 2)) / (size.height / 2);
+        alignments.add(Alignment(ax, ay));
+      }
+
       showAvuruduTeacherGuide(
         context,
         guideType: TeacherGuideType.pointer,
-        start: const Alignment(0.40, -0.25),
-        end: const Alignment(0.40, -0.25),
-        targets: const [
-          Alignment(0.40, -0.25),
-          Alignment(-0.45, 0.20),
-          Alignment(0.55, 0.45),
-        ],
+        start: alignments.isNotEmpty ? alignments[0] : Alignment.center,
+        end: alignments.isNotEmpty ? alignments.last : Alignment.center,
+        targets: alignments,
       );
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
 
       final duration = await ThemeSounds.playPrompt('audio/themes/avurudu_moon_next_star.mp3');
       Future.delayed(duration, () {

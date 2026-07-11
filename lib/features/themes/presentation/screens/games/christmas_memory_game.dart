@@ -120,7 +120,7 @@ class _ChristmasMemoryGameState extends State<ChristmasMemoryGame>
       int r = idx ~/ 4;
       int c = idx % 4;
       double ax = (c - 1.5) * 0.55;
-      double ay = (r - 0.5) * 0.6;
+      double ay = (r - 1.0) * 0.40 + 0.2;
       return Offset(ax, ay);
     }
 

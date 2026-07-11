@@ -212,8 +212,10 @@ class _EidShadowGameState extends State<EidShadowGame>
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.all(16.0),
-                        child: Row(
+                        child: Stack(
                           children: [
+                            Row(
+                              children: [
                             // Draggables (Colored items)
                             Expanded(
                               child: Column(
@@ -320,13 +322,16 @@ class _EidShadowGameState extends State<EidShadowGame>
                                 }).toList(),
                               ),
                             ),
+                              ],
+                            ),
+                            if (!isCompleted) _buildGuideOverlay(),
                           ],
                         ),
                       ),
                     ),
                   ],
                 ),
-                if (!isCompleted) _buildGuideOverlay(),
+
                 if (isCompleted)
                   AutoNavigateOverlay(
                     activity: widget.activity,

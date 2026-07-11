@@ -61,17 +61,24 @@ class _ChristmasFindingGameState extends State<ChristmasFindingGame>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final size = MediaQuery.of(context).size;
+      _initPositions(size);
+
+      List<Alignment> alignments = [];
+      for (var item in _items) {
+        double px = item.position.dx * (size.width - 120) + 62;
+        double py = item.position.dy * (size.height * 0.45) + 234;
+        double ax = (px - (size.width / 2)) / (size.width / 2);
+        double ay = (py - (size.height / 2)) / (size.height / 2);
+        alignments.add(Alignment(ax, ay));
+      }
+
       showAvuruduTeacherGuide(
         context,
         guideType: TeacherGuideType.magnifyingGlass,
-        start: const Alignment(-0.50, -0.22),
-        end: const Alignment(0.55, 0.42),
-        targets: const [
-          Alignment(-0.50, -0.22),
-          Alignment(0.35, -0.02),
-          Alignment(-0.15, 0.35),
-          Alignment(0.55, 0.42),
-        ],
+        start: alignments.isNotEmpty ? alignments[0] : Alignment.center,
+        end: alignments.isNotEmpty ? alignments.last : Alignment.center,
+        targets: alignments,
       );
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {

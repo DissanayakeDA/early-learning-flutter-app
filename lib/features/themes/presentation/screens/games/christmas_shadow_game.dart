@@ -113,19 +113,23 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
     final fromIndex = _shuffledDraggables.indexOf(unmatchedItem);
     final toIndex = _shuffledTargets.indexOf(unmatchedItem);
 
-    // spaceEvenly distributes 5 items into 6 gaps: 1/6, 2/6, 3/6, 4/6, 5/6
-    final startY = ((fromIndex + 1) / 6.0) * 2.0 - 1.0;
-    final endY = ((toIndex + 1) / 6.0) * 2.0 - 1.0;
+    // Map the full vertical range [-1.0, 1.0] to the board game area [-0.45, 0.85]
+    double mapY(double normY) {
+      return -0.45 + (normY + 1.0) / 2.0 * 1.30;
+    }
+
+    final startY = mapY(((fromIndex + 1) / 6.0) * 2.0 - 1.0);
+    final endY = mapY(((toIndex + 1) / 6.0) * 2.0 - 1.0);
 
     return Positioned.fill(
       child: AvuruduTeacherGuideOverlay(
         key: ValueKey(unmatchedItem),
         action: AvuruduGuideAction.drag,
-        start: Alignment(-0.5, startY),
-        end: Alignment(0.5, endY),
+        start: Alignment(-0.6, startY),
+        end: Alignment(0.6, endY),
         targets: [
-          Alignment(-0.5, startY),
-          Alignment(0.5, endY),
+          Alignment(-0.6, startY),
+          Alignment(0.6, endY),
         ],
       ),
     );
@@ -164,8 +168,10 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.all(12.0),
-                        child: Row(
+                        child: Stack(
                           children: [
+                            Row(
+                              children: [
                             // Left list (Items)
                             Expanded(
                               child: christmasGlassCard(
@@ -343,6 +349,9 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
                                 ),
                               ),
                             ),
+                              ],
+                            ),
+                            if (!isCompleted) _buildGuideOverlay(),
                           ],
                         ),
                       ),
@@ -388,7 +397,7 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
                       ),
                   ],
                 ),
-                if (!isCompleted) _buildGuideOverlay(),
+
               ],
             ),
           ),

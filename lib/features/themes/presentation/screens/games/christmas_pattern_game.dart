@@ -82,19 +82,17 @@ class _ChristmasPatternGameState extends State<ChristmasPatternGame>
       if (!mounted) return;
       int correctIndex =
           _questions[0].options.indexOf(_questions[0].correctAnswer);
-      Alignment correctAlignment = const Alignment(0.0, 0.66);
-      if (correctIndex == 0) correctAlignment = const Alignment(-0.6, 0.66);
-      if (correctIndex == 2) correctAlignment = const Alignment(0.6, 0.66);
+      Alignment correctAlignment = const Alignment(0.0, 0.62);
+      if (correctIndex == 0) correctAlignment = const Alignment(-0.6, 0.62);
+      if (correctIndex == 2) correctAlignment = const Alignment(0.6, 0.62);
 
       showAvuruduTeacherGuide(
         context,
         guideType: TeacherGuideType.pointer,
-        start: const Alignment(0.0, 0.18),
+        action: AvuruduGuideAction.tap,
+        start: correctAlignment,
         end: correctAlignment,
-        targets: [
-          const Alignment(0.0, 0.18),
-          correctAlignment,
-        ],
+        targets: [correctAlignment],
       );
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {

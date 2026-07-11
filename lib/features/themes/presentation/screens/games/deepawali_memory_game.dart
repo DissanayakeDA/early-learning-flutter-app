@@ -60,14 +60,29 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
     ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final index1 = _cards.indexWhere((c) => c.emoji == _emojis[0]);
+      final index2 = _cards.lastIndexWhere((c) => c.emoji == _emojis[0]);
+
+      Offset getAlignment(int idx) {
+        int r = idx ~/ 4;
+        int c = idx % 4;
+        double ax = (c - 1.5) * 0.55;
+        double ay = (r - 0.5) * 0.40 + 0.2;
+        return Offset(ax, ay);
+      }
+
+      final p1 = getAlignment(index1);
+      final p2 = getAlignment(index2);
+
       showAvuruduTeacherGuide(
         context,
         guideType: TeacherGuideType.pointer,
-        start: const Alignment(-0.50, -0.15),
-        end: const Alignment(0.50, 0.25),
-        targets: const [
-          Alignment(-0.50, -0.15),
-          Alignment(0.50, 0.25),
+        action: AvuruduGuideAction.tap,
+        start: Alignment(p1.dx, p1.dy),
+        end: Alignment(p2.dx, p2.dy),
+        targets: [
+          Alignment(p1.dx, p1.dy),
+          Alignment(p2.dx, p2.dy),
         ],
       );
     });

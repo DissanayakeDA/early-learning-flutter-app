@@ -155,8 +155,10 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
       ),
       body: IgnorePointer(ignoring: _isNarrating, child: DeepawaliBackground(
         child: SafeArea(
-          child: Column(
+          child: Stack(
             children: [
+              Column(
+                children: [
               // --- Instruction Card ---
               if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) DeepawaliInstructionCard(
                 onPlayPrompt: () {
@@ -414,11 +416,14 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
                           ),
                   ),
                 ),
-              ],
-            ),
+                ],
+              ),
+              _buildGuideOverlay(),
+            ],
           ),
-        )),
-      );
+        ),
+      )),
+    );
     }
   }
 

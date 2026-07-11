@@ -74,15 +74,19 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
     ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      int correctIndex =
+          _questions[0].options.indexOf(_questions[0].correctAnswer);
+      Alignment correctAlignment = const Alignment(0.0, 0.62);
+      if (correctIndex == 0) correctAlignment = const Alignment(-0.6, 0.62);
+      if (correctIndex == 2) correctAlignment = const Alignment(0.6, 0.62);
+
       showAvuruduTeacherGuide(
         context,
-        guideType: TeacherGuideType.wand,
-        start: const Alignment(0.0, 0.65),
-        end: const Alignment(0.48, -0.15),
-        targets: const [
-          Alignment(0.0, 0.65),
-          Alignment(0.48, -0.15),
-        ],
+        guideType: TeacherGuideType.pointer,
+        action: AvuruduGuideAction.tap,
+        start: correctAlignment,
+        end: correctAlignment,
+        targets: [correctAlignment],
       );
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
