@@ -230,7 +230,15 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/themes/vesak_drawing_prompt.mp3'),
+                        onTap: () async {
+                          if (_isNarrating) return;
+                          setState(() => _isNarrating = true);
+                          final duration = await ThemeSounds.playPrompt(
+                              'audio/themes/vesak_drawing_prompt.mp3');
+                          Future.delayed(duration, () {
+                            if (mounted) setState(() => _isNarrating = false);
+                          });
+                        },
                         child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
                             height: 65,
                             fit: BoxFit.contain,

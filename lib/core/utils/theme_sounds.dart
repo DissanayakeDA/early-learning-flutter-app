@@ -335,7 +335,7 @@ class ThemeSounds {
 
     try {
       final fileDuration = await _player.getDuration();
-      if (fileDuration != null && fileDuration.inMilliseconds > 0) {
+      if (fileDuration != null && fileDuration.inMilliseconds > 1500) {
         return fileDuration + const Duration(milliseconds: 300);
       }
     } catch (_) {}
