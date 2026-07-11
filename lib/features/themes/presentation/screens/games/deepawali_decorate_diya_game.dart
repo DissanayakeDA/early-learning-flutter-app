@@ -10,6 +10,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class PlacedDecoration {
   final String emoji;
@@ -102,13 +103,21 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
     return 'ඔයාගේ පහන ලස්සනට සරසමු.';
   }
 
+  Future<void> _playFeedbackAndLock(String path) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _onAcceptDecoration(String emoji, Offset localPosition) {
     setState(() {
       _placedItems.add(PlacedDecoration(emoji: emoji, position: localPosition));
     });
 
     if (_placedItems.length == 5) {
-      ThemeSounds.playCorrectVoice();
+      _playFeedbackAndLock('audio/themes/vesak_sorting_correct.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     }

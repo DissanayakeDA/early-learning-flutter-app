@@ -10,6 +10,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class HiddenItem {
   final String emoji;
@@ -131,6 +132,18 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
     return 'දීපාවලි රාත්‍රියේ හැංගිලා තියෙන පහන් 5ක් සොයා ගන්න.';
   }
 
+  Future<void> _playFeedbackAndLock(bool isCorrect) async {
+    setState(() => _isNarrating = true);
+    final isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
+    final path = isCorrect
+        ? 'audio/themes/vesak_sorting_correct.mp3'
+        : (isSinhala ? 'audio/wrong.mp3' : 'audio/themes/avurudu_work_wrong.mp3');
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _onItemTap(HiddenItem item) {
     if (item.isFound) return;
 
@@ -140,11 +153,11 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
 
     final remaining = _items.where((i) => !i.isFound).length;
     if (remaining == 0) {
-      ThemeSounds.playCorrectVoice();
+      _playFeedbackAndLock(true);
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      ThemeSounds.playCorrectVoice();
+      _playFeedbackAndLock(true);
     }
   }
 
@@ -250,7 +263,7 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
                           child: GestureDetector(
                             onTap: () {
                               if (!isCompleted) {
-                                ThemeSounds.playWrongSkyVoice();
+                                _playFeedbackAndLock(false);
                               }
                             },
                             child: _ThreeDContainer(

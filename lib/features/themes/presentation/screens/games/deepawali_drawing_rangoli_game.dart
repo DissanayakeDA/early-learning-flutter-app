@@ -10,6 +10,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class DrawingPoint {
   final Offset point;
@@ -113,8 +114,16 @@ class _DeepawaliDrawingRangoliGameState
     return 'රංගෝලි රටාව ලස්සනට පාට කරමු.';
   }
 
+  Future<void> _playFeedbackAndLock(String path) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _completeGame() {
-    ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_completed.mp3');
+    _playFeedbackAndLock('audio/themes/deepawali_drawing_rangoli_completed.mp3');
     widget.activity.isCompleted = true;
     _successCtrl.forward();
     setState(() {});

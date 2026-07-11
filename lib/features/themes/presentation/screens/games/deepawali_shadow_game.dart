@@ -10,6 +10,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class DeepawaliShadowGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -109,17 +110,25 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
     return 'පින්තූරයට ගැළපෙන සෙවණැල්ල තෝරන්න.';
   }
 
+  Future<void> _playFeedbackAndLock(bool isCorrect, String path) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _onMatch(String item) {
     setState(() {
       _matched[item] = true;
     });
 
     if (_matched.values.every((m) => m)) {
-      ThemeSounds.play('audio/themes/deepawali_shadow_completed.mp3');
+      _playFeedbackAndLock(true, 'audio/themes/deepawali_shadow_completed.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      ThemeSounds.playCorrectVoice();
+      _playFeedbackAndLock(true, 'audio/themes/vesak_sorting_correct.mp3');
     }
   }
 
@@ -217,8 +226,10 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
                               }
                               return Draggable<String>(
                                 data: item,
-                                onDraggableCanceled: (_, __) =>
-                                    ThemeSounds.playWrongVoice(),
+                                 onDraggableCanceled: (_, __) {
+                                   final isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
+                                   _playFeedbackAndLock(false, isSinhala ? 'audio/wrong.mp3' : 'audio/themes/avurudu_work_wrong.mp3');
+                                 },
                                 feedback: Material(
                                   color: Colors.transparent,
                                   child: Container(

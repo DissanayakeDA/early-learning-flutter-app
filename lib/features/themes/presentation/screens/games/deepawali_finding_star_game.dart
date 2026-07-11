@@ -10,6 +10,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class StarHiddenItem {
   final String emoji;
@@ -137,6 +138,18 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
     return 'මුලින්ම තාරකාව හොයමු!';
   }
 
+  Future<void> _playFeedbackAndLock(bool isCorrect) async {
+    setState(() => _isNarrating = true);
+    final isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
+    final path = isCorrect
+        ? 'audio/themes/vesak_sorting_correct.mp3'
+        : (isSinhala ? 'audio/wrong.mp3' : 'audio/themes/avurudu_work_wrong.mp3');
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _onItemTap(StarHiddenItem item) {
     if (item.isFound) return;
 
@@ -146,11 +159,11 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
 
     final remaining = _items.where((i) => !i.isFound).length;
     if (remaining == 0) {
-      ThemeSounds.playCorrectVoice();
+      _playFeedbackAndLock(true);
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      ThemeSounds.playCorrectVoice();
+      _playFeedbackAndLock(true);
     }
   }
 
@@ -251,7 +264,7 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
                           child: GestureDetector(
                             onTap: () {
                               if (!isCompleted) {
-                                ThemeSounds.playWrongSkyVoice();
+                                _playFeedbackAndLock(false);
                               }
                             },
                             child: _ThreeDContainer(

@@ -11,6 +11,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class DeepawaliSweetTrayGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -97,6 +98,14 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
     return 'දීපාවලි මේසයට ලඩ්ඩු සහ රසකැවිලි එකතු කරලා තැටිය සම්පූර්ණ කරමු.';
   }
 
+  Future<void> _playFeedbackAndLock(bool isCorrect, String path) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _onItemDropped(int index) {
     if (!_isDropped[index]) {
       setState(() {
@@ -105,11 +114,11 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
       });
 
       if (_droppedCount == _totalItems) {
-        ThemeSounds.play('audio/themes/deepawali_sweet_tray_completed.mp3');
+        _playFeedbackAndLock(true, 'audio/themes/deepawali_sweet_tray_completed.mp3');
         widget.activity.isCompleted = true;
         _successCtrl.forward();
       } else {
-        ThemeSounds.playCorrectVoice();
+        _playFeedbackAndLock(true, 'audio/themes/vesak_sorting_correct.mp3');
       }
     }
   }

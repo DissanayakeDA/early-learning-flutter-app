@@ -8,6 +8,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class DeepawaliRangoliColorGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -159,7 +160,7 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
         _coloringColor = color;
       });
       _pencilCtrl.repeat(reverse: true);
-      ThemeSounds.playCorrectDing();
+      _playFeedbackAndLock('audio/correct.mp3');
 
       Future.delayed(const Duration(milliseconds: 900), () {
         if (!mounted) return;
@@ -172,8 +173,20 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
       });
     } else {
       // Wrong zone or already colored — play wrong sound
-      ThemeSounds.playWrongVoice();
+      final isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
+      _playFeedbackAndLock(isSinhala ? 'audio/wrong.mp3' : 'audio/themes/avurudu_work_wrong.mp3');
     }
+  }
+
+  Future<void> _playFeedbackAndLock(String path, {VoidCallback? onComplete}) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) {
+        setState(() => _isNarrating = false);
+        if (onComplete != null) onComplete();
+      }
+    });
   }
 
   void _checkCompletion() {
@@ -184,7 +197,7 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
       widget.activity.isCompleted = true;
       _isGameCompleted = true;
       _successCtrl.forward();
-      ThemeSounds.play('audio/themes/deepawali_rangoli_color_completed.mp3');
+      _playFeedbackAndLock('audio/themes/deepawali_rangoli_color_completed.mp3');
       setState(() {});
     } else {
       Future.delayed(const Duration(milliseconds: 300), () {
