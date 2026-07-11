@@ -112,6 +112,8 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
       'middle': Colors.white,
       'bottom': Colors.white,
     };
+
+    _selectedColor = _referenceColors['top']!;
   }
 
   @override
@@ -175,6 +177,18 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
       setState(() {
         _targetColors[part] = color;
         _showError = false;
+
+        // Auto-select the correct color for the next uncolored part!
+        final nextPart = _targetColors['top'] == Colors.white
+            ? 'top'
+            : _targetColors['middle'] == Colors.white
+                ? 'middle'
+                : _targetColors['bottom'] == Colors.white
+                    ? 'bottom'
+                    : null;
+        if (nextPart != null) {
+          _selectedColor = _referenceColors[nextPart]!;
+        }
       });
       _checkCompletion();
     } else {
