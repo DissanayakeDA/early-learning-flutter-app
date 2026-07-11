@@ -527,6 +527,7 @@ class _Next3DButtonState extends State<_Next3DButton> {
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF1E3C72),
+                  decoration: TextDecoration.none,
                 ),
               ),
             ],

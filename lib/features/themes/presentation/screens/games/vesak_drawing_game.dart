@@ -4,6 +4,7 @@ import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import '../../widgets/vesak_magical_background.dart';
 import '../../../../../core/utils/theme_sounds.dart';
+import '../../../../../core/localization/localized_text.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../widgets/auto_navigate_overlay.dart';
@@ -121,8 +122,32 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
 
   String get _speechText => 'ඔයාගේ වෙසක් කූඩුව ලස්සනට පාට කරමු.';
 
+  Future<void> _playVoiceAndLock(String path) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
+  Future<void> _playFeedbackAndLock({required bool isCorrect}) async {
+    setState(() => _isNarrating = true);
+    String path;
+    if (isCorrect) {
+      path = 'audio/themes/vesak_sorting_correct.mp3';
+    } else {
+      path = (AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta')
+          ? 'audio/wrong.mp3'
+          : 'audio/themes/avurudu_work_wrong.mp3';
+    }
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _completeGame() {
-    ThemeSounds.play('audio/themes/vesak_drawing_complete.mp3');
+    _playVoiceAndLock('audio/themes/vesak_drawing_complete.mp3');
     widget.activity.isCompleted = true;
     _successCtrl.forward();
     setState(() {});
@@ -156,7 +181,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
       setState(() {
         _showError = true;
       });
-      ThemeSounds.playWrongVoice();
+      _playFeedbackAndLock(isCorrect: false);
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) {
           setState(() {
@@ -177,7 +202,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
         _targetColors['bottom'] == _referenceColors['bottom']) {
       _completeGame();
     } else {
-      ThemeSounds.playCorrectVoice();
+      _playFeedbackAndLock(isCorrect: true);
     }
   }
 

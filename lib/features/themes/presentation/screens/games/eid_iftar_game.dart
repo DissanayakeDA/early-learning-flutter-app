@@ -608,7 +608,9 @@ _speechText,
                         label: const Text(
                           'නියමයි! ඊළඟට යමු 🎉',
                           style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold),
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              decoration: TextDecoration.none),
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFFFD700),

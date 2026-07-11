@@ -9,6 +9,7 @@ import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../../../core/utils/theme_sounds.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 // Eid Color Palette
 const _kGold   = Color(0xFFFFB703); // Crescent Gold
@@ -172,6 +173,32 @@ class _EidMosqueGameState extends State<EidMosqueGame>
     );
   }
 
+  Future<void> _playVoiceAndLock(String path) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
+  Future<void> _playFeedbackAndLock({required bool isCorrect, String? customPath}) async {
+    setState(() => _isNarrating = true);
+    String path = customPath ?? '';
+    if (path.isEmpty) {
+      if (isCorrect) {
+        path = 'audio/themes/eid_mosque_placed.mp3';
+      } else {
+        path = (AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta')
+            ? 'audio/wrong.mp3'
+            : 'audio/themes/avurudu_work_wrong.mp3';
+      }
+    }
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _onItemDropped(String itemId, String targetId) {
     if (_isCompleted) return;
 
@@ -185,10 +212,10 @@ class _EidMosqueGameState extends State<EidMosqueGame>
       });
 
       if (_isCompleted) {
-        ThemeSounds.play('audio/themes/eid_mosque_completed.mp3');
+        _playVoiceAndLock('audio/themes/eid_mosque_completed.mp3');
         _successCtrl.forward();
       } else {
-        ThemeSounds.play('audio/themes/eid_mosque_placed.mp3');
+        _playFeedbackAndLock(isCorrect: true);
         Future.delayed(const Duration(milliseconds: 500), () {
           if (mounted) _showNextGuide();
         });
@@ -197,7 +224,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
       setState(() {
         _wrongTargetId = targetId;
       });
-      ThemeSounds.playWrongVoice();
+      _playFeedbackAndLock(isCorrect: false);
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) {
@@ -277,7 +304,10 @@ class _EidMosqueGameState extends State<EidMosqueGame>
         themeColor: const Color(0xFFE85D04),
         actions: [
           IconButton(
-            onPressed: () => ThemeSounds.play('audio/themes/eid_mosque_prompt.mp3'),
+            onPressed: () async {
+              if (_isNarrating) return;
+              _playVoiceAndLock('audio/themes/eid_mosque_prompt.mp3');
+            },
             icon: const Icon(Icons.volume_up_rounded, color: Colors.white),
             tooltip: 'නැවත අහන්න',
             style: IconButton.styleFrom(
@@ -623,6 +653,7 @@ class _Next3DButtonState extends State<_Next3DButton> {
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF1E3C72),
+                  decoration: TextDecoration.none,
                 ),
               ),
             ],
