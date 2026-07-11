@@ -63,6 +63,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
+      await ThemeSounds.stop();
       if (ThemeSounds.isEnglish) {
         await ThemeSounds.play(path, text: _speechText);
         _unlockNarration(token);
@@ -662,60 +663,22 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                   ),
 
                 // ── Bottom Panel (Draggables Tray) ────────────────
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                  child: Container(
-                    height: size.height * 0.185,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.6),
-                          width: 1.5),
-                    ),
-                    alignment: Alignment.center,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    child: _isCompleted
-                        ? ScaleTransition(
-                            scale: _successAnim,
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton.icon(
-                                onPressed: () => Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => AvuruduCompletionScreen(
-                                      completedActivity: widget.activity,
-                                      module: widget.module,
-                                    ),
-                                  ),
-                                ),
-                                icon: const Icon(Icons.star_rounded, size: 24),
-                                label:
-                                    AvuruduTeacherGuideConfig.showActivityText
-                                        ? Text(
-                                            ThemeLocalizer.translate(
-                                                'great_next',
-                                                'නියමයි! ඊළඟට යමු 🎉'),
-                                            style: const TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.bold),
-                                          )
-                                        : const SizedBox.shrink(),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.amber[500],
-                                  foregroundColor: const Color(0xFFE65100),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 14),
-                                  elevation: 6,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(20)),
-                                ),
-                              ),
-                            ),
-                          )
-                        : FittedBox(
+                if (!_isCompleted)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    child: Container(
+                      height: size.height * 0.185,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.6),
+                            width: 1.5),
+                      ),
+                      alignment: Alignment.center,
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,

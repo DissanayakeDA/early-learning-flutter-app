@@ -1,12 +1,16 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class PatternQuestion {
   final List<String> pattern;
@@ -36,6 +40,7 @@ class DeepawaliPatternGame extends StatefulWidget {
 
 class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -50,8 +55,8 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
     ),
     PatternQuestion(
       pattern: ['✨', '✨', '🥮', '✨', '✨'],
-      correctAnswer: '🥮',
-      options: ['✨', '🥮', '🎨'],
+      correctAnswer: '𥮮',
+      options: ['✨', '𥮮', '🎨'],
     ),
     PatternQuestion(
       pattern: ['🎨', '🪔', '🎨', '🪔', '🎨'],
@@ -63,21 +68,35 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
   @override
   void initState() {
     super.initState();
+    
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      int correctIndex =
+          _questions[0].options.indexOf(_questions[0].correctAnswer);
+      Alignment correctAlignment = const Alignment(0.0, 0.62);
+      if (correctIndex == 0) correctAlignment = const Alignment(-0.6, 0.62);
+      if (correctIndex == 2) correctAlignment = const Alignment(0.6, 0.62);
+
       showAvuruduTeacherGuide(
         context,
-        start: const Alignment(0.0, 0.18),
-        end: const Alignment(0.42, 0.66),
-        targets: const [
-          Alignment(0.0, 0.18),
-          Alignment(-0.42, 0.66),
-          Alignment(0.0, 0.66),
-          Alignment(0.42, 0.66),
-        ],
+        guideType: TeacherGuideType.pointer,
+        action: AvuruduGuideAction.tap,
+        start: correctAlignment,
+        end: correctAlignment,
+        targets: [correctAlignment],
       );
     });
-    ThemeSounds.play('audio/themes/deepawali_pattern_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_pattern_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -95,6 +114,12 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     _successCtrl.dispose();
     super.dispose();
   }
@@ -106,6 +131,21 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
     return 'හිස්තැනට ගැලපෙන පින්තූරය තෝරලා රටාව සම්පූර්ණ කරන්න!';
   }
 
+  Future<void> _playFeedbackAndLock(bool isCorrect, {VoidCallback? onComplete}) async {
+    setState(() => _isNarrating = true);
+    final isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
+    final path = isCorrect
+        ? 'audio/themes/vesak_sorting_correct.mp3'
+        : (isSinhala ? 'audio/wrong.mp3' : 'audio/themes/avurudu_work_wrong.mp3');
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) {
+        setState(() => _isNarrating = false);
+        if (onComplete != null) onComplete();
+      }
+    });
+  }
+
   void _checkAnswer(String selectedAnswer) {
     if (_currentQuestionIndex >= _questions.length) return;
 
@@ -114,10 +154,8 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
       setState(() {
         _selectedAnswer = selectedAnswer;
       });
-      ThemeSounds.playCorrectVoice();
 
-      Future.delayed(const Duration(seconds: 1), () {
-        if (!mounted) return;
+      _playFeedbackAndLock(true, onComplete: () {
         setState(() {
           _selectedAnswer = null;
           _currentQuestionIndex++;
@@ -127,11 +165,18 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
           widget.activity.isCompleted = true;
           _successCtrl.forward();
         } else {
-          ThemeSounds.play('audio/themes/deepawali_pattern_prompt.mp3');
+          setState(() => _isNarrating = true);
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            if (!mounted) return;
+            final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_pattern_prompt.mp3');
+            Future.delayed(duration, () {
+              if (mounted) setState(() => _isNarrating = false);
+            });
+          });
         }
       });
     } else {
-      ThemeSounds.playWrongVoice();
+      _playFeedbackAndLock(false);
     }
   }
 
@@ -145,7 +190,7 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
-      body: DeepawaliBackground(
+      body: IgnorePointer(ignoring: _isNarrating, child: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -155,11 +200,17 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
                   if (isCompleted) {
                     ThemeSounds.playCorrectVoice();
                   } else {
-                    ThemeSounds.play('audio/themes/deepawali_pattern_prompt.mp3');
+                    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_pattern_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
                   }
                 },
                 child: Text(
-_speechText,
+                  _speechText,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -168,24 +219,7 @@ _speechText,
                 ),
               ),
 
-              // --- Progress Stars ---
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(_questions.length, (index) {
-                    bool passed = index < _currentQuestionIndex;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: Icon(
-                        passed ? Icons.star_rounded : Icons.star_outline_rounded,
-                        color: passed ? const Color(0xFFFFB703) : Colors.white54,
-                        size: 40,
-                      ),
-                    );
-                  }),
-                ),
-              ),
+              const SizedBox.shrink(),
 
               // --- Pattern Display Area ---
               Expanded(
@@ -196,24 +230,16 @@ _speechText,
                           scale: _successAnim,
                           child: const Text('🎉', style: TextStyle(fontSize: 120)),
                         )
-                      : Container(
+                      : _ThreeDContainer(
+                          backgroundColor: Colors.white,
+                          borderColor: const Color(0xFFFFB703),
+                          shadowColor: const Color(0xFFE85D04),
+                          borderRadius: 28,
+                          borderWidth: 5.0,
+                          shadowOffset: 5.0,
                           padding: const EdgeInsets.symmetric(
                               vertical: 30, horizontal: 16),
                           margin: const EdgeInsets.symmetric(horizontal: 16),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.94),
-                            borderRadius: BorderRadius.circular(28),
-                            border: Border.all(
-                                color: const Color(0xFFFFB703).withValues(alpha: 0.8),
-                                width: 4),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFFFFB703).withValues(alpha: 0.15),
-                                blurRadius: 12,
-                                spreadRadius: 2,
-                              ),
-                            ],
-                          ),
                           child: Wrap(
                             alignment: WrapAlignment.center,
                             crossAxisAlignment: WrapCrossAlignment.center,
@@ -230,13 +256,13 @@ _speechText,
                                     color: Colors.white,
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                        color: const Color(0xFFFFB703).withValues(alpha: 0.4),
-                                        width: 2.0),
+                                        color: const Color(0xFFFFB703),
+                                        width: 3.0),
                                     boxShadow: const [
                                       BoxShadow(
-                                          color: Colors.black12,
-                                          blurRadius: 6,
-                                          offset: Offset(0, 3))
+                                          color: Color(0xFF7209B7),
+                                          offset: Offset(0, 3),
+                                          blurRadius: 0)
                                     ],
                                   ),
                                   child: Center(
@@ -256,19 +282,15 @@ _speechText,
                                       : const Color(0xFFFFB703).withValues(alpha: 0.1),
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: _selectedAnswer != null
-                                        ? const Color(0xFFFFB703)
-                                        : const Color(0xFFFFB703).withValues(alpha: 0.5),
-                                    width: 3,
+                                    color: const Color(0xFFFFB703),
+                                    width: 4,
                                   ),
-                                  boxShadow: _selectedAnswer != null
-                                      ? const [
-                                          BoxShadow(
-                                              color: Colors.black12,
-                                              blurRadius: 6,
-                                              offset: Offset(0, 3))
-                                        ]
-                                      : null,
+                                  boxShadow: const [
+                                    BoxShadow(
+                                        color: Color(0xFF7209B7),
+                                        offset: Offset(0, 4),
+                                        blurRadius: 0)
+                                  ],
                                 ),
                                 child: Center(
                                   child: _selectedAnswer != null
@@ -291,24 +313,14 @@ _speechText,
               // --- Options Area ---
               Expanded(
                 flex: 2,
-                child: Container(
-                  width: double.infinity,
+                child: _ThreeDContainer(
+                  backgroundColor: Colors.white,
+                  borderColor: const Color(0xFFFFB703),
+                  shadowColor: const Color(0xFF7209B7),
+                  borderRadius: 28,
+                  borderWidth: 5.0,
+                  shadowOffset: 5.0,
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.94),
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(
-                      color: const Color(0xFFFFB703).withValues(alpha: 0.7),
-                      width: 3.0,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFFFB703).withValues(alpha: 0.15),
-                        blurRadius: 12,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                  ),
                   child: isCompleted
                       ? AutoNavigateOverlay(
                           activity: widget.activity, module: widget.module)
@@ -321,26 +333,15 @@ _speechText,
                               children: _questions[_currentQuestionIndex]
                                   .options
                                   .map((option) {
-                                return GestureDetector(
+                                return _ThreeDButton(
                                   onTap: () => _checkAnswer(option),
-                                  child: Container(
-                                    margin: const EdgeInsets.symmetric(
-                                        horizontal: 10),
-                                    width: 76,
-                                    height: 76,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                          color: const Color(0xFFFFB703),
-                                          width: 2),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                            color: Colors.black12,
-                                            blurRadius: 6,
-                                            offset: Offset(0, 3))
-                                      ],
-                                    ),
+                                  borderRadius: 38.0,
+                                  backgroundColor: Colors.white,
+                                  borderColor: const Color(0xFFFFB703),
+                                  shadowColor: const Color(0xFFE85D04),
+                                  child: SizedBox(
+                                    width: 68,
+                                    height: 68,
                                     child: Center(
                                       child: Text(option,
                                           style: const TextStyle(
@@ -357,6 +358,90 @@ _speechText,
             ],
           ),
         ),
+      )),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  KIDS-FRIENDLY 3D UI WIDGETS
+// ═══════════════════════════════════════════════════════════
+
+class _ThreeDButton extends StatelessWidget {
+  final Widget child;
+  final VoidCallback onTap;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color shadowColor;
+  final double borderRadius;
+  final double borderWidth;
+  final double shadowOffset;
+
+  const _ThreeDButton({
+    required this.child,
+    required this.onTap,
+    this.backgroundColor = const Color(0xFFFFB703),
+    this.borderColor = const Color(0xFFE85D04),
+    this.shadowColor = const Color(0xFF7209B7),
+    this.borderRadius = 20.0,
+    this.borderWidth = 4.0,
+    this.shadowOffset = 4.0,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GlossyThemeOptionCard(
+      accentColor: borderColor,
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: child,
+    );
+  }
+}
+
+
+
+class _ThreeDContainer extends StatelessWidget {
+  final Widget child;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color shadowColor;
+  final double borderRadius;
+  final double borderWidth;
+  final double shadowOffset;
+  final double? width;
+  final double? height;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final BoxShape shape;
+
+  const _ThreeDContainer({
+    required this.child,
+    this.backgroundColor = Colors.white,
+    this.borderColor = const Color(0xFFFFB703),
+    this.shadowColor = const Color(0xFFE85D04),
+    this.borderRadius = 24.0,
+    this.borderWidth = 5.0,
+    this.shadowOffset = 5.0,
+    this.width,
+    this.height,
+    this.padding,
+    this.margin,
+    this.shape = BoxShape.rectangle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      margin: margin,
+      child: GlossyThemeCard(
+        accentColor: borderColor,
+        borderRadius: shape == BoxShape.circle ? null : BorderRadius.circular(borderRadius),
+        padding: (padding as EdgeInsets?) ?? const EdgeInsets.all(14),
+        borderWidth: borderWidth,
+        child: child,
       ),
     );
   }

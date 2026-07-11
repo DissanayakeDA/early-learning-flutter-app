@@ -1,6 +1,9 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
@@ -8,6 +11,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/christmas_decorations.dart';
+import '../../widgets/christmas_game_kit.dart';
 
 class ChristmasSortingGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -25,6 +29,7 @@ class ChristmasSortingGame extends StatefulWidget {
 
 class _ChristmasSortingGameState extends State<ChristmasSortingGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -35,8 +40,8 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
     '🎁': 'Bottom',
   };
 
-  List<String> _itemsToPlace = ['⭐', '🔔', '🍬', '🎁'];
-  Map<String, String?> _placedItems = {
+  final List<String> _itemsToPlace = ['⭐', '🔔', '🍬', '🎁'];
+  final Map<String, String?> _placedItems = {
     'Top': null,
     'Left': null,
     'Right': null,
@@ -46,22 +51,21 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
   @override
   void initState() {
     super.initState();
+    
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+
     _itemsToPlace.shuffle();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        action: AvuruduGuideAction.drag,
-        start: const Alignment(0.0, 0.70),
-        end: const Alignment(0.0, -0.18),
-        targets: const [
-          Alignment(0.0, 0.70),
-          Alignment(-0.45, -0.18),
-          Alignment(0.45, -0.18),
-        ],
-      );
+      final duration = await ThemeSounds.playPrompt('audio/themes/christmas_sorting_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
     });
-    ThemeSounds.play('audio/themes/christmas_sorting_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -75,15 +79,14 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     _successCtrl.dispose();
     super.dispose();
-  }
-
-  String get _speechText {
-    if (_itemsToPlace.isEmpty) {
-      return 'හරිම ලස්සනයි! නත්තල් ගස ලස්සනට හැඩ කළා.';
-    }
-    return widget.activity.voicePrompt;
   }
 
   void _onItemDropped(String item, String target) {
@@ -113,178 +116,260 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
       builder: (context, candidateData, rejectedData) {
         final isHovering = candidateData.isNotEmpty;
         final placed = _placedItems[targetName];
+        final accentColor = isHovering ? kChristmasTeal : kChristmasGold;
 
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          width: 80,
-          height: 80,
-          decoration: BoxDecoration(
-            color: isHovering
-                ? Colors.white.withValues(alpha: 0.4)
-                : Colors.white.withValues(alpha: 0.12),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: isHovering ? const Color(0xFFFFD166) : Colors.white54,
-              width: isHovering ? 4 : 2.5,
+        return ChristmasPulseGlow(
+          active: isHovering,
+          color: accentColor,
+          borderRadius: 40,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: 80,
+            height: 80,
+            decoration: BoxDecoration(
+              color: isHovering
+                  ? Colors.white.withOpacity(0.3)
+                  : Colors.white.withOpacity(0.12),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: accentColor,
+                width: isHovering ? 5.0 : 3.0,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: accentColor.withOpacity(0.25),
+                  offset: const Offset(0, 3),
+                  blurRadius: 0,
+                )
+              ],
             ),
-            boxShadow: isHovering
-                ? [
-                    BoxShadow(
-                      color: const Color(0xFFFFD166).withValues(alpha: 0.5),
-                      blurRadius: 12,
-                      spreadRadius: 2,
+            child: Center(
+              child: placed != null
+                  ? TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0.0, end: 1.0),
+                      duration: const Duration(milliseconds: 400),
+                      curve: Curves.elasticOut,
+                      builder: (context, value, child) {
+                        return Transform.scale(
+                          scale: value,
+                          child: child,
+                        );
+                      },
+                      child: Text(placed, style: const TextStyle(fontSize: 46)),
                     )
-                  ]
-                : [],
-          ),
-          child: Center(
-            child: placed != null
-                ? Text(placed, style: const TextStyle(fontSize: 44))
-                : Icon(Icons.add_circle_outline_rounded,
-                    color: isHovering ? const Color(0xFFFFD166) : Colors.white38,
-                    size: 30),
+                  : Icon(
+                      Icons.add_circle_outline_rounded,
+                      color: accentColor.withOpacity(0.8),
+                      size: 32,
+                    ),
+            ),
           ),
         );
       },
     );
   }
 
+  Widget _buildGuideOverlay() {
+    if (_itemsToPlace.isEmpty) return const SizedBox.shrink();
+
+    final nextItem = _itemsToPlace.first;
+    final correctTarget = _targetMap[nextItem];
+
+    Alignment endAlign = const Alignment(0.0, -0.18);
+    if (correctTarget == 'Top') {
+      endAlign = const Alignment(0.0, -0.45);
+    } else if (correctTarget == 'Left') {
+      endAlign = const Alignment(-0.45, -0.15);
+    } else if (correctTarget == 'Right') {
+      endAlign = const Alignment(0.45, -0.15);
+    } else if (correctTarget == 'Bottom') {
+      endAlign = const Alignment(0.0, 0.15);
+    }
+
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(nextItem),
+        action: AvuruduGuideAction.drag,
+        guideType: TeacherGuideType.hand,
+        start: const Alignment(0.0, 0.70),
+        end: endAlign,
+        targets: [
+          const Alignment(0.0, 0.70),
+          endAlign,
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isCompleted = _itemsToPlace.isEmpty;
+    final placedCount = 4 - _itemsToPlace.length;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
         title: widget.activity.title,
-        themeColor: const Color(0xFFE85D04),
+        themeColor: const Color(0xFF2F9E44), // Forest Green
       ),
-      body: ChristmasBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              // --- Instruction Card ---
-              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) ChristmasInstructionCard(
-                onPlayPrompt: () => ThemeSounds.play('audio/themes/christmas_sorting_prompt.mp3'),
-                child: Text(
-_speechText,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF7A1F2B),
-                  ),
-                ),
-              ),
-
-              // --- Tree & Drop Zones ---
-              Expanded(
-                flex: 3,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      // Large Tree Emoji in center
-                      const Opacity(
-                        opacity: 0.9,
-                        child: Text('🎄', style: TextStyle(fontSize: 250)),
+      body: IgnorePointer(
+        ignoring: _isNarrating,
+        child: ChristmasBackground(
+          child: SafeArea(
+            child: Stack(
+              children: [
+                Column(
+                  children: [
+                    // ── Progress Bar ───────────────────────────────
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 24.0, vertical: 8.0),
+                      child: ChristmasProgressBar(
+                        total: 4,
+                        filled: placedCount,
                       ),
-
-                      // Drop zones positioned on the tree
-                      Positioned(top: 30, child: _buildDropZone('Top')),
-                      Positioned(
-                          left: 60, top: 170, child: _buildDropZone('Left')),
-                      Positioned(
-                          right: 60, top: 170, child: _buildDropZone('Right')),
-                      Positioned(bottom: 25, child: _buildDropZone('Bottom')),
-
-                      if (isCompleted)
-                        Center(
-                          child: ScaleTransition(
-                            scale: _successAnim,
-                            child: const Text('✨',
-                                style: TextStyle(fontSize: 150)),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // --- Bottom Tray (Draggable Items) ---
-              Expanded(
-                flex: 1,
-                child: Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.3),
-                      width: 2,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
+
+                    // ── Tree & Drop Zones ──────────────────────────
+                    Expanded(
+                      flex: 3,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            // Large Tree Emoji in center
+                            const Opacity(
+                              opacity: 0.95,
+                              child: Text('🎄',
+                                  style: TextStyle(fontSize: 240)),
+                            ),
+
+                            // Drop zones positioned on the tree
+                            Positioned(top: 15, child: _buildDropZone('Top')),
+                            Positioned(
+                                left: 70,
+                                top: 150,
+                                child: _buildDropZone('Left')),
+                            Positioned(
+                                right: 70,
+                                top: 150,
+                                child: _buildDropZone('Right')),
+                            Positioned(
+                                bottom: 20, child: _buildDropZone('Bottom')),
+
+                            if (isCompleted)
+                              const Positioned.fill(
+                                child: ChristmasCompletionBurst(),
+                              ),
+                          ],
+                        ),
                       ),
-                    ],
-                  ),
-                  child: isCompleted
-                      ? AutoNavigateOverlay(
-                          activity: widget.activity, module: widget.module)
-                      : Center(
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: _itemsToPlace.map((item) {
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12.0),
-                                  child: Draggable<String>(
-                                    data: item,
-                                    feedback: Material(
-                                      color: Colors.transparent,
-                                      child: Text(item,
-                                          style: const TextStyle(fontSize: 75)),
-                                    ),
-                                    childWhenDragging: Opacity(
-                                      opacity: 0.3,
-                                      child: Text(item,
-                                          style: const TextStyle(fontSize: 55)),
-                                    ),
-                                    child: Container(
-                                      padding: const EdgeInsets.all(12),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(
-                                          color: const Color(0xFFFFD166).withValues(alpha: 0.6),
-                                          width: 2,
-                                        ),
-                                        boxShadow: const [
-                                          BoxShadow(
-                                              color: Colors.black12,
-                                              blurRadius: 6,
-                                              offset: Offset(0, 3))
-                                        ],
-                                      ),
-                                      child: Text(item,
-                                          style: const TextStyle(fontSize: 48)),
+                    ),
+
+                    // ── Bottom Tray (Draggable Items) ──────────────
+                    Expanded(
+                      flex: 1,
+                      child: Container(
+                        width: double.infinity,
+                        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        child: isCompleted
+                            ? Stack(
+                                children: [
+                                  AutoNavigateOverlay(
+                                    activity: widget.activity,
+                                    module: widget.module,
+                                  ),
+                                  ScaleTransition(
+                                    scale: _successAnim,
+                                    child: ChristmasNextButton(
+                                      onTap: () {
+                                        final nav = Navigator.of(context);
+                                        Future.delayed(
+                                            const Duration(seconds: 4), () {
+                                          if (mounted) {
+                                            nav.pushReplacement(
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    AvuruduCompletionScreen(
+                                                  completedActivity:
+                                                      widget.activity,
+                                                  module: widget.module,
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        });
+                                      },
                                     ),
                                   ),
-                                );
-                              }).toList(),
-                            ),
-                          ),
-                        ),
+                                ],
+                              )
+                            : christmasGlassCard(
+                                borderColor: kChristmasGreen,
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 8),
+                                child: Center(
+                                  child: SingleChildScrollView(
+                                    scrollDirection: Axis.horizontal,
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 20),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: _itemsToPlace.map((item) {
+                                        return Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 16.0),
+                                          child: Draggable<String>(
+                                            data: item,
+                                            feedback: ChristmasDragLift(
+                                              child: Text(item,
+                                                  style: const TextStyle(
+                                                      fontSize: 70)),
+                                            ),
+                                            childWhenDragging: Opacity(
+                                              opacity: 0.25,
+                                              child: Text(item,
+                                                  style: const TextStyle(
+                                                      fontSize: 55)),
+                                            ),
+                                            child: ChristmasHoverFloat(
+                                              amplitude: 3,
+                                              delay: Duration(
+                                                  milliseconds:
+                                                      _itemsToPlace
+                                                              .indexOf(item) *
+                                                          200),
+                                              child: ChristmasGlassOption(
+                                                accent: kChristmasRed,
+                                                radius: 20,
+                                                padding: EdgeInsets.zero,
+                                                child: SizedBox(
+                                                  width: 76,
+                                                  height: 76,
+                                                  child: Center(
+                                                    child: Text(item,
+                                                        style: const TextStyle(
+                                                            fontSize: 44)),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      }).toList(),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
+                _buildGuideOverlay(),
+              ],
+            ),
           ),
         ),
       ),

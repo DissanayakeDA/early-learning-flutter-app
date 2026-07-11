@@ -2,6 +2,7 @@ import 'dart:math';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -9,6 +10,12 @@ import 'avurudu_completion_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/assets/app_assets.dart';
+
+// Eid Color Palette
+const _kGold   = Color(0xFFFFB703); // Crescent Gold
+const _kGreen  = Color(0xFF2F9E44); // Mosque Green
+const _kPurple = Color(0xFF4361EE); // Night Purple
+const _kCream  = Color(0xFFFFFBF0); // Cream fill
 
 class EidMoonGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -26,10 +33,12 @@ class EidMoonGame extends StatefulWidget {
 
 class _EidMoonGameState extends State<EidMoonGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   bool _foundMoon = false;
   bool _showError = false;
   String _errorMsg = '';
   String _wrongDistractorId = '';
+  bool _moonPressed = false;
 
   late AnimationController _glowCtrl;
   late AnimationController _shakeCtrl;
@@ -58,17 +67,26 @@ class _EidMoonGameState extends State<EidMoonGame>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
-        start: const Alignment(0.05, -0.55),
+        guideType: TeacherGuideType.magnifyingGlass,
+        start: const Alignment(0.04, -0.56),
         targets: const [
-          Alignment(0.05, -0.55),
+          Alignment(0.04, -0.56),
         ],
       );
+
+      final duration = await ThemeSounds.playPrompt('audio/themes/eid_moon_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
     });
-    ThemeSounds.play('audio/themes/eid_moon_prompt.mp3');
 
     _glowCtrl = AnimationController(
       vsync: this,
@@ -108,6 +126,12 @@ class _EidMoonGameState extends State<EidMoonGame>
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     _glowCtrl.dispose();
     _shakeCtrl.dispose();
     _brainBounce.dispose();
@@ -162,7 +186,9 @@ class _EidMoonGameState extends State<EidMoonGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Stack(
+      body: IgnorePointer(
+        ignoring: _isNarrating,
+        child: Stack(
         children: [
           // Starry dark evening background
           Positioned.fill(
@@ -229,44 +255,66 @@ class _EidMoonGameState extends State<EidMoonGame>
             );
           }),
 
-          // The Crescent Moon Target
+          // The Crescent Moon Target – 3D card style with AnimatedScale
           Positioned(
             left: size.width * _moonPos['x'] - 50,
             top: size.height * _moonPos['y'] - 50,
             child: GestureDetector(
-              onTap: _onMoonTap,
-              child: AnimatedBuilder(
-                animation: _glowAnim,
-                builder: (context, _) {
-                  return Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      // Glow backing
-                      Container(
-                        width: 90 * _glowAnim.value,
-                        height: 90 * _glowAnim.value,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.amberAccent
-                                  .withOpacity(_foundMoon ? 0.7 : 0.35),
-                              blurRadius: _foundMoon ? 45 : 25,
-                              spreadRadius: _foundMoon ? 15 : 5,
-                            )
-                          ],
+              onTapDown: (_) => setState(() => _moonPressed = true),
+              onTapUp: (_) {
+                setState(() => _moonPressed = false);
+                _onMoonTap();
+              },
+              onTapCancel: () => setState(() => _moonPressed = false),
+              child: AnimatedScale(
+                scale: _moonPressed ? 0.93 : 1.0,
+                duration: const Duration(milliseconds: 120),
+                child: AnimatedBuilder(
+                  animation: _glowAnim,
+                  builder: (context, _) {
+                    return Stack(
+                      alignment: Alignment.center,
+                      clipBehavior: Clip.none,
+                      children: [
+                        // Glow backing
+                        Container(
+                          width: 90 * _glowAnim.value,
+                          height: 90 * _glowAnim.value,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.amberAccent
+                                    .withValues(alpha: _foundMoon ? 0.7 : 0.35),
+                                blurRadius: _foundMoon ? 45 : 25,
+                                spreadRadius: _foundMoon ? 15 : 5,
+                              )
+                            ],
+                          ),
                         ),
-                      ),
-                      SizedBox(
-                        width: _foundMoon ? 110 : 90,
-                        height: _foundMoon ? 110 : 90,
-                        child: CustomPaint(
-                          painter: CuteMoonPainter(isFound: _foundMoon),
+                        SizedBox(
+                          width: _foundMoon ? 110 : 90,
+                          height: _foundMoon ? 110 : 90,
+                          child: CustomPaint(
+                            painter: CuteMoonPainter(isFound: _foundMoon),
+                          ),
                         ),
-                      ),
-                    ],
-                  );
-                },
+                        if (!_foundMoon)
+                          Positioned(
+                            right: -15,
+                            bottom: -15,
+                            child: SizedBox(
+                              width: 80,
+                              height: 60,
+                              child: CustomPaint(
+                                painter: CartoonCloudPainter(),
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -296,10 +344,10 @@ class _EidMoonGameState extends State<EidMoonGame>
                             horizontal: 14, vertical: 6),
                         child: Container(
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.12),
+                            color: Colors.white.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(22),
                             border: Border.all(
-                                color: Colors.white.withOpacity(0.3),
+                                color: Colors.white.withValues(alpha: 0.3),
                                 width: 1.5),
                           ),
                           padding: const EdgeInsets.symmetric(
@@ -384,74 +432,79 @@ class _EidMoonGameState extends State<EidMoonGame>
                     width: double.infinity,
                     alignment: Alignment.center,
                     child: _foundMoon
-                        ? Stack(
-                            children: [
-                              AutoNavigateOverlay(
-                                  activity: widget.activity,
-                                  module: widget.module),
-                              ScaleTransition(
-                                scale: _successAnim,
-                                child: SizedBox(
-                                  width: double.infinity,
-                                  height: 56,
-                                  child: ElevatedButton.icon(
-                                    onPressed: () {
-                                      Future.delayed(const Duration(seconds: 4), () {
-              if (mounted) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => AvuruduCompletionScreen(
-                      completedActivity: widget.activity,
-                      module: widget.module,
-                    ),
-                  ),
-                );
-              }
-            });
-                                    },
-                                    icon: const Icon(Icons.star_rounded,
-                                        size: 24),
-                                    label: const Text(
-                                      'නියමයි! ඊළඟට යමු 🎉',
-                                      style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold),
-                                    ),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.amber.shade500,
-                                      foregroundColor: const Color(0xFF1E3C72),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(20),
-                                      ),
-                                      elevation: 6,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                        ? AutoNavigateOverlay(
+                            activity: widget.activity,
+                            module: widget.module,
                           )
-                        : Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.08),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: const Text(
-                              '🔍 අහස පිරික්සා අඩ හඳ සොයමු!',
-                              style: TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                          ),
+                        : const SizedBox.shrink(),
                   ),
                 ),
               ],
             ),
           ),
         ],
+      ),
+      ),
+    );
+  }
+}
+
+/// Reusable 3D next-step button with Eid palette and press animation.
+class _Next3DButton extends StatefulWidget {
+  final VoidCallback onPressed;
+  const _Next3DButton({required this.onPressed});
+
+  @override
+  State<_Next3DButton> createState() => _Next3DButtonState();
+}
+
+class _Next3DButtonState extends State<_Next3DButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onPressed();
+      },
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.93 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        child: Container(
+          height: 56,
+          decoration: BoxDecoration(
+            color: _kGold,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: _kGreen, width: 4),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black38,
+                blurRadius: 0,
+                offset: Offset(0, 5),
+              ),
+            ],
+          ),
+          alignment: Alignment.center,
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.star_rounded, size: 24, color: Color(0xFF1E3C72)),
+              SizedBox(width: 8),
+              Text(
+                'නියමයි! ඊළඟට යමු 🎉',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1E3C72),
+                  decoration: TextDecoration.none,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -574,48 +627,13 @@ class RamadanWelcomePainter extends CustomPainter {
     canvas.save();
     canvas.translate(center.dx, center.dy);
 
-    final path = Path();
-    for (int i = 0; i < 5; i++) {
-      final double r = (i % 1 == 0) ? size : size * 0.4;
-      final double angle = (i * 4 * 3.14159) / 5 - (3.14159 / 2);
-      final double x = r *
-          1.5 *
-          0.3 *
-          ((i % 2 == 0) ? 2.5 : 1) *
-          1.2 *
-          3.14159 /
-          3.14159; // Using standard star algo
-
-      // Better standard star draw
-    }
-
-    // Real standard star algo
+    // Standard star algorithm
     final starPath = Path();
     for (int i = 0; i < 10; i++) {
       final double r = (i.isEven) ? size : size * 0.45;
-      final double angle = i * 3.14159 / 5 - 3.14159 / 2;
-      final x = r *
-          1.05 *
-          3.14159 /
-          3.14159 *
-          1 *
-          0.95 *
-          3.14159 /
-          3.14159 *
-          1 *
-          0.95 *
-          cos(angle);
-      final y = r *
-          1.05 *
-          3.14159 /
-          3.14159 *
-          1 *
-          0.95 *
-          3.14159 /
-          3.14159 *
-          1 *
-          0.95 *
-          sin(angle);
+      final double angle = i * pi / 5 - pi / 2;
+      final x = r * cos(angle);
+      final y = r * sin(angle);
       if (i == 0) {
         starPath.moveTo(x, y);
       } else {
@@ -629,7 +647,7 @@ class RamadanWelcomePainter extends CustomPainter {
 
     // Kawaii face
     final facePaint = Paint()
-      ..color = const Color(0xFF8B4513) // Dark brown for soft face
+      ..color = const Color(0xFF8B4513)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
       ..strokeCap = StrokeCap.round;
@@ -764,4 +782,83 @@ class CuteMoonPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CuteMoonPainter oldDelegate) =>
       oldDelegate.isFound != isFound;
+}
+
+class CartoonCloudPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    final cloudPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.9)
+      ..style = PaintingStyle.fill;
+
+    final borderPaint = Paint()
+      ..color = const Color(0xFF2B2D42)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+
+    // Unify all ovals to form a clean outer outline of the cloud, preventing internal overlapping lines
+    Path path = Path();
+    path = Path.combine(
+      PathOperation.union,
+      path,
+      Path()..addOval(Rect.fromLTWH(w * 0.2, h * 0.2, w * 0.6, h * 0.6)),
+    );
+    path = Path.combine(
+      PathOperation.union,
+      path,
+      Path()..addOval(Rect.fromLTWH(w * 0.05, h * 0.35, w * 0.45, h * 0.45)),
+    );
+    path = Path.combine(
+      PathOperation.union,
+      path,
+      Path()..addOval(Rect.fromLTWH(w * 0.5, h * 0.35, w * 0.45, h * 0.45)),
+    );
+    path = Path.combine(
+      PathOperation.union,
+      path,
+      Path()..addOval(Rect.fromLTWH(w * 0.15, h * 0.1, w * 0.5, h * 0.5)),
+    );
+    path = Path.combine(
+      PathOperation.union,
+      path,
+      Path()..addOval(Rect.fromLTWH(w * 0.4, h * 0.15, w * 0.5, h * 0.5)),
+    );
+
+    canvas.drawPath(path, cloudPaint);
+    canvas.drawPath(path, borderPaint);
+
+    final facePaint = Paint()
+      ..color = const Color(0xFF5D4037)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round;
+
+    final blushPaint = Paint()
+      ..color = Colors.pinkAccent.withValues(alpha: 0.4)
+      ..style = PaintingStyle.fill;
+
+    canvas.drawCircle(Offset(w * 0.35, h * 0.55), w * 0.05, blushPaint);
+    canvas.drawCircle(Offset(w * 0.65, h * 0.55), w * 0.05, blushPaint);
+
+    final leftEye = Path();
+    leftEye.moveTo(w * 0.32, h * 0.48);
+    leftEye.quadraticBezierTo(w * 0.36, h * 0.45, w * 0.4, h * 0.48);
+    canvas.drawPath(leftEye, facePaint);
+
+    final rightEye = Path();
+    rightEye.moveTo(w * 0.6, h * 0.48);
+    rightEye.quadraticBezierTo(w * 0.64, h * 0.45, w * 0.68, h * 0.48);
+    canvas.drawPath(rightEye, facePaint);
+
+    final smile = Path();
+    smile.moveTo(w * 0.46, h * 0.54);
+    smile.quadraticBezierTo(w * 0.5, h * 0.58, w * 0.54, h * 0.54);
+    canvas.drawPath(smile, facePaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CartoonCloudPainter oldDelegate) => false;
 }

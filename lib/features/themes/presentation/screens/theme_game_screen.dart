@@ -216,7 +216,10 @@ class _ThemeGameScreenState extends State<ThemeGameScreen> {
                           icon: const Icon(Icons.check_circle_rounded),
                           label: Text(
                             tr(context, 'නියමයි! ඊළඟට යමු', ta: 'மிக நன்று! அடுத்து செல்வோம்', en: 'Great! Let\'s go next'),
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                decoration: TextDecoration.none),
                           ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.green,

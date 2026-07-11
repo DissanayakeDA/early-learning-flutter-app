@@ -66,6 +66,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
     if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
+      await ThemeSounds.stop();
       if (ThemeSounds.isEnglish) {
         await ThemeSounds.play(path, text: _speechText);
         _unlockNarration(token);
@@ -847,7 +848,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                     ),
 
                   // ── Bottom Section (Score / Next Button) ─────────────────
-                  if (AvuruduTeacherGuideConfig.showActivityText || isCompleted)
+                  if (AvuruduTeacherGuideConfig.showActivityText && !isCompleted)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                       child: Container(
@@ -861,59 +862,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                         ),
                         alignment: Alignment.center,
                         padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: isCompleted
-                            ? ScaleTransition(
-                                scale: _successAnim,
-                                child: SizedBox(
-                                  width:
-                                      AvuruduTeacherGuideConfig.showActivityText
-                                          ? double.infinity
-                                          : 72,
-                                  height: 56,
-                                  child: ElevatedButton(
-                                    onPressed: () {
-                                      _audioPlayer.stop();
-                                      Future.delayed(const Duration(seconds: 4), () {
-              if (mounted) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => AvuruduCompletionScreen(
-                      completedActivity: widget.activity,
-                      module: widget.module,
-                    ),
-                  ),
-                );
-              }
-            });
-                                    },
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.amber[500],
-                                      foregroundColor: const Color(0xFF1B5E20),
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 18, vertical: 14),
-                                      elevation: 6,
-                                      shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(20)),
-                                    ),
-                                    child: AvuruduTeacherGuideConfig
-                                            .showActivityText
-                                        ? Text(
-                                            ThemeLocalizer.translate(
-                                                'great_next',
-                                                'නියමයි! ඊළඟට යමු 🎉'),
-                                            style: const TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.bold),
-                                          )
-                                        : const Icon(
-                                            Icons.arrow_forward_rounded,
-                                            size: 28),
-                                  ),
-                                ),
-                              )
-                            : Row(
+                        child: Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceEvenly,
                                 children: [

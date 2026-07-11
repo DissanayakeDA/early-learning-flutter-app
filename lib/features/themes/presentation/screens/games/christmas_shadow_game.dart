@@ -1,14 +1,17 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
-import 'dart:math';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/christmas_decorations.dart';
+import '../../widgets/christmas_game_kit.dart';
 
 class ChristmasShadowGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -26,6 +29,7 @@ class ChristmasShadowGame extends StatefulWidget {
 
 class _ChristmasShadowGameState extends State<ChristmasShadowGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -44,6 +48,12 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
   @override
   void initState() {
     super.initState();
+    
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+
     _shuffledDraggables = _items.keys.toList()..shuffle();
     _shuffledTargets = _items.keys.toList()..shuffle();
 
@@ -51,20 +61,13 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
       _matched[key] = false;
     }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        action: AvuruduGuideAction.drag,
-        start: const Alignment(-0.45, -0.08),
-        end: const Alignment(0.45, 0.48),
-        targets: const [
-          Alignment(-0.45, -0.08),
-          Alignment(0.45, 0.48),
-        ],
-      );
+      final duration = await ThemeSounds.playPrompt('audio/themes/christmas_shadow_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
     });
-    ThemeSounds.play('audio/themes/christmas_shadow_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -78,15 +81,14 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     _successCtrl.dispose();
     super.dispose();
-  }
-
-  String get _speechText {
-    if (_matched.values.every((m) => m)) {
-      return 'සුපිරි! ඔයා හැම සෙවණැල්ලක්ම ගැළපුවා.';
-    }
-    return widget.activity.voicePrompt;
   }
 
   void _onMatch(String item) {
@@ -103,145 +105,301 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
     }
   }
 
+  Widget _buildGuideOverlay() {
+    if (_matched.values.every((m) => m)) return const SizedBox.shrink();
+
+    final unmatchedItem =
+        _shuffledDraggables.firstWhere((item) => !_matched[item]!);
+    final fromIndex = _shuffledDraggables.indexOf(unmatchedItem);
+    final toIndex = _shuffledTargets.indexOf(unmatchedItem);
+
+    // Map the full vertical range [-1.0, 1.0] to the board game area [-0.45, 0.85]
+    double mapY(double normY) {
+      return -0.45 + (normY + 1.0) / 2.0 * 1.30;
+    }
+
+    final startY = mapY(((fromIndex + 1) / 6.0) * 2.0 - 1.0);
+    final endY = mapY(((toIndex + 1) / 6.0) * 2.0 - 1.0);
+
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(unmatchedItem),
+        action: AvuruduGuideAction.drag,
+        start: Alignment(-0.6, startY),
+        end: Alignment(0.6, endY),
+        targets: [
+          Alignment(-0.6, startY),
+          Alignment(0.6, endY),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isCompleted = _matched.values.every((m) => m);
+    final matchedCount = _matched.values.where((m) => m).length;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
         title: widget.activity.title,
-        themeColor: const Color(0xFFE85D04),
+        themeColor: const Color(0xFF2F9E44), // Forest Green
       ),
-      body: ChristmasBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              // --- Instruction Card ---
-              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) ChristmasInstructionCard(
-                onPlayPrompt: () => ThemeSounds.play('audio/themes/christmas_shadow_prompt.mp3'),
-                child: Text(
-_speechText,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF7A1F2B),
-                  ),
-                ),
-              ),
+      body: IgnorePointer(
+        ignoring: _isNarrating,
+        child: ChristmasBackground(
+          child: SafeArea(
+            child: Stack(
+              children: [
+                Column(
+                  children: [
+                    // ── Match Progress indicator ─────────────────────
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16.0, vertical: 10.0),
+                      child: ChristmasProgressBar(
+                        total: _items.length,
+                        filled: matchedCount,
+                      ),
+                    ),
 
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Row(
-                    children: [
-                      // Draggables (Colored items)
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: _shuffledDraggables.map((item) {
-                            if (_matched[item]!) {
-                              return const SizedBox(height: 70, width: 70); // Empty space if matched
-                            }
-                            return Draggable<String>(
-                              data: item,
-                              onDraggableCanceled: (_, __) => ThemeSounds.playWrongVoice(),
-                              feedback: Material(
-                                color: Colors.transparent,
-                                child: Text(item, style: const TextStyle(fontSize: 80)),
+                    // ── Game Body area ────────────────────────────────
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12.0),
+                        child: Stack(
+                          children: [
+                            Row(
+                              children: [
+                            // Left list (Items)
+                            Expanded(
+                              child: christmasGlassCard(
+                                borderColor: kChristmasGold,
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 12, horizontal: 8),
+                                child: Column(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceEvenly,
+                                  children: _shuffledDraggables.map((item) {
+                                    if (_matched[item]!) {
+                                      return const SizedBox(
+                                          height: 76, width: 76);
+                                    }
+                                    return Draggable<String>(
+                                      data: item,
+                                      onDraggableCanceled: (_, __) =>
+                                          ThemeSounds.playWrongVoice(),
+                                      feedback: ChristmasDragLift(
+                                        child: Text(item,
+                                            style: const TextStyle(
+                                                fontSize: 74)),
+                                      ),
+                                      childWhenDragging: Opacity(
+                                        opacity: 0.25,
+                                        child: Text(item,
+                                            style: const TextStyle(
+                                                fontSize: 55)),
+                                      ),
+                                      child: ChristmasHoverFloat(
+                                        amplitude: 3,
+                                        delay: Duration(
+                                            milliseconds: _shuffledDraggables
+                                                    .indexOf(item) *
+                                                180),
+                                        child: ChristmasGlassOption(
+                                          accent: kChristmasRed,
+                                          radius: 18,
+                                          padding: const EdgeInsets.all(8),
+                                          child: SizedBox(
+                                            width: 60,
+                                            height: 60,
+                                            child: Center(
+                                              child: Text(item,
+                                                  style: const TextStyle(
+                                                      fontSize: 40)),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
                               ),
-                              childWhenDragging: Opacity(
-                                opacity: 0.2,
-                                child: Text(item, style: const TextStyle(fontSize: 60)),
-                              ),
-                              child: Container(
-                                width: 74,
-                                height: 74,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: const Color(0xFFFFD166),
-                                    width: 2.5,
-                                  ),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                        color: Colors.black26,
-                                        blurRadius: 8,
-                                        offset: Offset(0, 4))
+                            ),
+
+                            // Red/Gold gradient line divider
+                            Container(
+                              width: 3.5,
+                              margin: const EdgeInsets.symmetric(
+                                  vertical: 16, horizontal: 12),
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    kChristmasRed.withOpacity(0.6),
+                                    kChristmasGold,
+                                    kChristmasRed.withOpacity(0.6),
+                                    Colors.transparent,
                                   ],
                                 ),
-                                child: Center(
-                                  child: Text(item, style: const TextStyle(fontSize: 44)),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+
+                            // Right list (Shadows)
+                            Expanded(
+                              child: christmasGlassCard(
+                                borderColor: kChristmasGreen,
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 12, horizontal: 8),
+                                child: Column(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceEvenly,
+                                  children: _shuffledTargets.map((item) {
+                                    final isMatchedItem = _matched[item]!;
+                                    return DragTarget<String>(
+                                      onWillAcceptWithDetails: (details) =>
+                                          details.data == item,
+                                      onAcceptWithDetails: (details) =>
+                                          _onMatch(item),
+                                      builder: (context, candidateData,
+                                          rejectedData) {
+                                        final isHovering =
+                                            candidateData.isNotEmpty;
+                                        final accentColor = isMatchedItem
+                                            ? kChristmasTeal
+                                            : isHovering
+                                                ? kChristmasGold
+                                                : Colors.white24;
+
+                                        return ChristmasPulseGlow(
+                                          active: isHovering,
+                                          color: accentColor,
+                                          borderRadius: 20,
+                                          child: AnimatedContainer(
+                                            duration: const Duration(
+                                                milliseconds: 200),
+                                            width: 76,
+                                            height: 76,
+                                            decoration: BoxDecoration(
+                                              color: isMatchedItem
+                                                  ? Colors.white.withOpacity(0.3)
+                                                  : Colors.black.withOpacity(
+                                                      isHovering ? 0.3 : 0.15),
+                                              borderRadius:
+                                                  BorderRadius.circular(20),
+                                              border: Border.all(
+                                                color: accentColor,
+                                                width: isMatchedItem ||
+                                                        isHovering
+                                                    ? 4.0
+                                                    : 2.5,
+                                              ),
+                                              boxShadow: isMatchedItem
+                                                  ? [
+                                                      BoxShadow(
+                                                        color: kChristmasTeal
+                                                            .withOpacity(0.4),
+                                                        blurRadius: 12,
+                                                        spreadRadius: 2,
+                                                      )
+                                                    ]
+                                                  : [],
+                                            ),
+                                            child: Center(
+                                              child: isMatchedItem
+                                                  ? TweenAnimationBuilder<
+                                                      double>(
+                                                      tween: Tween(
+                                                          begin: 0.0, end: 1.0),
+                                                      duration: const Duration(
+                                                          milliseconds: 400),
+                                                      curve: Curves.elasticOut,
+                                                      builder:
+                                                          (context, val, child) {
+                                                        return Transform.scale(
+                                                          scale: val,
+                                                          child: child,
+                                                        );
+                                                      },
+                                                      child: Text(item,
+                                                          style: const TextStyle(
+                                                              fontSize: 44)),
+                                                    )
+                                                  : ColorFiltered(
+                                                      colorFilter:
+                                                          const ColorFilter
+                                                              .mode(
+                                                        Colors.black87,
+                                                        BlendMode.srcIn,
+                                                      ),
+                                                      child: Text(item,
+                                                          style: const TextStyle(
+                                                              fontSize: 44)),
+                                                    ),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  }).toList(),
                                 ),
                               ),
-                            );
-                          }).toList(),
+                            ),
+                              ],
+                            ),
+                            if (!isCompleted) _buildGuideOverlay(),
+                          ],
                         ),
                       ),
+                    ),
 
-                      // DragTargets (Shadows)
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: _shuffledTargets.map((item) {
-                            final isMatched = _matched[item]!;
-                            return DragTarget<String>(
-                              onWillAcceptWithDetails: (details) => details.data == item,
-                              onAcceptWithDetails: (details) => _onMatch(item),
-                              builder: (context, candidateData, rejectedData) {
-                                final isHovering = candidateData.isNotEmpty;
-                                return AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),
-                                  width: 74,
-                                  height: 74,
-                                  decoration: BoxDecoration(
-                                    color: isMatched
-                                        ? Colors.white
-                                        : Colors.black.withValues(alpha: isHovering ? 0.65 : 0.4),
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(
-                                      color: isMatched
-                                          ? const Color(0xFFFFD166)
-                                          : (isHovering ? Colors.white : Colors.white30),
-                                      width: isMatched || isHovering ? 3.5 : 2,
-                                    ),
-                                    boxShadow: isMatched
-                                        ? [
-                                            BoxShadow(
-                                                color: const Color(0xFFFFD166).withValues(alpha: 0.6),
-                                                blurRadius: 12,
-                                                spreadRadius: 1)
-                                          ]
-                                        : [],
-                                  ),
-                                  child: Center(
-                                    child: isMatched
-                                        ? Text(item, style: const TextStyle(fontSize: 44))
-                                        : ColorFiltered(
-                                            colorFilter: const ColorFilter.mode(
-                                              Colors.black,
-                                              BlendMode.srcIn,
-                                            ),
-                                            child: Text(item, style: const TextStyle(fontSize: 44)),
+                    // ── Completion Next button ──────────────────────
+                    if (isCompleted)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        child: Stack(
+                          children: [
+                            const Positioned.fill(
+                              child: ChristmasCompletionBurst(),
+                            ),
+                            AutoNavigateOverlay(
+                              activity: widget.activity,
+                              module: widget.module,
+                            ),
+                            ScaleTransition(
+                              scale: _successAnim,
+                              child: ChristmasNextButton(
+                                onTap: () {
+                                  final nav = Navigator.of(context);
+                                  Future.delayed(const Duration(seconds: 4),
+                                      () {
+                                    if (mounted) {
+                                      nav.pushReplacement(
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              AvuruduCompletionScreen(
+                                            completedActivity: widget.activity,
+                                            module: widget.module,
                                           ),
-                                  ),
-                                );
-                              },
-                            );
-                          }).toList(),
+                                        ),
+                                      );
+                                    }
+                                  });
+                                },
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
-              ),
-              if (isCompleted)
-                AutoNavigateOverlay(
-                  activity: widget.activity,
-                  module: widget.module,
-                ),
-            ],
+
+              ],
+            ),
           ),
         ),
       ),

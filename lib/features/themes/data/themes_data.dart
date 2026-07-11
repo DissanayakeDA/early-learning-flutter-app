@@ -264,24 +264,6 @@ final List<ThemeModule> themesData = [
         },
       ),
       ThemeActivity(
-        id: 'eid_charity',
-        title: 'සදකා දීම (Charity)',
-        description: 'දුප්පත් අයට උදව් කරන්න අපි සදකා දෙමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'දුප්පත් අයට උදව් කරන්න අපි සදකා දෙමු! කාසි ටික පෙට්ටියට දාන්න.',
-        gameData: {
-          'english': {
-            'title': 'Giving Charity (Sadakah)',
-            'description': 'Give charity to help the poor',
-            'voicePrompt': 'Let\'s give charity to help the poor! Drag the coins into the box.',
-          },
-          'tamil': {
-            'title': 'தர்மம் செய்தல் (சதக்கா)',
-            'description': 'ஏழைகளுக்கு உதவ தர்மம் செய்யுங்கள்',
-            'voicePrompt': 'ஏழைகளுக்கு உதவ தர்மம் செய்வோம்! நாணயங்களை உண்டியலுக்குள் இழுத்து வையுங்கள்.',
-          },
-        },
-      ),ThemeActivity(
         id: 'eid_iftar',
         title: 'ඉෆ්තාර් ආහාර මේසය',
         description: 'කෑම මේසයට රටඉඳි, වතුර, පළතුරු එකතු කරමු',
@@ -894,25 +876,6 @@ final List<ThemeModule> themesData = [
             'title': 'எனது விளக்கை அலங்கரிப்போம்',
             'description': 'விளக்கை உங்களுக்குப் பிடித்தவாறு அலங்கரிக்கவும்',
             'voicePrompt': 'விளக்கை உங்களுக்குப் பிடித்தவாறு அலங்கரிப்போம்.',
-          },
-        },
-      ),
-      ThemeActivity(
-        id: 'deepawali_sharing',
-        title: 'සතුට බෙදා දෙමු',
-        description: 'සතුටින් තෑගි බෙදා දෙමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'සතුටින් තෑගි බෙදා දෙමු.',
-        gameData: {
-          'english': {
-            'title': 'Share Happiness',
-            'description': 'Share gifts with joy',
-            'voicePrompt': 'Let\'s share gifts with joy.',
-          },
-          'tamil': {
-            'title': 'மகிழ்ச்சியைப் பகிர்வோம்',
-            'description': 'பரிசுகளை மகிழ்ச்சியோடு பகிர்ந்து கொள்ளுங்கள்',
-            'voicePrompt': 'பரிசுகளை மகிழ்ச்சியோடு பகிர்ந்து கொள்வோம்.',
           },
         },
       ),

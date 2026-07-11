@@ -1,7 +1,10 @@
+import 'dart:ui';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
-import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import '../../widgets/vesak_magical_background.dart';
+import '../../widgets/vesak_game_kit.dart';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:early_learning_flutter_app/core/audio/media_focus.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
@@ -15,7 +18,7 @@ import '../../../../../core/assets/app_assets.dart';
 class HiddenItem {
   final String emoji;
   final String name;
-  final Offset position; // 0.0 to 1.0 for x and y
+  final Offset position;
   bool isFound;
 
   HiddenItem({
@@ -42,18 +45,20 @@ class VesakFindingGame extends StatefulWidget {
 
 class _VesakFindingGameState extends State<VesakFindingGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   final AudioPlayer _audioPlayer = MediaFocus.voicePlayer();
 
   Future<void> _playAudio(String path) async {
-    try {
-      await _audioPlayer.stop();
-      await _audioPlayer.play(AppAssets.audioSource(path));
-    } catch (e) {
-      debugPrint("Error playing audio $path: $e");
-    }
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
   }
+
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
+  late AnimationController _twinkleCtrl;
 
   List<HiddenItem> _items = [];
   bool _positionsInitialized = false;
@@ -61,44 +66,60 @@ class _VesakFindingGameState extends State<VesakFindingGame>
   @override
   void initState() {
     super.initState();
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final size = MediaQuery.of(context).size;
+      _initPositions(size);
+
+      List<Alignment> alignments = [];
+      for (var item in _items) {
+        double px = item.position.dx * (size.width - 130) + 42;
+        double py = 200 + item.position.dy * (size.height * 0.40) + 30;
+        double ax = (px - (size.width / 2)) / (size.width / 2);
+        double ay = (py - (size.height / 2)) / (size.height / 2);
+        alignments.add(Alignment(ax, ay));
+      }
+
       showAvuruduTeacherGuide(
         context,
-        start: const Alignment(-0.55, -0.20),
-        end: const Alignment(0.60, 0.48),
-        targets: const [
-          Alignment(-0.55, -0.20),
-          Alignment(0.35, -0.05),
-          Alignment(-0.25, 0.38),
-          Alignment(0.60, 0.48),
-        ],
+        guideType: TeacherGuideType.magnifyingGlass,
+        start: alignments.isNotEmpty ? alignments[0] : Alignment.center,
+        end: alignments.isNotEmpty ? alignments.last : Alignment.center,
+        targets: alignments,
       );
     });
-    _playAudio('audio/themes/vesak_finding_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/vesak_finding_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
     );
-    _successAnim = CurvedAnimation(
-      parent: _successCtrl,
-      curve: Curves.elasticOut,
-    );
+    _successAnim =
+        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+
+    _twinkleCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat();
   }
 
   void _initPositions(Size size) {
     if (_positionsInitialized) return;
     _positionsInitialized = true;
-
-    // Hardcode some decent scattered positions so they don't overlap too much
     _items = [
-      HiddenItem(emoji: '🌸', name: 'මල්', position: const Offset(0.2, 0.3)),
-      HiddenItem(emoji: '🕯️', name: 'පහන', position: const Offset(0.7, 0.4)),
+      HiddenItem(emoji: '🌸', name: 'මල්', position: const Offset(0.15, 0.25)),
+      HiddenItem(emoji: '🕯️', name: 'පහන', position: const Offset(0.70, 0.35)),
       HiddenItem(
-          emoji: '📿', name: 'නවගුණවැල', position: const Offset(0.3, 0.7)),
+          emoji: '📿', name: 'නවගුණවැල', position: const Offset(0.28, 0.65)),
       HiddenItem(
-          emoji: '📖', name: 'පිරිත් පොත', position: const Offset(0.8, 0.8)),
+          emoji: '📖', name: 'පිරිත් පොත', position: const Offset(0.75, 0.72)),
     ];
   }
 
@@ -106,23 +127,13 @@ class _VesakFindingGameState extends State<VesakFindingGame>
   void dispose() {
     _audioPlayer.dispose();
     _successCtrl.dispose();
+    _twinkleCtrl.dispose();
     super.dispose();
-  }
-
-  String get _speechText {
-    final remaining = _items.where((i) => !i.isFound).length;
-    if (remaining == 0) {
-      return 'සුපිරි! ඔයා හැම දෙයක්ම හොයාගත්තා.';
-    }
-    return 'වෙසක් රාත්‍රියේ හැංගිලා තියෙන දේවල් හොයමු.';
   }
 
   void _onItemTap(HiddenItem item) {
     if (item.isFound) return;
-
-    setState(() {
-      item.isFound = true;
-    });
+    setState(() => item.isFound = true);
 
     final remaining = _items.where((i) => !i.isFound).length;
     if (remaining == 0) {
@@ -142,230 +153,357 @@ class _VesakFindingGameState extends State<VesakFindingGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: ThemeAppBar(
-        title: widget.activity.title,
-        themeColor: const Color(0xFFE85D04),
-      ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF0F172A), // Very dark blue/black for night
-              Color(0xFF1E1B4B),
-              Color(0xFF312E81),
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              // --- Instruction Card ---
-              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFFBEB).withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => _playAudio('audio/themes/vesak_finding_prompt.mp3'),
-                        child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-_speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1E1B4B),
+      appBar: ThemeAppBar(title: widget.activity.title, themeColor: const Color(0xFFE85D04)),
+      body: IgnorePointer(
+        ignoring: _isNarrating,
+        child: Stack(
+          children: [
+            const Positioned.fill(child: VesakMagicalBackground()),
+            SafeArea(
+              child: Column(
+                children: [
+                  // ── Target Thumbnail Row ───────────────────────────
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0, vertical: 10.0),
+                    child: ClipRRect(
+                      borderRadius:
+                          BorderRadius.circular(kVesakCardRadius),
+                      child: BackdropFilter(
+                        filter:
+                            ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 10),
+                          decoration: vesakCardDecoration(
+                              borderColor: kVesakGold),
+                          child: Row(
+                            mainAxisAlignment:
+                                MainAxisAlignment.spaceEvenly,
+                            children: _items.map((item) {
+                              return AnimatedScale(
+                                scale: item.isFound ? 1.2 : 1.0,
+                                duration:
+                                    const Duration(milliseconds: 350),
+                                curve: Curves.elasticOut,
+                                child: Container(
+                                  width: 58,
+                                  height: 58,
+                                  decoration: BoxDecoration(
+                                    borderRadius:
+                                        BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: item.isFound
+                                          ? kVesakTeal
+                                          : Colors.white24,
+                                      width: 3,
+                                    ),
+                                    color: item.isFound
+                                        ? kVesakTeal.withValues(alpha: 0.2)
+                                        : Colors.white10,
+                                    boxShadow: item.isFound
+                                        ? [
+                                            BoxShadow(
+                                              color: kVesakTeal.withValues(
+                                                  alpha: 0.5),
+                                              blurRadius: 10,
+                                              spreadRadius: 2,
+                                            )
+                                          ]
+                                        : [],
+                                  ),
+                                  child: Center(
+                                    child: Opacity(
+                                      opacity: item.isFound ? 1.0 : 0.35,
+                                      child: Text(item.emoji,
+                                          style: const TextStyle(
+                                              fontSize: 30)),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
                           ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
 
-              // --- Progress indicator / Target items ---
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: _items.map((item) {
-                      return Opacity(
-                        opacity: item.isFound ? 1.0 : 0.3,
-                        child: Text(item.emoji,
-                            style: const TextStyle(fontSize: 32)),
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ),
+                  // ── Game Scene ─────────────────────────────────────
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12.0),
+                      child: ClipRRect(
+                        borderRadius:
+                            BorderRadius.circular(kVesakCardRadius),
+                        child: BackdropFilter(
+                          filter:
+                              ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                          child: Container(
+                            decoration: vesakCardDecoration(
+                                borderColor: kVesakGold),
+                            child: SizedBox.expand(
+                              child: Stack(
+                                children: [
+                                  // Decorative silhouette trees
+                                  Positioned(
+                                    left: -20,
+                                    bottom: 0,
+                                    child: Opacity(
+                                      opacity: 0.18,
+                                      child: Text('🌳',
+                                          style: TextStyle(
+                                              fontSize: 160,
+                                              color: Colors.black)),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    right: -30,
+                                    bottom: 30,
+                                    child: Opacity(
+                                      opacity: 0.18,
+                                      child: Text('🌲',
+                                          style: TextStyle(
+                                              fontSize: 130,
+                                              color: Colors.black)),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    left: size.width * 0.35,
+                                    bottom: 0,
+                                    child: Opacity(
+                                      opacity: 0.12,
+                                      child: Text('🌿',
+                                          style: TextStyle(
+                                              fontSize: 100,
+                                              color: Colors.black)),
+                                    ),
+                                  ),
 
-              // --- Game Area ---
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: SizedBox.expand(
-                    child: Stack(
-                      children: [
-                        Positioned.fill(child: const SizedBox()),
-                        // Draw some decorative background elements (stars)
-                        ...List.generate(20, (index) {
-                          final random = Random(index);
-                          return Positioned(
-                            left: random.nextDouble() * size.width,
-                            top: random.nextDouble() * size.height * 0.6,
-                            child: Opacity(
-                              opacity: random.nextDouble() * 0.5 + 0.1,
-                              child: const Text('✨',
-                                  style: TextStyle(fontSize: 10)),
-                            ),
-                          );
-                        }),
-
-                        // Draw big trees or silhouettes so things can "hide"
-                        Positioned(
-                          left: -20,
-                          bottom: 0,
-                          child: Opacity(
-                            opacity: 0.2,
-                            child: Text('🌳',
-                                style: TextStyle(
-                                    fontSize: 150, color: Colors.black)),
-                          ),
-                        ),
-                        Positioned(
-                          right: -30,
-                          bottom: 50,
-                          child: Opacity(
-                            opacity: 0.2,
-                            child: Text('🌲',
-                                style: TextStyle(
-                                    fontSize: 120, color: Colors.black)),
-                          ),
-                        ),
-
-                        // Hidden Items
-                        ..._items.map((item) {
-                          return Positioned(
-                            left: item.position.dx *
-                                (size.width - 100), // padding
-                            top: item.position.dy *
-                                (size.height * 0.5), // safe bounds
-                            child: GestureDetector(
-                              onTap: () => _onItemTap(item),
-                              child: AnimatedOpacity(
-                                duration: const Duration(milliseconds: 500),
-                                opacity: item.isFound
-                                    ? 1.0
-                                    : 0.8, // Slightly dim when hidden
-                                child: AnimatedScale(
-                                  scale: item.isFound ? 1.3 : 1.0,
-                                  duration: const Duration(milliseconds: 500),
-                                  curve: Curves.elasticOut,
-                                  child: Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: item.isFound
-                                        ? BoxDecoration(
+                                  // Glowing moon
+                                  Positioned(
+                                    top: 16,
+                                    right: 24,
+                                    child: AnimatedBuilder(
+                                      animation: _twinkleCtrl,
+                                      builder: (context, child) {
+                                        final glow = 0.5 +
+                                            0.5 *
+                                                sin(_twinkleCtrl.value *
+                                                    2 *
+                                                    pi);
+                                        return Container(
+                                          decoration: BoxDecoration(
                                             shape: BoxShape.circle,
                                             boxShadow: [
                                               BoxShadow(
-                                                color: const Color(0xFFFFD166)
-                                                    .withValues(alpha: 0.8),
-                                                blurRadius: 20,
-                                                spreadRadius: 5,
-                                              )
+                                                color: const Color(
+                                                        0xFFFFF176)
+                                                    .withValues(
+                                                        alpha:
+                                                            0.4 +
+                                                                0.3 *
+                                                                    glow),
+                                                blurRadius: 18 + 8 * glow,
+                                                spreadRadius:
+                                                    2 + 4 * glow,
+                                              ),
                                             ],
-                                          )
-                                        : null, // No background when hiding
-                                    child: Text(item.emoji,
-                                        style: const TextStyle(fontSize: 45)),
+                                          ),
+                                          child: const Text('🌕',
+                                              style: TextStyle(
+                                                  fontSize: 48)),
+                                        );
+                                      },
+                                    ),
                                   ),
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
 
-              // --- Bottom Action ---
-              if (isCompleted)
-                Stack(
-                  children: [
-                    AutoNavigateOverlay(
-                        activity: widget.activity, module: widget.module),
-                    Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: ScaleTransition(
-                        scale: _successAnim,
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton.icon(
-                            onPressed: () {
-                              Future.delayed(const Duration(seconds: 4), () {
-              if (mounted) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => AvuruduCompletionScreen(
-                      completedActivity: widget.activity,
-                      module: widget.module,
-                    ),
-                  ),
-                );
-              }
-            });
-                            },
-                            icon: const Icon(Icons.star_rounded, size: 24),
-                            label: const Text('ඊළඟට',
-                                style: TextStyle(
-                                    fontSize: 18, fontWeight: FontWeight.bold)),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFFFD166),
-                              foregroundColor: const Color(0xFF1E1B4B),
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20)),
-                              elevation: 8,
+                                  // Twinkling sparkles bg
+                                  ...List.generate(12, (i) {
+                                    final rand = Random(i + 10);
+                                    return Positioned(
+                                      left: rand.nextDouble() *
+                                          (size.width - 60),
+                                      top: rand.nextDouble() *
+                                          (size.height * 0.4),
+                                      child: AnimatedBuilder(
+                                        animation: _twinkleCtrl,
+                                        builder: (context, _) {
+                                          final op = 0.15 +
+                                              0.45 *
+                                                  (0.5 +
+                                                      0.5 *
+                                                          sin(
+                                                              _twinkleCtrl
+                                                                      .value *
+                                                                  2 *
+                                                                  pi +
+                                                              rand.nextDouble() *
+                                                                  pi *
+                                                                  2));
+                                          return Opacity(
+                                            opacity: op,
+                                            child: const Text('✨',
+                                                style:
+                                                    TextStyle(fontSize: 10)),
+                                          );
+                                        },
+                                      ),
+                                    );
+                                  }),
+
+                                  // Hidden Items
+                                  ..._items.map((item) {
+                                    return Positioned(
+                                      left: item.position.dx *
+                                          (size.width - 130),
+                                      top: item.position.dy *
+                                          (size.height * 0.45),
+                                      child: GestureDetector(
+                                        onTap: () => _onItemTap(item),
+                                        child: item.isFound
+                                            ? _FoundItemBurst(
+                                                emoji: item.emoji)
+                                            : VesakHoverFloat(
+                                                amplitude: 5,
+                                                child: Container(
+                                                  padding:
+                                                      const EdgeInsets.all(8),
+                                                  decoration: BoxDecoration(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            16),
+                                                    color: Colors.black
+                                                        .withValues(alpha: 0.35),
+                                                    border: Border.all(
+                                                      color: Colors.white24,
+                                                      width: 2,
+                                                    ),
+                                                  ),
+                                                  child: Opacity(
+                                                    opacity: 0.6,
+                                                    child: Text(
+                                                      item.emoji,
+                                                      style: const TextStyle(
+                                                          fontSize: 42),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                      ),
+                                    );
+                                  }).toList(),
+
+                                  // Completion burst
+                                  if (isCompleted)
+                                    const Positioned.fill(
+                                        child: VesakCompletionBurst()),
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ],
-                ),
-            ],
-          ),
+                  ),
+
+                  // ── Bottom Action ──────────────────────────────────
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    child: isCompleted
+                        ? Stack(
+                            children: [
+                              AutoNavigateOverlay(
+                                  activity: widget.activity,
+                                  module: widget.module),
+                              ScaleTransition(
+                                scale: _successAnim,
+                                child: VesakNextButton(
+                                  onTap: () {
+                                    final nav = Navigator.of(context);
+                                    Future.delayed(
+                                        const Duration(seconds: 4), () {
+                                      if (mounted) {
+                                        nav.pushReplacement(
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                AvuruduCompletionScreen(
+                                              completedActivity:
+                                                  widget.activity,
+                                              module: widget.module,
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                    });
+                                  },
+                                ),
+                              ),
+                            ],
+                          )
+                        : const SizedBox(height: 60),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+// ── Found item with sparkle burst ───────────────────────────────────────────
+class _FoundItemBurst extends StatefulWidget {
+  const _FoundItemBurst({required this.emoji});
+
+  final String emoji;
+
+  @override
+  State<_FoundItemBurst> createState() => _FoundItemBurstState();
+}
+
+class _FoundItemBurstState extends State<_FoundItemBurst>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  late final Animation<double> _scale;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 500));
+    _scale =
+        CurvedAnimation(parent: _ctrl, curve: Curves.elasticOut);
+    _ctrl.forward();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ScaleTransition(
+      scale: _scale,
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          color: kVesakTeal.withValues(alpha: 0.25),
+          border: Border.all(color: kVesakTeal, width: 3),
+          boxShadow: [
+            BoxShadow(
+              color: kVesakTeal.withValues(alpha: 0.5),
+              blurRadius: 20,
+              spreadRadius: 4,
+            ),
+          ],
+        ),
+        child: Text(widget.emoji,
+            style: const TextStyle(fontSize: 48)),
       ),
     );
   }

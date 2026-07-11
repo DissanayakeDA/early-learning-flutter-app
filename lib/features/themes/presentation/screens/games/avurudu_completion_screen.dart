@@ -6,11 +6,6 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
 import 'avurudu_game_resolver.dart';
-import 'avurudu_grand_finale_screen.dart';
-import 'eid_grand_finale_screen.dart';
-import 'vesak_grand_finale_screen.dart';
-import 'christmas_grand_finale_screen.dart';
-import 'deepawali_grand_finale_screen.dart';
 import '../../../../../core/assets/app_assets.dart';
 
 class AvuruduCompletionScreen extends StatefulWidget {
@@ -69,8 +64,8 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
       curve: const Interval(0.5, 1.0, curve: Curves.easeOut),
     );
 
-    // Auto-navigate to the next activity or finale screen after 4 seconds
-    Future.delayed(const Duration(seconds: 4), () {
+    // Auto-navigate to the next activity or finale screen after 8 seconds
+    Future.delayed(const Duration(seconds: 8), () {
       if (mounted) {
         _navigateNext();
       }
@@ -112,10 +107,14 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+    final modId = widget.module.id.toLowerCase();
+    final isEid = modId.contains('eid');
+    final isVesak = modId.contains('vesak');
+    final isChristmas = modId.contains('christmas');
+    final isDeepawali = modId.contains('deepawali');
 
     return Scaffold(
       body: Stack(
@@ -123,35 +122,35 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
           // 1. Unified Background matching the whole theme
           Positioned.fill(
             child: Image(image: AppAssets.image(
-              widget.module.id == 'eid'
+              isEid
                   ? 'assets/images/background/ramadan_background.png'
-                  : widget.module.id == 'vesak'
+                  : isVesak
                       ? 'assets/images/background/vesak_background.png'
-                      : widget.module.id == 'christmas'
+                      : isChristmas
                           ? 'assets/images/covers_and_bgs/christmas_map_bg.png'
-                          : widget.module.id == 'deepawali'
+                          : isDeepawali
                               ? 'assets/images/covers_and_bgs/deepawali_map_bg.png'
                               : 'assets/images/avurudu_map_bg.jpg'),
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return CustomPaint(
                   painter: AvuruduGardenPainter(
-                    showSun: widget.module.id != 'vesak',
-                    showMoon: widget.module.id == 'vesak',
-                    showStars: widget.module.id == 'vesak',
-                    skyTopColor: widget.module.id == 'vesak'
+                    showSun: !isVesak,
+                    showMoon: isVesak,
+                    showStars: isVesak,
+                    skyTopColor: isVesak
                         ? const Color(0xFF1D3557)
                         : const Color(0xFFB3E5FC),
-                    skyMidColor: widget.module.id == 'vesak'
+                    skyMidColor: isVesak
                         ? const Color(0xFF457B9D)
                         : const Color(0xFFE1F5FE),
-                    skyBotColor: widget.module.id == 'vesak'
+                    skyBotColor: isVesak
                         ? const Color(0xFFA8DADC)
                         : const Color(0xFFFFF9C4),
-                    backHillTopColor: widget.module.id == 'vesak'
+                    backHillTopColor: isVesak
                         ? const Color(0xFF2E4C33)
                         : const Color(0xFFAED581),
-                    foreHillTopColor: widget.module.id == 'vesak'
+                    foreHillTopColor: isVesak
                         ? const Color(0xFF4C7B45)
                         : const Color(0xFFC5E1A5),
                   ),
@@ -232,7 +231,7 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                 // Button options
                 FadeTransition(
                   opacity: _textEntry,
-                  child: Padding(
+                    child: Padding(
                     padding: const EdgeInsets.fromLTRB(40, 0, 40, 20),
                     child: Builder(
                       builder: (context) {
@@ -242,41 +241,40 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                         final hasNext = currentIndex != -1 &&
                             currentIndex < activities.length - 1;
 
+                        Color btnColor;
+                        if (isEid) {
+                          btnColor = const Color(0xFF673AB7); // Deep Purple
+                        } else if (isVesak) {
+                          btnColor = const Color(0xFFFF9800); // Vesak Orange
+                        } else if (isChristmas) {
+                          btnColor = const Color(0xFFD32F2F); // Christmas Red
+                        } else if (isDeepawali) {
+                          btnColor = const Color(0xFFE91E63); // Deepawali Pink
+                        } else {
+                          btnColor = const Color(0xFF2E7D32); // Avurudu Green
+                        }
+
                         if (!hasNext) {
                           final allDone = widget.module.activities
                               .every((a) => a.isCompleted);
                           if (allDone) {
                             return SizedBox(
                               width: double.infinity,
-                              child: ElevatedButton.icon(
+                              child: CuteNextButton(
+                                label: isEid
+                                    ? tr(context, 'ජය! 7ම ඉවරයි! 🏆', ta: 'வெற்றி! 7 முடிந்தது! 🏆', en: 'Victory! 7 Completed! 🏆')
+                                    : isVesak
+                                        ? tr(context, 'ජය! 10ම ඉවරයි! 🏆', ta: 'வெற்றி! 10 முடிந்தது! 🏆', en: 'Victory! 10 Completed! 🏆')
+                                        : isChristmas
+                                            ? tr(context, 'ජය! 10ම ඉවරයි! 🏆', ta: 'வெற்றி! 10 முடிந்தது! 🏆', en: 'Victory! 10 Completed! 🏆')
+                                            : isDeepawali
+                                                ? tr(context, 'ජය! 15ම ඉවරයි! 🏆', ta: 'வெற்றி! 15 முடிந்தது! 🏆', en: 'Victory! 15 Completed! 🏆')
+                                                : tr(context, 'ජය! 10ම ඉවරයි! 🏆', ta: 'வெற்றி! 10 முடிந்தது! 🏆', en: 'Victory! 10 Completed! 🏆'),
                                 onPressed: _navigateNext,
-                                icon: const Text('🎆 ',
-                                    style: TextStyle(fontSize: 24)),
-                                label: Text(
-                                  widget.module.id == 'eid'
-                                      ? tr(context, 'ජය! 7ම ඉවරයි! 🏆', ta: 'வெற்றி! 7 முடிந்தது! 🏆', en: 'Victory! 7 Completed! 🏆')
-                                      : widget.module.id == 'vesak'
-                                          ? tr(context, 'ජය! 10ම ඉවරයි! 🏆', ta: 'வெற்றி! 10 முடிந்தது! 🏆', en: 'Victory! 10 Completed! 🏆')
-                                          : widget.module.id == 'christmas'
-                                              ? tr(context, 'ජය! 10ම ඉවරයි! 🏆', ta: 'வெற்றி! 10 முடிந்தது! 🏆', en: 'Victory! 10 Completed! 🏆')
-                                              : widget.module.id == 'deepawali'
-                                                  ? tr(context, 'ජය! 15ම ඉවරයි! 🏆', ta: 'வெற்றி! 15 முடிந்தது! 🏆', en: 'Victory! 15 Completed! 🏆')
-                                                  : tr(context, 'ජය! 10ම ඉවරයි! 🏆', ta: 'வெற்றி! 10 முடிந்தது! 🏆', en: 'Victory! 10 Completed! 🏆'),
-                                  style: const TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w900),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFFFFD54F),
-                                  foregroundColor: const Color(0xFF5D4037),
-                                  elevation: 8,
-                                  shadowColor: Colors.amber.withOpacity(0.5),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 16),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(28),
-                                  ),
-                                ),
+                                color: const Color(0xFFFFD54F),
+                                textColor: const Color(0xFF5D4037),
+                                prefixEmoji: '🎆',
+                                showPointingHand: true,
                               ),
                             );
                           }
@@ -287,37 +285,17 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                           children: [
                             SizedBox(
                               width: double.infinity,
-                              child: ElevatedButton.icon(
+                              child: CuteNextButton(
+                                label: hasNext
+                                    ? tr(context, 'ඊළඟ ක්‍රියාකාරකමට යමු! 🚀', ta: 'அடுத்த செயல்பாட்டிற்குச் செல்வோம்! 🚀', en: 'Let\'s go to next activity! 🚀')
+                                    : tr(context, 'වෙනත් තේමාවන් බලන්න! 🎆', ta: 'பிற தீம்களைப் பாருங்கள்! 🎆', en: 'See other themes! 🎆'),
                                 onPressed: _navigateNext,
-                                icon: Icon(
-                                  hasNext
-                                      ? Icons.arrow_forward_rounded
-                                      : Icons.celebration_rounded,
-                                  size: 24,
-                                ),
-                                label: Text(
-                                  hasNext
-                                      ? tr(context, 'ඊළඟ ක්‍රියාකාරකමට යමු! 🚀', ta: 'அடுத்த செயல்பாட்டிற்குச் செல்வோம்! 🚀', en: 'Let\'s go to next activity! 🚀')
-                                      : tr(context, 'වෙනත් තේමාවන් බලන්න! 🎆', ta: 'பிற தீம்களைப் பாருங்கள்! 🎆', en: 'See other themes! 🎆'),
-                                  style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(
-                                      0xFF2E7D32), // Unified soft success green
-                                  foregroundColor: Colors.white,
-                                  elevation: 6,
-                                  shadowColor: Colors.green.withOpacity(0.3),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 14),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(24),
-                                  ),
-                                ),
+                                color: btnColor,
+                                textColor: Colors.white,
+                                showPointingHand: true,
                               ),
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 14),
                             TextButton(
                               onPressed: () {
                                 _isNavigating = true;
@@ -357,12 +335,12 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
         border: Border.all(color: Colors.amber.shade200, width: 3),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 15,
             offset: const Offset(0, 8),
           ),
           BoxShadow(
-            color: Colors.orange.withOpacity(0.05),
+            color: Colors.orange.withValues(alpha: 0.05),
             blurRadius: 25,
             spreadRadius: 1,
           ),
@@ -401,7 +379,7 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.55),
+                          color: Colors.black.withValues(alpha: 0.55),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
@@ -467,9 +445,176 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
               ),
             ),
           ),
-
+          const SizedBox(height: 14),
+          Text(
+            tr(context, 'නියමයි! ඔබ ජයග්‍රහණය කළා! 🌟', ta: 'அருமை! நீங்கள் வென்றீர்கள்! 🌟', en: 'Awesome! You Won! 🌟'),
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFFE65100),
+            ),
+          ),
+          const SizedBox(height: 8),
         ],
       ),
     );
   }
 }
+
+class CuteNextButton extends StatefulWidget {
+  final String label;
+  final VoidCallback onPressed;
+  final IconData? icon;
+  final Color color;
+  final Color textColor;
+  final bool showPointingHand;
+  final String? prefixEmoji;
+
+  const CuteNextButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.color = const Color(0xFF4CAF50),
+    this.textColor = Colors.white,
+    this.showPointingHand = true,
+    this.prefixEmoji,
+  });
+
+  @override
+  State<CuteNextButton> createState() => _CuteNextButtonState();
+}
+
+class _CuteNextButtonState extends State<CuteNextButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _animCtrl;
+  late final Animation<double> _scaleAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _animCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1000),
+    )..repeat(reverse: true);
+
+    _scaleAnim = Tween<double>(begin: 0.95, end: 1.05).animate(
+      CurvedAnimation(parent: _animCtrl, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _animCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ScaleTransition(
+      scale: _scaleAnim,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          // Bouncy, pulse shadow layer
+          Positioned(
+            child: AnimatedBuilder(
+              animation: _animCtrl,
+              builder: (context, _) {
+                return Container(
+                  height: 62,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(32),
+                    boxShadow: [
+                      BoxShadow(
+                        color: widget.color.withValues(alpha: 0.35 * (1.0 - _animCtrl.value)),
+                        blurRadius: 15 + 12 * _animCtrl.value,
+                        spreadRadius: 2 + 5 * _animCtrl.value,
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+          
+          ElevatedButton(
+            onPressed: widget.onPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: widget.color,
+              foregroundColor: widget.textColor,
+              elevation: 4,
+              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 28),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(32),
+                side: const BorderSide(color: Colors.white, width: 3.5),
+              ),
+              shadowColor: Colors.black12,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (widget.prefixEmoji != null) ...[
+                  Text(
+                    widget.prefixEmoji!,
+                    style: const TextStyle(fontSize: 24),
+                  ),
+                  const SizedBox(width: 10),
+                ] else if (widget.icon != null) ...[
+                  Icon(widget.icon, size: 24),
+                  const SizedBox(width: 10),
+                ],
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      widget.label,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          
+          if (widget.showPointingHand)
+            Positioned(
+              right: -24,
+              top: -24,
+              child: AnimatedBuilder(
+                animation: _animCtrl,
+                builder: (context, child) {
+                  return Transform.translate(
+                    offset: Offset(-8 * _animCtrl.value, 4 * _animCtrl.value),
+                    child: Transform.rotate(
+                      angle: -0.2 + 0.15 * _animCtrl.value,
+                      child: child,
+                    ),
+                  );
+                },
+                child: const Text(
+                  '👈',
+                  style: TextStyle(
+                    fontSize: 48,
+                    shadows: [
+                      Shadow(
+                        color: Colors.black38,
+                        blurRadius: 6,
+                        offset: Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+

@@ -209,6 +209,10 @@ class ThemeSounds {
     'avurudu_prep_walls_painted.mp3',
     'avurudu_prep_paint_start.mp3',
     'avurudu_prep_cleaning_done.mp3',
+    'avurudu_prep_arrange_start.mp3',
+    'avurudu_prep_left_chair_placed.mp3',
+    'avurudu_prep_chairs_placed.mp3',
+    'avurudu_prep_vase_placed.mp3',
     'avurudu_koha_completed.mp3',
     'avurudu_koha_flowers_found.mp3',
     'avurudu_koha_one_left.mp3',
@@ -224,6 +228,8 @@ class ThemeSounds {
     'avurudu_elders_prompt.mp3',
     'avurudu_plant_prompt.mp3',
   };
+  static final ValueNotifier<bool> isAudioPlaying = ValueNotifier<bool>(false);
+  static int _playbackSessionId = 0;
 
   static String getLocalizedPath(String path) {
     if (AppLanguageScope.code == 'ta' && path.startsWith('audio/themes/')) {
@@ -235,55 +241,127 @@ class ThemeSounds {
     return path;
   }
 
-  static Future<void> play(String path, {String? text}) async {
+  static Future<Duration> play(String path, {String? text}) async {
+    final sessionId = ++_playbackSessionId;
+    isAudioPlaying.value = true;
+    Duration duration = const Duration(seconds: 3);
+
     try {
       await _player.stop();
       await TtsHelper.stop();
 
-      if (isEnglish) {
+      final isThemeSound = path.startsWith('audio/themes/');
+      final filename = isThemeSound ? path.split('/').last : '';
+      final bool isPhysical = _tamilThemeSounds.contains(filename) ||
+          _tamilThemeSounds.contains(filename.replaceAll('.mp4', '.mp3')) ||
+          filename == 'avurudu_prep_prompt.mp4';
+      final bool useTts = isThemeSound && !isPhysical;
+      final bool isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
+
+      final stopwatch = Stopwatch()..start();
+      if ((useTts || isEnglish) && !isSinhala) {
         final speakText = text ?? ThemeLocalizer.getSpeechTextForPath(path);
         if (speakText != null && speakText.isNotEmpty) {
-          await TtsHelper.speak(speakText, languageCode: 'en-US');
-          return;
+          final String ttsLang = AppLanguageScope.code == 'ta'
+              ? 'ta-IN'
+              : AppLanguageScope.code == 'en'
+                  ? 'en-US'
+                  : 'si-LK';
+          await TtsHelper.speak(speakText, languageCode: ttsLang);
+          stopwatch.stop();
+          final elapsed = stopwatch.elapsedMilliseconds;
+          duration = Duration(milliseconds: elapsed > 2000 ? elapsed : 2000);
+          return duration;
         }
       }
 
       final resolvedPath = getLocalizedPath(path);
       await _player.play(AppAssets.audioSource(resolvedPath));
+      stopwatch.stop();
+
+      try {
+        final fileDuration = await _player.getDuration();
+        if (fileDuration != null && fileDuration.inMilliseconds > 1500) {
+          duration = fileDuration + const Duration(milliseconds: 300);
+          return duration;
+        }
+      } catch (_) {}
+
+      // Fallbacks
+      if (filename == 'eid_mosque_prompt.mp3') {
+        duration = const Duration(milliseconds: 10500);
+      } else if (filename == 'eid_moon_prompt.mp3') {
+        duration = const Duration(milliseconds: 10500);
+      } else if (filename == 'eid_iftar_prompt.mp3') {
+        duration = const Duration(milliseconds: 9500);
+      } else if (filename == 'eid_charity_prompt.mp3') {
+        duration = const Duration(milliseconds: 8500);
+      } else if (filename == 'eid_counting_prompt.mp3') {
+        duration = const Duration(milliseconds: 9500);
+      } else if (filename == 'eid_listening_prompt.mp3') {
+        duration = const Duration(milliseconds: 9200);
+      } else {
+        duration = const Duration(seconds: 8);
+      }
     } catch (e) {
       debugPrint("ThemeSounds Error playing audio $path: $e");
+    } finally {
+      Future.delayed(duration, () {
+        if (sessionId == _playbackSessionId) {
+          isAudioPlaying.value = false;
+        }
+      });
     }
+    return duration;
   }
 
   static Future<void> stop() async {
+    _playbackSessionId++;
+    isAudioPlaying.value = false;
     try {
       await _player.stop();
+      await TtsHelper.stop();
     } catch (_) {}
   }
 
   /// Plays the generic correct ding
-  static Future<void> playCorrectDing() => play('audio/correct.mp3');
+  static Future<Duration> playCorrectDing() => play('audio/correct.mp3');
 
   /// Plays the generic wrong buzz
-  static Future<void> playWrongBuzz() => play('audio/wrong.mp3');
+  static Future<Duration> playWrongBuzz() => play('audio/wrong.mp3');
 
   /// Plays the Sinhala "correct/success" voice clip: "සුපිරි! ඒක හරි තැන."
-  static Future<void> playCorrectVoice() => play(
+  static Future<Duration> playCorrectVoice() => play(
         'audio/themes/vesak_sorting_correct.mp3',
         text: ThemeLocalizer.translate('correct_voice', 'නියමයි! හරිම!'),
       );
 
   /// Plays the Sinhala "wrong/error" voice clip: "අයියෝ! ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!"
-  static Future<void> playWrongVoice() => play(
-        'audio/themes/avurudu_work_wrong.mp3',
-        text: ThemeLocalizer.translate(
-            'wrong_voice', 'අයියෝ! ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!'),
-      );
+  static Future<Duration> playWrongVoice() {
+    if (AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta') {
+      return playWrongBuzz();
+    }
+    return play(
+      'audio/themes/avurudu_work_wrong.mp3',
+      text: ThemeLocalizer.translate(
+          'wrong_voice', 'අයියෝ! ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!'),
+    );
+  }
 
   /// Plays the Sinhala "wrong sky/finding" voice clip: "අයියෝ! ඒක අහසේ නැහැ. නැවත උත්සාහ කරමු."
-  static Future<void> playWrongSkyVoice() => play(
-        'audio/themes/avurudu_moon_wrong.mp3',
-        text: ThemeLocalizer.translate(
-            'wrong_sky_voice', 'අයියෝ! ඒක අහසේ නැහැ. නැවත උත්සාහ කරමු.'),
-      );
+  static Future<Duration> playWrongSkyVoice() {
+    if (AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta') {
+      return playWrongBuzz();
+    }
+    return play(
+      'audio/themes/avurudu_moon_wrong.mp3',
+      text: ThemeLocalizer.translate(
+          'wrong_sky_voice', 'අයියෝ! ඒක අහසේ නැහැ. නැවත උත්සාහ කරමු.'),
+    );
+  }
+
+  /// Plays a prompt sound and returns its actual duration (or a fallback if TTS is used).
+  static Future<Duration> playPrompt(String path, {String? text}) {
+    return play(path, text: text);
+  }
 }

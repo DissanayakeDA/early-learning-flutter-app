@@ -45,6 +45,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
+      await ThemeSounds.stop();
       if (ThemeSounds.isEnglish) {
         await ThemeSounds.play(path, text: _speechText);
         _unlockNarration(token);
@@ -220,6 +221,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
           showAvuruduTeacherGuide(
             context,
             action: AvuruduGuideAction.drag,
+            guideType: TeacherGuideType.hand,
             start: startAlign,
             end: endAlign,
             targets: [startAlign, endAlign],
@@ -231,6 +233,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
           showAvuruduTeacherGuide(
             context,
             action: AvuruduGuideAction.drag,
+            guideType: TeacherGuideType.hand,
             start: fallbackStart,
             end: fallbackEnd,
             targets: const [fallbackStart, fallbackEnd],
@@ -761,46 +764,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                     ),
                   ),
 
-                // ── Completion Next Button ────────────────────────────
-                if (_isCompleted)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                    child: ScaleTransition(
-                      scale: _successAnim,
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          onPressed: () => Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => AvuruduCompletionScreen(
-                                completedActivity: widget.activity,
-                                module: widget.module,
-                              ),
-                            ),
-                          ),
-                          icon: const Icon(Icons.star_rounded, size: 24),
-                          label: AvuruduTeacherGuideConfig.showActivityText
-                              ? Text(
-                                  ThemeLocalizer.translate(
-                                      'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
-                                  style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold),
-                                )
-                              : const SizedBox.shrink(),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.amber[500],
-                            foregroundColor: const Color(0xFF1E261A),
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            elevation: 8,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20)),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+
               ],
             ),
           ),

@@ -36,6 +36,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
     if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
+      await ThemeSounds.stop();
       if (ThemeSounds.isEnglish) {
         await ThemeSounds.play(path, text: _speechText);
         _unlockNarration(token);
@@ -153,6 +154,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
         
         showAvuruduTeacherGuide(
           context,
+          guideType: TeacherGuideType.magnifyingGlass,
           start: align,
           end: align,
           targets: [align],
@@ -161,6 +163,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
         const fallbackAlign = Alignment(0.55, 0.65);
         showAvuruduTeacherGuide(
           context,
+          guideType: TeacherGuideType.magnifyingGlass,
           start: fallbackAlign,
           end: fallbackAlign,
           targets: const [fallbackAlign],
@@ -1012,42 +1015,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                           ),
                         ),
 
-                        // Next button on completion
-                        if (_isCompleted) ...[
-                          const SizedBox(height: 8),
-                          ScaleTransition(
-                            scale: _successAnim,
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton.icon(
-                                onPressed: _goToCompletion,
-                                icon: const Icon(Icons.star_rounded, size: 22),
-                                label:
-                                    AvuruduTeacherGuideConfig.showActivityText
-                                        ? Text(
-                                            ThemeLocalizer.translate(
-                                                'great_next',
-                                                'නියමයි! ඊළඟට යමු 🎉'),
-                                            style: const TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.bold),
-                                          )
-                                        : const SizedBox.shrink(),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.amber[500],
-                                  foregroundColor: const Color(0xFF1A237E),
-                                  elevation: 8,
-                                  shadowColor:
-                                      Colors.amber.withValues(alpha: 0.5),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 14),
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(20)),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+
                       ],
                     ),
                   ),

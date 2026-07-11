@@ -1,14 +1,17 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import 'dart:math';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/christmas_decorations.dart';
+import '../../widgets/christmas_game_kit.dart';
 
 class HiddenItem {
   final String emoji;
@@ -40,6 +43,7 @@ class ChristmasFindingGame extends StatefulWidget {
 
 class _ChristmasFindingGameState extends State<ChristmasFindingGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -49,21 +53,41 @@ class _ChristmasFindingGameState extends State<ChristmasFindingGame>
   @override
   void initState() {
     super.initState();
+    
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final size = MediaQuery.of(context).size;
+      _initPositions(size);
+
+      List<Alignment> alignments = [];
+      for (var item in _items) {
+        double px = item.position.dx * (size.width - 120) + 62;
+        double py = item.position.dy * (size.height * 0.45) + 234;
+        double ax = (px - (size.width / 2)) / (size.width / 2);
+        double ay = (py - (size.height / 2)) / (size.height / 2);
+        alignments.add(Alignment(ax, ay));
+      }
+
       showAvuruduTeacherGuide(
         context,
-        start: const Alignment(-0.50, -0.22),
-        end: const Alignment(0.55, 0.42),
-        targets: const [
-          Alignment(-0.50, -0.22),
-          Alignment(0.35, -0.02),
-          Alignment(-0.15, 0.35),
-          Alignment(0.55, 0.42),
-        ],
+        guideType: TeacherGuideType.magnifyingGlass,
+        start: alignments.isNotEmpty ? alignments[0] : Alignment.center,
+        end: alignments.isNotEmpty ? alignments.last : Alignment.center,
+        targets: alignments,
       );
     });
-    ThemeSounds.play('audio/themes/christmas_finding_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/christmas_finding_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -79,7 +103,7 @@ class _ChristmasFindingGameState extends State<ChristmasFindingGame>
     if (_positionsInitialized) return;
     _positionsInitialized = true;
 
-    // Hardcode some decent scattered positions so they don't overlap too much
+    // Hardcode scattered positions
     _items = [
       HiddenItem(emoji: '🎁', name: 'තෑග්ග', position: const Offset(0.2, 0.45)),
       HiddenItem(emoji: '⭐', name: 'තරුව', position: const Offset(0.78, 0.22)),
@@ -90,16 +114,14 @@ class _ChristmasFindingGameState extends State<ChristmasFindingGame>
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     _successCtrl.dispose();
     super.dispose();
-  }
-
-  String get _speechText {
-    final remaining = _items.where((i) => !i.isFound).length;
-    if (remaining == 0) {
-      return 'සුපිරි! ඔයා හැම දෙයක්ම හොයාගත්තා.';
-    }
-    return widget.activity.voicePrompt;
   }
 
   void _onItemTap(HiddenItem item) {
@@ -124,164 +146,226 @@ class _ChristmasFindingGameState extends State<ChristmasFindingGame>
     final size = MediaQuery.of(context).size;
     _initPositions(size);
     final isCompleted = _items.every((i) => i.isFound);
+    final foundCount = _items.where((i) => i.isFound).length;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
         title: widget.activity.title,
-        themeColor: const Color(0xFFE85D04),
+        themeColor: const Color(0xFF2F9E44), // Forest Green
       ),
-      body: ChristmasBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              // --- Instruction Card ---
-              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) ChristmasInstructionCard(
-                onPlayPrompt: () => ThemeSounds.play('audio/themes/christmas_finding_prompt.mp3'),
-                child: Text(
-_speechText,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF7A1F2B),
-                  ),
-                ),
-              ),
-
-              // --- Progress indicator / Target items ---
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.25), width: 1.5),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 8,
-                      )
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: _items.map((item) {
-                      return AnimatedOpacity(
-                        duration: const Duration(milliseconds: 300),
-                        opacity: item.isFound ? 1.0 : 0.25,
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: item.isFound ? Colors.white.withValues(alpha: 0.2) : Colors.transparent,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: item.isFound ? const Color(0xFFFFD166) : Colors.transparent,
-                              width: 2,
-                            ),
-                          ),
-                          child: Text(item.emoji, style: const TextStyle(fontSize: 38)),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ),
-
-              // --- Game Area ---
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: SizedBox.expand(
-                    child: Stack(
-                      children: [
-                        Positioned.fill(
+      body: IgnorePointer(
+        ignoring: _isNarrating,
+        child: ChristmasBackground(
+          child: SafeArea(
+            child: Column(
+              children: [
+                // ── Progress indicator / Target items ────────────────
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0, vertical: 8.0),
+                  child: christmasGlassCard(
+                    borderColor: kChristmasGold,
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 10, horizontal: 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: _items.map((item) {
+                        return AnimatedScale(
+                          scale: item.isFound ? 1.2 : 1.0,
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.elasticOut,
                           child: Container(
+                            width: 58,
+                            height: 58,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.06),
-                              borderRadius: BorderRadius.circular(24),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.15), width: 2),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color:
+                                    item.isFound ? kChristmasTeal : Colors.white24,
+                                width: 3,
+                              ),
+                              color: item.isFound
+                                  ? kChristmasTeal.withOpacity(0.2)
+                                  : Colors.white10,
+                              boxShadow: item.isFound
+                                  ? [
+                                      BoxShadow(
+                                        color: kChristmasTeal.withOpacity(0.5),
+                                        blurRadius: 10,
+                                        spreadRadius: 2,
+                                      )
+                                    ]
+                                  : [],
                             ),
-                          ),
-                        ),
-
-                        // Draw decorative background elements (furniture / room items)
-                        Positioned(
-                          left: -10,
-                          bottom: 20,
-                          child: Opacity(
-                            opacity: 0.35,
-                            child: const Text('🛋️', style: TextStyle(fontSize: 120)),
-                          ),
-                        ),
-                        Positioned(
-                          right: -10,
-                          bottom: 80,
-                          child: Opacity(
-                            opacity: 0.35,
-                            child: const Text('🎄', style: TextStyle(fontSize: 150)),
-                          ),
-                        ),
-                        Positioned(
-                          left: 50,
-                          top: 20,
-                          child: Opacity(
-                            opacity: 0.35,
-                            child: const Text('🖼️', style: TextStyle(fontSize: 80)),
-                          ),
-                        ),
-
-                        // Hidden Items
-                        ..._items.map((item) {
-                          return Positioned(
-                            left: item.position.dx * (size.width - 100), // padding
-                            top: item.position.dy * (size.height * 0.5), // safe bounds
-                            child: GestureDetector(
-                              onTap: () => _onItemTap(item),
-                              child: AnimatedOpacity(
-                                duration: const Duration(milliseconds: 400),
-                                opacity: item.isFound ? 1.0 : 0.65, // slightly blended when hidden
-                                child: AnimatedScale(
-                                  scale: item.isFound ? 1.3 : 1.0,
-                                  duration: const Duration(milliseconds: 500),
-                                  curve: Curves.elasticOut,
-                                  child: Container(
-                                    padding: const EdgeInsets.all(10),
-                                    decoration: item.isFound
-                                        ? BoxDecoration(
-                                            color: const Color(0xFFFFFDF9).withValues(alpha: 0.95),
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                                color: const Color(0xFFFFD166),
-                                                width: 3.5),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                  color: const Color(0xFFFFD166).withValues(alpha: 0.6),
-                                                  blurRadius: 16,
-                                                  spreadRadius: 2)
-                                            ],
-                                          )
-                                        : null,
-                                    child: Text(item.emoji, style: const TextStyle(fontSize: 48)),
-                                  ),
-                                ),
+                            child: Center(
+                              child: Opacity(
+                                opacity: item.isFound ? 1.0 : 0.35,
+                                child: Text(item.emoji,
+                                    style: const TextStyle(fontSize: 34)),
                               ),
                             ),
-                          );
-                        }),
-
-                        // Success Overlay
-                        if (isCompleted)
-                          AutoNavigateOverlay(
-                            activity: widget.activity,
-                            module: widget.module,
                           ),
-                      ],
+                        );
+                      }).toList(),
                     ),
                   ),
                 ),
-              ),
-            ],
+
+                // ── Game Area ──────────────────────────────────────
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: christmasGlassCard(
+                      borderColor: kChristmasGreen,
+                      padding: EdgeInsets.zero,
+                      child: SizedBox.expand(
+                        child: Stack(
+                          children: [
+                            // Background Deco Elements
+                            Positioned(
+                              left: -10,
+                              bottom: 20,
+                              child: Opacity(
+                                opacity: 0.22,
+                                child: const Text('🛋️',
+                                    style: TextStyle(fontSize: 120)),
+                              ),
+                            ),
+                            Positioned(
+                              right: -10,
+                              bottom: 80,
+                              child: Opacity(
+                                opacity: 0.22,
+                                child: const Text('🎄',
+                                    style: TextStyle(fontSize: 150)),
+                              ),
+                            ),
+                            Positioned(
+                              left: 50,
+                              top: 20,
+                              child: Opacity(
+                                opacity: 0.22,
+                                child: const Text('🖼️',
+                                    style: TextStyle(fontSize: 80)),
+                               ),
+                            ),
+
+                            // Hidden Items
+                            ..._items.map((item) {
+                              return Positioned(
+                                left: item.position.dx * (size.width - 120),
+                                top: item.position.dy * (size.height * 0.45),
+                                child: GestureDetector(
+                                  onTap: () => _onItemTap(item),
+                                  child: item.isFound
+                                      ? TweenAnimationBuilder<double>(
+                                          tween: Tween(begin: 0.0, end: 1.0),
+                                          duration: const Duration(
+                                              milliseconds: 400),
+                                          curve: Curves.elasticOut,
+                                          builder: (context, value, child) {
+                                            return Transform.scale(
+                                              scale: value,
+                                              child: child,
+                                            );
+                                          },
+                                          child: ChristmasPulseGlow(
+                                            active: true,
+                                            color: kChristmasTeal,
+                                            borderRadius: 20,
+                                            child: Container(
+                                              padding: const EdgeInsets.all(10),
+                                              decoration: BoxDecoration(
+                                                color: kChristmasTeal
+                                                    .withOpacity(0.25),
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                                border: Border.all(
+                                                    color: kChristmasTeal,
+                                                    width: 3),
+                                              ),
+                                              child: Text(item.emoji,
+                                                  style: const TextStyle(
+                                                      fontSize: 48)),
+                                            ),
+                                          ),
+                                        )
+                                      : ChristmasHoverFloat(
+                                          amplitude: 5,
+                                          child: Container(
+                                            padding: const EdgeInsets.all(8),
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                              color:
+                                                  Colors.black.withOpacity(0.3),
+                                              border: Border.all(
+                                                  color: Colors.white24,
+                                                  width: 2),
+                                            ),
+                                            child: Opacity(
+                                              opacity: 0.6,
+                                              child: Text(item.emoji,
+                                                  style: const TextStyle(
+                                                      fontSize: 42)),
+                                            ),
+                                          ),
+                                        ),
+                                ),
+                              );
+                            }).toList(),
+
+                            // Success Overlay Burst
+                            if (isCompleted)
+                              const Positioned.fill(
+                                child: ChristmasCompletionBurst(),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // ── Bottom action controls ─────────────────────────
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: isCompleted
+                      ? Stack(
+                          children: [
+                            AutoNavigateOverlay(
+                              activity: widget.activity,
+                              module: widget.module,
+                            ),
+                            ScaleTransition(
+                              scale: _successAnim,
+                              child: ChristmasNextButton(
+                                onTap: () {
+                                  final nav = Navigator.of(context);
+                                  Future.delayed(const Duration(seconds: 4),
+                                      () {
+                                    if (mounted) {
+                                      nav.pushReplacement(
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              AvuruduCompletionScreen(
+                                            completedActivity: widget.activity,
+                                            module: widget.module,
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  });
+                                },
+                              ),
+                            ),
+                          ],
+                        )
+                      : const SizedBox(height: 60),
+                ),
+              ],
+            ),
           ),
         ),
       ),

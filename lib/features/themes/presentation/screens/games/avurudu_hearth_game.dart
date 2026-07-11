@@ -39,6 +39,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
+      await ThemeSounds.stop();
       if (ThemeSounds.isEnglish) {
         await ThemeSounds.play(path, text: _speechText);
         _unlockNarration(token);
@@ -82,6 +83,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
 
   // List of all items to be sorted
   late List<Map<String, dynamic>> _unsortedItems;
+  final Set<String> _sortedItemIds = {};
 
   // Basket states
   late Map<String, int> _basketCounts;
@@ -172,6 +174,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
 
     items.shuffle();
     _unsortedItems = items;
+    _sortedItemIds.clear();
     _selectedItemId = null;
     _isCompleted = false;
     _currentActiveType = 'firewood';
@@ -218,6 +221,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
           showAvuruduTeacherGuide(
             context,
             action: AvuruduGuideAction.drag,
+            guideType: TeacherGuideType.hand,
             start: startAlign,
             end: endAlign,
             targets: [startAlign, endAlign],
@@ -229,6 +233,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
           showAvuruduTeacherGuide(
             context,
             action: AvuruduGuideAction.drag,
+            guideType: TeacherGuideType.hand,
             start: fallbackStart,
             end: fallbackEnd,
             targets: const [fallbackStart, fallbackEnd],
@@ -252,7 +257,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
   void _handleSortSuccess(String itemId, String type) {
     HapticFeedback.mediumImpact();
     setState(() {
-      _unsortedItems.removeWhere((item) => item['id'] == itemId);
+      _sortedItemIds.add(itemId);
       _basketCounts[type] = (_basketCounts[type] ?? 0) + 1;
       _selectedItemId = null;
       _showError = false;
@@ -715,7 +720,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                                 Padding(
                                   padding:
                                       const EdgeInsets.fromLTRB(10, 32, 10, 10),
-                                  child: _unsortedItems.isEmpty
+                                  child: _sortedItemIds.length == _unsortedItems.length
                                       ? Center(
                                           child: Text(
                                             ThemeLocalizer.translate(
@@ -739,6 +744,9 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                                           ),
                                           itemBuilder: (context, idx) {
                                             final item = _unsortedItems[idx];
+                                            if (_sortedItemIds.contains(item['id'])) {
+                                              return const SizedBox(width: 95, height: 110);
+                                            }
                                             final isSelected =
                                                 _selectedItemId == item['id'];
                                             final bool isCorrect = item['type'] == _activeSortType;
@@ -788,43 +796,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
                   child: _isCompleted
-                      ? ScaleTransition(
-                          scale: _successAnim,
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              onPressed: () => Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => AvuruduCompletionScreen(
-                                    completedActivity: widget.activity,
-                                    module: widget.module,
-                                  ),
-                                ),
-                              ),
-                              icon: const Icon(Icons.star_rounded, size: 24),
-                              label: AvuruduTeacherGuideConfig.showActivityText
-                                  ? Text(
-                                      ThemeLocalizer.translate(
-                                          'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    )
-                                  : const SizedBox.shrink(),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.amber[500],
-                                foregroundColor: const Color(0xFF5D1010),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 14),
-                                elevation: 6,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20)),
-                              ),
-                            ),
-                          ),
-                        )
+                      ? const SizedBox(height: 52)
                       : const SizedBox(height: 52), // Placeholder spacer
                 ),
               ],
@@ -925,8 +897,8 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
 
   Widget _buildDraggableItem(Map<String, dynamic> item, bool isSelected) {
     final firstActiveItem = _unsortedItems.firstWhere(
-      (i) => i['type'] == _activeSortType,
-      orElse: () => _unsortedItems[0],
+      (i) => i['type'] == _activeSortType && !_sortedItemIds.contains(i['id']),
+      orElse: () => _unsortedItems.firstWhere((item) => !_sortedItemIds.contains(item['id']), orElse: () => _unsortedItems[0]),
     );
     final isFirstActive = item['id'] == firstActiveItem['id'];
 
@@ -992,10 +964,12 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    item['emoji'] as String,
-                    style: const TextStyle(fontSize: 36),
-                  ),
+                  item['type'] == 'matchbox'
+                      ? const CuteMatchboxGraphic(size: 45)
+                      : Text(
+                          item['emoji'] as String,
+                          style: const TextStyle(fontSize: 36),
+                        ),
                 ],
               ),
             ),
@@ -1190,12 +1164,14 @@ class _HearthBasketWidgetState extends State<HearthBasketWidget>
                     padding: const EdgeInsets.only(bottom: 12.0),
                     child: Opacity(
                       opacity: isDone ? 1.0 : (widget.isActiveTarget ? 0.95 : 0.65),
-                      child: Text(
-                        widget.itemEmoji,
-                        style: const TextStyle(
-                          fontSize: 52,
-                        ),
-                      ),
+                      child: widget.itemEmoji == '📦'
+                          ? const CuteMatchboxGraphic(size: 65)
+                          : Text(
+                              widget.itemEmoji,
+                              style: const TextStyle(
+                                fontSize: 52,
+                              ),
+                            ),
                     ),
                   ),
                 ),
@@ -1212,10 +1188,12 @@ class _HearthBasketWidgetState extends State<HearthBasketWidget>
                   alignment: WrapAlignment.center,
                   children: List.generate(
                     widget.currentCount,
-                    (_) => Text(
-                      widget.itemEmoji,
-                      style: const TextStyle(fontSize: 14),
-                    ),
+                    (_) => widget.itemEmoji == '📦'
+                        ? const CuteMatchboxGraphic(size: 20)
+                        : Text(
+                            widget.itemEmoji,
+                            style: const TextStyle(fontSize: 14),
+                          ),
                   ),
                 ),
               ),
@@ -1234,6 +1212,71 @@ class _HearthBasketWidgetState extends State<HearthBasketWidget>
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+
+// 📦 Cute Custom Matchbox Graphic Widget
+class CuteMatchboxGraphic extends StatelessWidget {
+  final double size;
+
+  const CuteMatchboxGraphic({super.key, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size * 0.7,
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFD166), // Cute Yellow matchbox body
+        borderRadius: BorderRadius.circular(size * 0.12),
+        border: Border.all(color: const Color(0xFFE85D04), width: size * 0.05),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 2,
+            offset: Offset(0, 1.5),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          // Side strike strip (dark brown)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: size * 0.05,
+            height: size * 0.12,
+            child: Container(
+              color: const Color(0xFF624765), // Brown friction strip
+            ),
+          ),
+          // Matchstick drawing/icon in the center
+          Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Matchstick shaft (wood)
+                Container(
+                  width: size * 0.42,
+                  height: size * 0.06,
+                  color: const Color(0xFFFFE3B3),
+                ),
+                // Matchstick head (red)
+                Container(
+                  width: size * 0.12,
+                  height: size * 0.12,
+                  decoration: const BoxDecoration(
+                    color: Colors.red,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
