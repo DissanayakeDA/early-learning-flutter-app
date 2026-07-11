@@ -66,16 +66,21 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
     
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final correctColor = _referenceColors['top']!;
+      final correctColorIndex = _colors.indexOf(correctColor);
+      final double startX = (correctColorIndex - 4.0) * 0.20;
+      final startAlignment = Alignment(startX, 0.68);
+      const endAlignment = Alignment(0.35, -0.15);
+
       showAvuruduTeacherGuide(
         context,
         action: AvuruduGuideAction.drag,
         guideType: TeacherGuideType.crayon,
-        start: const Alignment(-0.48, 0.68),
-        end: const Alignment(0.0, -0.05),
-        targets: const [
-          Alignment(-0.48, 0.68),
-          Alignment(0.0, -0.05),
-          Alignment(0.0, 0.18),
+        start: startAlignment,
+        end: endAlignment,
+        targets: [
+          startAlignment,
+          endAlignment,
         ],
       );
     });
