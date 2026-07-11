@@ -76,8 +76,8 @@ class _VesakFindingGameState extends State<VesakFindingGame>
 
       List<Alignment> alignments = [];
       for (var item in _items) {
-        double px = item.position.dx * (size.width - 100) + 20;
-        double py = item.position.dy * (size.height * 0.5) + 20;
+        double px = item.position.dx * (size.width - 130) + 42;
+        double py = 200 + item.position.dy * (size.height * 0.40) + 30;
         double ax = (px - (size.width / 2)) / (size.width / 2);
         double ay = (py - (size.height / 2)) / (size.height / 2);
         alignments.add(Alignment(ax, ay));
