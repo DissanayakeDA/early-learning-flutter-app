@@ -9,6 +9,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../../../core/assets/app_assets.dart';
+import '../../widgets/cute_paint_bucket.dart';
 
 class VesakDrawingGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -396,13 +397,13 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
                           },
                           feedback: Material(
                             color: Colors.transparent,
-                            child: _buildPaintBucketUI(color, scale: 1.25),
+                            child: CutePaintBucket(color: color, isSelected: isSelected, size: 115),
                           ),
                           childWhenDragging: Opacity(
                             opacity: 0.3,
-                            child: _buildPaintBucketUI(color),
+                            child: CutePaintBucket(color: color, size: 95),
                           ),
-                          child: _buildPaintBucketUI(color, isSelected: isSelected),
+                          child: CutePaintBucket(color: color, isSelected: isSelected, size: 95),
                         ),
                       );
                     }).toList(),
@@ -506,12 +507,14 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
   }
 
   Widget _buildTargetCard() {
+    const double targetWidth = 220.0;
+    const double targetHeight = 290.0;
     return GlossyThemeCard(
       accentColor: const Color(0xFFF72585),
       borderRadius: BorderRadius.circular(24),
       child: Container(
-        width: 180,
-        height: 240,
+        width: targetWidth,
+        height: targetHeight,
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -532,24 +535,24 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
           // Interactive overlays for top, middle, bottom vertical slices
           _buildDragTarget(
             'top',
-            top: 240 * 0.28,
-            left: 180 * 0.25,
-            width: 180 * 0.5,
-            height: 240 * 0.16,
+            top: targetHeight * 0.28,
+            left: targetWidth * 0.25,
+            width: targetWidth * 0.5,
+            height: targetHeight * 0.16,
           ),
           _buildDragTarget(
             'middle',
-            top: 240 * 0.44,
-            left: 180 * 0.15,
-            width: 180 * 0.7,
-            height: 240 * 0.15,
+            top: targetHeight * 0.44,
+            left: targetWidth * 0.15,
+            width: targetWidth * 0.7,
+            height: targetHeight * 0.15,
           ),
           _buildDragTarget(
             'bottom',
-            top: 240 * 0.59,
-            left: 180 * 0.25,
-            width: 180 * 0.5,
-            height: 240 * 0.16,
+            top: targetHeight * 0.59,
+            left: targetWidth * 0.25,
+            width: targetWidth * 0.5,
+            height: targetHeight * 0.16,
           ),
 
           // Top label

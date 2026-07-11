@@ -258,39 +258,6 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                                             ),
                                           ),
                                           // Number sequence badge
-                                          Positioned(
-                                            top: 4,
-                                            left: 4,
-                                            child: Container(
-                                              width: 30,
-                                              height: 30,
-                                              alignment: Alignment.center,
-                                              decoration: BoxDecoration(
-                                                color: colors.pathArrowColor,
-                                                shape: BoxShape.circle,
-                                                border: Border.all(
-                                                  color: Colors.white,
-                                                  width: 2,
-                                                ),
-                                                boxShadow: const [
-                                                  BoxShadow(
-                                                    color: Colors.black26,
-                                                    blurRadius: 4,
-                                                    offset: Offset(0, 2),
-                                                  )
-                                                ],
-                                              ),
-                                              child: Text(
-                                                '${index + 1}',
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontWeight: FontWeight.w900,
-                                                  fontSize: 12,
-                                                  height: 1,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
                                           if (activity.isCompleted)
                                             Positioned(
                                               top: 4,

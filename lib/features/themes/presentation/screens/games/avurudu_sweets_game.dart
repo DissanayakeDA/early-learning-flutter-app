@@ -245,10 +245,12 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
       if (!mounted) return;
       // Play the intro voice prompt first
       await _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
-      // Wait for it to finish playing (or fallback timeout of 5 seconds) before starting count
+      // Wait for it to finish playing (or fallback timeout of 5 seconds)
       await _waitForAudioOrTimeout(fallbackSeconds: 5);
       if (mounted) {
-        _runCountingSequence();
+        setState(() {
+          _isCounting = false;
+        });
       }
     });
 
@@ -304,6 +306,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
       });
 
       HapticFeedback.mediumImpact();
+      ThemeSounds.playCorrectDingEffect();
       _successCtrl.forward(from: 0);
 
       if (_currentRound < _rounds.length - 1) {
@@ -313,7 +316,6 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
               _currentRound++;
               _roundSuccess = false;
             });
-            _runCountingSequence();
           }
         });
       } else {
@@ -405,27 +407,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
       appBar: ThemeAppBar(
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
-        actions: [
-          IconButton(
-            onPressed: () {
-              if (_isCompleted) {
-                _playAudio('audio/themes/avurudu_sweets_completed.mp3');
-              } else {
-                _runCountingSequence();
-                _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
-              }
-            },
-            icon: const AnimatedSwitcher(
-              duration: Duration(milliseconds: 300),
-              child: Icon(Icons.replay_rounded, key: ValueKey('replay')),
-            ),
-            tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
-              shape: const CircleBorder(),
-            ),
-          ),
-        ],
+
       ),
       body: Stack(
         children: [
@@ -524,9 +506,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                                         Text(
                                           ThemeLocalizer.translate(
                                                   'sweets_great',
-                                                  'හරිම දක්ෂයි! ({count})')
-                                              .replaceFirst(
-                                                  '{count}', '$count'),
+                                                  'හරිම දක්ෂයි! 🌟'),
                                           style: const TextStyle(
                                             color: Color(0xFFC2185B),
                                             fontWeight: FontWeight.w900,

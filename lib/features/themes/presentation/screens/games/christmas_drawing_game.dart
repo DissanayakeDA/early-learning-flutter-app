@@ -9,9 +9,10 @@ import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
+import '../../widgets/christmas_game_kit.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/christmas_decorations.dart';
-import '../../widgets/christmas_game_kit.dart';
+import '../../widgets/cute_paint_bucket.dart';
 
 class DrawingPoint {
   final Offset point;
@@ -307,14 +308,17 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: _colors.map((color) {
                               final isSelected = _selectedColor == color;
-                              return PressableColorCircle(
-                                color: color,
-                                isSelected: isSelected,
+                              return GestureDetector(
                                 onTap: () {
                                   setState(() {
                                     _selectedColor = color;
                                   });
                                 },
+                                child: CutePaintBucket(
+                                  color: color,
+                                  isSelected: isSelected,
+                                  size: 80,
+                                ),
                               );
                             }).toList(),
                           ),
@@ -344,20 +348,9 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
                                           _points.clear();
                                         });
                                       },
-                                      child: const Row(
-                                        children: [
-                                          Icon(Icons.delete_sweep_rounded,
-                                              size: 20, color: kChristmasWine),
-                                          SizedBox(width: 4),
-                                          Text(
-                                            'මකන්න',
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.w900,
-                                              fontSize: 13,
-                                              color: kChristmasWine,
-                                            ),
-                                          ),
-                                        ],
+                                      child: const Center(
+                                        child: Icon(Icons.delete_sweep_rounded,
+                                            size: 20, color: kChristmasWine),
                                       ),
                                     ),
                                   ),

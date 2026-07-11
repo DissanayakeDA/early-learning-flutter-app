@@ -288,6 +288,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
         }
       });
     } else {
+      ThemeSounds.playCorrectDingEffect();
       _successCtrl.forward(from: 0);
       _triggerGuideHandForCurrentStep();
     }
@@ -371,20 +372,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
       appBar: ThemeAppBar(
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
-        actions: [
-          IconButton(
-            onPressed: () => _playAudio('audio/themes/avurudu_work_prompt.mp3'),
-            icon: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
-            ),
-            tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
-              shape: const CircleBorder(),
-            ),
-          ),
-        ],
+
       ),
       body: Stack(
         children: [
@@ -403,18 +391,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
             child: Column(
               children: [
                 // ── Top Title Hint ──────────────────────────────────
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8.0),
-                  child: Text(
-                    ThemeLocalizer.translate('work_match_hint',
-                        '🤝 චාරිත්‍ර අයිතම ගැලපෙන තැනට යා කරමු!'),
-                    style: TextStyle(
-                      color: const Color(0xFF0D47A1),
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+                const SizedBox.shrink(),
 
                 // ── Column Pairs (Matching Game board) ────────────────
                 Expanded(
