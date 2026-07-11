@@ -310,32 +310,37 @@ class _EidDrawingGameState extends State<EidDrawingGame>
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: _colors.map((color) {
                           final isSelected = _selectedColor == color;
-                          return Draggable<Color>(
-                            key: ValueKey('drag_color_${color.toARGB32()}'),
-                            data: color,
-                            feedback: Material(
-                              color: Colors.transparent,
-                              child: _buildPaintBucketUI(color, scale: 1.25),
-                            ),
-                            childWhenDragging: Opacity(
-                              opacity: 0.3,
-                              child: _buildPaintBucketUI(color),
-                            ),
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () {
+                           return GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              setState(() {
+                                _selectedColor = color;
+                              });
+                              // Automatically color the corresponding part when selected (similar to house coloring game)
+                              if (color == Colors.orange && _targetColors['top'] == Colors.white) {
+                                _onColorDropped('top', Colors.orange);
+                              } else if (color == Colors.purple && _targetColors['middle'] == Colors.white) {
+                                _onColorDropped('middle', Colors.purple);
+                              } else if (color == Colors.green && _targetColors['bottom'] == Colors.white) {
+                                _onColorDropped('bottom', Colors.green);
+                              }
+                            },
+                            child: Draggable<Color>(
+                              key: ValueKey('drag_color_${color.toARGB32()}'),
+                              data: color,
+                              onDragStarted: () {
                                 setState(() {
                                   _selectedColor = color;
                                 });
-                                // Automatically color the corresponding part when selected (similar to house coloring game)
-                                if (color == Colors.orange && _targetColors['top'] == Colors.white) {
-                                  _onColorDropped('top', Colors.orange);
-                                } else if (color == Colors.purple && _targetColors['middle'] == Colors.white) {
-                                  _onColorDropped('middle', Colors.purple);
-                                } else if (color == Colors.green && _targetColors['bottom'] == Colors.white) {
-                                  _onColorDropped('bottom', Colors.green);
-                                }
                               },
+                              feedback: Material(
+                                color: Colors.transparent,
+                                child: _buildPaintBucketUI(color, scale: 1.25),
+                              ),
+                              childWhenDragging: Opacity(
+                                opacity: 0.3,
+                                child: _buildPaintBucketUI(color),
+                              ),
                               child: _buildPaintBucketUI(color,
                                   isSelected: isSelected),
                             ),

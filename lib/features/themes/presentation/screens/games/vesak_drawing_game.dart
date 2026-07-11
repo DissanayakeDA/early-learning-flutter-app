@@ -362,24 +362,29 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: _colors.map((color) {
                             final isSelected = _selectedColor == color;
-                            return Draggable<Color>(
-                              key: ValueKey('drag_color_${color.toARGB32()}'),
-                              data: color,
-                              feedback: Material(
-                                color: Colors.transparent,
-                                child: _buildPaintBucketUI(color, scale: 1.25),
-                              ),
-                              childWhenDragging: Opacity(
-                                opacity: 0.3,
-                                child: _buildPaintBucketUI(color),
-                              ),
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () {
+                            return GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                setState(() {
+                                  _selectedColor = color;
+                                });
+                              },
+                              child: Draggable<Color>(
+                                key: ValueKey('drag_color_${color.toARGB32()}'),
+                                data: color,
+                                onDragStarted: () {
                                   setState(() {
                                     _selectedColor = color;
                                   });
                                 },
+                                feedback: Material(
+                                  color: Colors.transparent,
+                                  child: _buildPaintBucketUI(color, scale: 1.25),
+                                ),
+                                childWhenDragging: Opacity(
+                                  opacity: 0.3,
+                                  child: _buildPaintBucketUI(color),
+                                ),
                                 child: _buildPaintBucketUI(color, isSelected: isSelected),
                               ),
                             );
