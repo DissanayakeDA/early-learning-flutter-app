@@ -51,9 +51,7 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
@@ -61,7 +59,13 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
 
     _itemsToPlace.shuffle();
 
-    ThemeSounds.play('audio/themes/christmas_sorting_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/christmas_sorting_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,

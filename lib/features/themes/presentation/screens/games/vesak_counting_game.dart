@@ -62,9 +62,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final size = MediaQuery.of(context).size;
@@ -86,7 +84,13 @@ class _VesakCountingGameState extends State<VesakCountingGame>
         targets: alignments,
       );
     });
-    _playAudio('audio/themes/vesak_counting_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/vesak_counting_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -163,15 +167,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
             SafeArea(
               child: Column(
                 children: [
-                  // ── Cute Progress Bar ──────────────────────────────
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 24.0, vertical: 10.0),
-                    child: VesakProgressBar(
-                      total: targetCount,
-                      filled: _countedLanterns.length,
-                    ),
-                  ),
+
 
                   // ── Game Area ──────────────────────────────────────
                   Expanded(
@@ -392,36 +388,9 @@ class _VesakCountingGameState extends State<VesakCountingGame>
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     child: isCompleted
-                        ? Stack(
-                            children: [
-                              AutoNavigateOverlay(
-                                  activity: widget.activity,
-                                  module: widget.module),
-                              ScaleTransition(
-                                scale: _successAnim,
-                                child: VesakNextButton(
-                                  onTap: () {
-                                    final nav = Navigator.of(context);
-                                    Future.delayed(
-                                        const Duration(seconds: 4), () {
-                                      if (mounted) {
-                                        nav.pushReplacement(
-                                          MaterialPageRoute(
-                                            builder: (_) =>
-                                                AvuruduCompletionScreen(
-                                              completedActivity:
-                                                  widget.activity,
-                                              module: widget.module,
-                                            ),
-                                          ),
-                                        );
-                                      }
-                                    });
-                                  },
-                                ),
-                              ),
-                            ],
-                          )
+                        ? AutoNavigateOverlay(
+                            activity: widget.activity,
+                            module: widget.module)
                         : const SizedBox(height: 64),
                   ),
                 ],

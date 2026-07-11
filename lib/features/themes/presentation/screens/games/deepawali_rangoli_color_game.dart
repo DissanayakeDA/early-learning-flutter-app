@@ -66,9 +66,7 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
   void initState() {
     super.initState();
     _initColors();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -78,7 +76,13 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
       // Show guide from first color bucket toward Rangoli
       _showNextGuide();
     });
-    ThemeSounds.play('audio/themes/deepawali_rangoli_color_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_rangoli_color_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -196,7 +200,13 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
       _isColoring = false;
     });
     _successCtrl.reset();
-    ThemeSounds.play('audio/themes/deepawali_rangoli_color_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_rangoli_color_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
   }
 
   @override

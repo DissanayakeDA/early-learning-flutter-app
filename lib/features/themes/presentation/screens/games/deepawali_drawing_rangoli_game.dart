@@ -58,9 +58,7 @@ class _DeepawaliDrawingRangoliGameState
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -78,7 +76,13 @@ class _DeepawaliDrawingRangoliGameState
         ],
       );
     });
-    ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_drawing_rangoli_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -136,7 +140,13 @@ class _DeepawaliDrawingRangoliGameState
                   if (isCompleted) {
                     ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_completed.mp3');
                   } else {
-                    ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_prompt.mp3');
+                    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_drawing_rangoli_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
                   }
                 },
                 child: Text(

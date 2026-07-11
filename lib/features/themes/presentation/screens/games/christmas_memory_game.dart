@@ -59,9 +59,7 @@ class _ChristmasMemoryGameState extends State<ChristmasMemoryGame>
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -72,7 +70,13 @@ class _ChristmasMemoryGameState extends State<ChristmasMemoryGame>
       if (!mounted) return;
       _runTutorial();
     });
-    ThemeSounds.play('audio/themes/christmas_memory_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/christmas_memory_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,

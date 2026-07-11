@@ -52,17 +52,14 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      // Show the guide for the 1st step immediately on startup, while the voice prompt is playing
       _showNextGuide();
-    });
-    ThemeSounds.play('audio/themes/eid_drawing_prompt.mp3');
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
-    Future.delayed(const Duration(seconds: 8), () {
-      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+
+      final duration = await ThemeSounds.playPrompt('audio/themes/eid_drawing_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
     });
 
     _successCtrl = AnimationController(
@@ -275,13 +272,6 @@ class _EidDrawingGameState extends State<EidDrawingGame>
                         ),
 
                         if (isCompleted) ...[
-                          ScaleTransition(
-                            scale: _successAnim,
-                            child: const Center(
-                              child:
-                                  Text('🎉', style: TextStyle(fontSize: 120)),
-                            ),
-                          ),
                           AutoNavigateOverlay(
                             activity: widget.activity,
                             module: widget.module,

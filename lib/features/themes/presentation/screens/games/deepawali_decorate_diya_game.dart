@@ -46,9 +46,7 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -67,7 +65,13 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
         ],
       );
     });
-    ThemeSounds.play('audio/themes/deepawali_decorate_diya_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_decorate_diya_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -130,7 +134,13 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
                   if (_placedItems.length >= 5) {
                     ThemeSounds.playCorrectVoice();
                   } else {
-                    ThemeSounds.play('audio/themes/deepawali_decorate_diya_prompt.mp3');
+                    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_decorate_diya_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
                   }
                 },
                 child: Text(

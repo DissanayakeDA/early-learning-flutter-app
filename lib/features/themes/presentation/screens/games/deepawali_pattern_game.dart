@@ -67,9 +67,7 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -87,7 +85,13 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
         ],
       );
     });
-    ThemeSounds.play('audio/themes/deepawali_pattern_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_pattern_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -143,7 +147,13 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
           widget.activity.isCompleted = true;
           _successCtrl.forward();
         } else {
-          ThemeSounds.play('audio/themes/deepawali_pattern_prompt.mp3');
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_pattern_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
         }
       });
     } else {
@@ -171,7 +181,13 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
                   if (isCompleted) {
                     ThemeSounds.playCorrectVoice();
                   } else {
-                    ThemeSounds.play('audio/themes/deepawali_pattern_prompt.mp3');
+                    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_pattern_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
                   }
                 },
                 child: Text(

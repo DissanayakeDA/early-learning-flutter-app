@@ -71,7 +71,7 @@ class _EidMoonGameState extends State<EidMoonGame>
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
@@ -81,13 +81,11 @@ class _EidMoonGameState extends State<EidMoonGame>
           Alignment(0.04, -0.56),
         ],
       );
-    });
-    ThemeSounds.play('audio/themes/eid_moon_prompt.mp3');
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
-    Future.delayed(const Duration(seconds: 8), () {
-      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+
+      final duration = await ThemeSounds.playPrompt('audio/themes/eid_moon_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
     });
 
     _glowCtrl = AnimationController(

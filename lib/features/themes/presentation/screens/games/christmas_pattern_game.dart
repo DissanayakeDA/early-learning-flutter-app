@@ -72,9 +72,7 @@ class _ChristmasPatternGameState extends State<ChristmasPatternGame>
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -99,7 +97,13 @@ class _ChristmasPatternGameState extends State<ChristmasPatternGame>
         ],
       );
     });
-    ThemeSounds.play('audio/themes/christmas_pattern_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/christmas_pattern_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -157,7 +161,13 @@ class _ChristmasPatternGameState extends State<ChristmasPatternGame>
           widget.activity.isCompleted = true;
           _successCtrl.forward();
         } else {
-          ThemeSounds.play('audio/themes/christmas_pattern_prompt.mp3');
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/christmas_pattern_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
         }
       });
     } else {

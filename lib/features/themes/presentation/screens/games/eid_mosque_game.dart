@@ -34,8 +34,6 @@ class _EidMosqueGameState extends State<EidMosqueGame>
     with TickerProviderStateMixin {
   bool _isNarrating = true;
   final Set<String> _placedItems = {};
-  bool _showError = false;
-  String _errorMsg = '';
   String _wrongTargetId = '';
 
   // 4 items to place: 3 stars, 1 moon
@@ -66,16 +64,14 @@ class _EidMosqueGameState extends State<EidMosqueGame>
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       _showNextGuide();
-    });
-    ThemeSounds.play('audio/themes/eid_mosque_prompt.mp3');
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
-    Future.delayed(const Duration(seconds: 8), () {
-      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+
+      final duration = await ThemeSounds.playPrompt('audio/themes/eid_mosque_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
     });
 
     _glowCtrl = AnimationController(
@@ -185,7 +181,6 @@ class _EidMosqueGameState extends State<EidMosqueGame>
     if (expectedTarget == targetId) {
       setState(() {
         _placedItems.add(itemId);
-        _showError = false;
         _wrongTargetId = '';
       });
 
@@ -200,16 +195,13 @@ class _EidMosqueGameState extends State<EidMosqueGame>
       }
     } else {
       setState(() {
-        _showError = true;
         _wrongTargetId = targetId;
-        _errorMsg = '❌ අයියෝ! "${item['label']}" එතනට ගැලපෙන්නේ නැහැ!';
       });
       ThemeSounds.playWrongVoice();
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) {
           setState(() {
-            _showError = false;
             _wrongTargetId = '';
           });
         }
@@ -283,6 +275,17 @@ class _EidMosqueGameState extends State<EidMosqueGame>
       appBar: ThemeAppBar(
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
+        actions: [
+          IconButton(
+            onPressed: () => ThemeSounds.play('audio/themes/eid_mosque_prompt.mp3'),
+            icon: const Icon(Icons.volume_up_rounded, color: Colors.white),
+            tooltip: 'නැවත අහන්න',
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white.withValues(alpha: 0.2),
+              shape: const CircleBorder(),
+            ),
+          ),
+        ],
       ),
       body: Stack(
         children: [

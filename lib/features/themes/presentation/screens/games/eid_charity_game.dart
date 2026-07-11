@@ -27,7 +27,7 @@ class _EidCharityGameState extends State<EidCharityGame>
   bool _isNarrating = true;
   final Set<String> _droppedItems = {};
   bool _showError = false;
-  String _errorMsg = '';
+  final String _errorMsg = '';
 
   // 3 items to place: Coins, Notes, Gift
   final List<Map<String, dynamic>> _charityItems = [
@@ -56,7 +56,7 @@ class _EidCharityGameState extends State<EidCharityGame>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
@@ -71,13 +71,11 @@ class _EidCharityGameState extends State<EidCharityGame>
           Alignment(0.0, -0.12),
         ],
       );
-    });
-    ThemeSounds.play('audio/themes/eid_charity_prompt.mp3');
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
-    Future.delayed(const Duration(seconds: 8), () {
-      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+
+      final duration = await ThemeSounds.playPrompt('audio/themes/eid_charity_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
     });
 
     _stars = List.generate(55, (_) => _CharityStarParticle(_rng));
@@ -785,18 +783,6 @@ class _EidCharityGameState extends State<EidCharityGame>
                 ),
               ),
 
-            if (_isCompleted) ...[
-              Positioned(
-                top: h * 0.24,
-                child: AnimatedBuilder(
-                  animation: _glowAnim,
-                  builder: (ctx, _) => Transform.scale(
-                    scale: _glowAnim.value * 1.5,
-                    child: const Text('✨', style: TextStyle(fontSize: 70)),
-                  ),
-                ),
-              ),
-            ],
           ],
         );
       },

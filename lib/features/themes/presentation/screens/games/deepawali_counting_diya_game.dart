@@ -43,9 +43,7 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -65,7 +63,13 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
         ],
       );
     });
-    ThemeSounds.play('audio/themes/deepawali_counting_diya_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_counting_diya_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -139,7 +143,13 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
                   if (_count == _targetCount) {
                     ThemeSounds.play('audio/themes/deepawali_counting_diya_completed.mp3');
                   } else {
-                    ThemeSounds.play('audio/themes/deepawali_counting_diya_prompt.mp3');
+                    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_counting_diya_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
                   }
                 },
                 child: Text(

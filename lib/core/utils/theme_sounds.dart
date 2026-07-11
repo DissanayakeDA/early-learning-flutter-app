@@ -314,4 +314,47 @@ class ThemeSounds {
           'wrong_sky_voice', 'අයියෝ! ඒක අහසේ නැහැ. නැවත උත්සාහ කරමු.'),
     );
   }
+
+  /// Plays a prompt sound and returns its actual duration (or a fallback if TTS is used).
+  static Future<Duration> playPrompt(String path, {String? text}) async {
+    final stopwatch = Stopwatch()..start();
+    await play(path, text: text);
+    stopwatch.stop();
+
+    final filename = path.split('/').last;
+    final isPhysical = _tamilThemeSounds.contains(filename) ||
+        _tamilThemeSounds.contains(filename.replaceAll('.mp4', '.mp3')) ||
+        filename == 'avurudu_prep_prompt.mp4';
+    final bool useTts = path.startsWith('audio/themes/') && !isPhysical;
+    final bool isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
+
+    if ((useTts || isEnglish) && !isSinhala) {
+      final elapsed = stopwatch.elapsedMilliseconds;
+      return Duration(milliseconds: elapsed > 2000 ? elapsed : 2000);
+    }
+
+    try {
+      final fileDuration = await _player.getDuration();
+      if (fileDuration != null && fileDuration.inMilliseconds > 0) {
+        return fileDuration + const Duration(milliseconds: 300);
+      }
+    } catch (_) {}
+
+    // Fallbacks
+    if (filename == 'eid_mosque_prompt.mp3') {
+      return const Duration(milliseconds: 10500);
+    } else if (filename == 'eid_moon_prompt.mp3') {
+      return const Duration(milliseconds: 10500);
+    } else if (filename == 'eid_iftar_prompt.mp3') {
+      return const Duration(milliseconds: 9500);
+    } else if (filename == 'eid_charity_prompt.mp3') {
+      return const Duration(milliseconds: 8500);
+    } else if (filename == 'eid_counting_prompt.mp3') {
+      return const Duration(milliseconds: 9500);
+    } else if (filename == 'eid_listening_prompt.mp3') {
+      return const Duration(milliseconds: 9200);
+    }
+
+    return const Duration(seconds: 8);
+  }
 }

@@ -52,14 +52,12 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
@@ -72,8 +70,12 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
           Alignment(0.55, 0.45),
         ],
       );
+
+      final duration = await ThemeSounds.playPrompt('audio/themes/avurudu_moon_next_star.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
     });
-    ThemeSounds.play('audio/themes/avurudu_moon_next_star.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
