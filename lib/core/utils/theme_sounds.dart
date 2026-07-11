@@ -13,6 +13,11 @@ class ThemeSounds {
 
   static final AudioPlayer _player = _makePlayer();
 
+  /// Dedicated lightweight player for correct-answer dings.
+  /// Kept separate so it never interrupts the narration player.
+  static final AudioPlayer _dingPlayer =
+      AudioPlayer()..setReleaseMode(ReleaseMode.stop);
+
   static AudioPlayer _makePlayer() {
     final player = AudioPlayer()..setReleaseMode(ReleaseMode.stop);
     // Theme activity voice prompts (and their correct/wrong feedback) play
@@ -324,8 +329,22 @@ class ThemeSounds {
     } catch (_) {}
   }
 
-  /// Plays the generic correct ding
+  /// Plays the generic correct ding via the shared narration player.
+  /// Use this in games that route all audio through ThemeSounds.play().
   static Future<Duration> playCorrectDing() => play('audio/correct.mp3');
+
+  /// Plays a short correct-answer ding using a dedicated side-channel player
+  /// so it never stops or interrupts ongoing narration.
+  /// Use this in avurudu games (and any other game with their own _audioPlayer)
+  /// where you want instant feedback without cutting the voice line.
+  static Future<void> playCorrectDingEffect() async {
+    try {
+      await _dingPlayer.stop();
+      await _dingPlayer.play(AppAssets.audioSource('audio/correct.mp3'));
+    } catch (e) {
+      debugPrint('ThemeSounds ding error: $e');
+    }
+  }
 
   /// Plays the generic wrong buzz
   static Future<Duration> playWrongBuzz() => play('audio/wrong.mp3');

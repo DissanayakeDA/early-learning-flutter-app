@@ -64,18 +64,6 @@ class _ThemeGameScreenState extends State<ThemeGameScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: Column(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12.0),
-                      child: Text(
-                        widget.activity.voicePrompt,
-                        style: TextStyle(
-                          fontSize: (width > 600) ? 22 : 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.orange[900],
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
                     // Draggable Items Row
                     SizedBox(
                       height: itemSize + 20,

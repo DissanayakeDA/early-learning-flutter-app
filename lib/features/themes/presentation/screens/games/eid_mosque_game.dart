@@ -302,20 +302,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
       appBar: ThemeAppBar(
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
-        actions: [
-          IconButton(
-            onPressed: () async {
-              if (_isNarrating) return;
-              _playVoiceAndLock('audio/themes/eid_mosque_prompt.mp3');
-            },
-            icon: const Icon(Icons.volume_up_rounded, color: Colors.white),
-            tooltip: 'නැවත අහන්න',
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
-              shape: const CircleBorder(),
-            ),
-          ),
-        ],
+
       ),
       body: Stack(
         children: [

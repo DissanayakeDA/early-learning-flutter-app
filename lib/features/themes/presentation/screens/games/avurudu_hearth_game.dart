@@ -256,6 +256,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
 
   void _handleSortSuccess(String itemId, String type) {
     HapticFeedback.mediumImpact();
+    ThemeSounds.playCorrectDingEffect();
     setState(() {
       _sortedItemIds.add(itemId);
       _basketCounts[type] = (_basketCounts[type] ?? 0) + 1;
@@ -273,28 +274,26 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
 
     if (allSorted) {
       _playAudio('audio/themes/avurudu_sort_completed.mp3');
-      _waitForAudioOrTimeout(fallbackSeconds: 15).then((_) {
-        if (mounted) {
-          setState(() {
-            _isCompleted = true;
-            widget.activity.isCompleted = true;
-          });
-          _successCtrl.forward();
-          Future.delayed(const Duration(seconds: 4), () {
-              if (mounted) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => AvuruduCompletionScreen(
-                      completedActivity: widget.activity,
-                      module: widget.module,
-                    ),
-                  ),
-                );
-              }
-            });
-        }
-      });
+      if (mounted) {
+        setState(() {
+          _isCompleted = true;
+          widget.activity.isCompleted = true;
+        });
+        _successCtrl.forward();
+        Future.delayed(const Duration(seconds: 5), () {
+          if (mounted) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (_) => AvuruduCompletionScreen(
+                  completedActivity: widget.activity,
+                  module: widget.module,
+                ),
+              ),
+            );
+          }
+        });
+      }
     } else {
       final target = _basketTargets[type] ?? 0;
       final current = _basketCounts[type] ?? 0;
@@ -522,23 +521,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       appBar: ThemeAppBar(
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
-        actions: [
-          IconButton(
-            onPressed: () {
-              _playAudio('audio/themes/avurudu_sort_prompt.mp3');
-              _triggerGuideForCurrentStep();
-            },
-            icon: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
-            ),
-            tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
-              shape: const CircleBorder(),
-            ),
-          ),
-        ],
+
       ),
       body: Stack(
         children: [
@@ -721,18 +704,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                                   padding:
                                       const EdgeInsets.fromLTRB(10, 32, 10, 10),
                                   child: _sortedItemIds.length == _unsortedItems.length
-                                      ? Center(
-                                          child: Text(
-                                            ThemeLocalizer.translate(
-                                                'hearth_all_sorted',
-                                                '🎉 ඔක්කොම වර්ග කර අවසන්!'),
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        )
+                                      ? const SizedBox.shrink()
                                       : GridView.builder(
                                           itemCount: _unsortedItems.length,
                                           gridDelegate:
@@ -965,7 +937,12 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   item['type'] == 'matchbox'
-                      ? const CuteMatchboxGraphic(size: 45)
+                      ? Image(
+                          image: AppAssets.image('assets/icons/theme/Avurudu/avurudu_matchbox.png'),
+                          width: 45,
+                          height: 45,
+                          fit: BoxFit.contain,
+                        )
                       : Text(
                           item['emoji'] as String,
                           style: const TextStyle(fontSize: 36),
@@ -1165,7 +1142,12 @@ class _HearthBasketWidgetState extends State<HearthBasketWidget>
                     child: Opacity(
                       opacity: isDone ? 1.0 : (widget.isActiveTarget ? 0.95 : 0.65),
                       child: widget.itemEmoji == '📦'
-                          ? const CuteMatchboxGraphic(size: 65)
+                          ? Image(
+                              image: AppAssets.image('assets/icons/theme/Avurudu/avurudu_matchbox.png'),
+                              width: 65,
+                              height: 65,
+                              fit: BoxFit.contain,
+                            )
                           : Text(
                               widget.itemEmoji,
                               style: const TextStyle(
@@ -1189,7 +1171,12 @@ class _HearthBasketWidgetState extends State<HearthBasketWidget>
                   children: List.generate(
                     widget.currentCount,
                     (_) => widget.itemEmoji == '📦'
-                        ? const CuteMatchboxGraphic(size: 20)
+                        ? Image(
+                            image: AppAssets.image('assets/icons/theme/Avurudu/avurudu_matchbox.png'),
+                            width: 20,
+                            height: 20,
+                            fit: BoxFit.contain,
+                          )
                         : Text(
                             widget.itemEmoji,
                             style: const TextStyle(fontSize: 14),
