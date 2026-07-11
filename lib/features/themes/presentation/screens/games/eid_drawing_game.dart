@@ -46,6 +46,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   String _coloringPart = '';
   Color _coloringColor = Colors.white;
   bool _isGameCompleted = false;
+  Duration? _completionAudioDuration;
 
   late Map<String, Color> _referenceColors;
   late Map<String, Color> _targetColors;
@@ -128,12 +129,20 @@ class _EidDrawingGameState extends State<EidDrawingGame>
     );
   }
 
-  void _completeGame() {
-    ThemeSounds.play('audio/themes/eid_drawing_completed.mp3');
+  void _completeGame() async {
     widget.activity.isCompleted = true;
     _isGameCompleted = true;
     _successCtrl.forward();
     setState(() {});
+
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.play('audio/themes/eid_drawing_completed.mp3');
+    if (mounted) {
+      setState(() {
+        _isNarrating = false;
+        _completionAudioDuration = duration;
+      });
+    }
   }
 
   void _resetGame() {
@@ -279,10 +288,11 @@ class _EidDrawingGameState extends State<EidDrawingGame>
                           ),
                         ),
 
-                        if (isCompleted) ...[
+                        if (isCompleted && _completionAudioDuration != null) ...[
                           AutoNavigateOverlay(
                             activity: widget.activity,
                             module: widget.module,
+                            delay: _completionAudioDuration! + const Duration(milliseconds: 500),
                           ),
                         ],
                       ],

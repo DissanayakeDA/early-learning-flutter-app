@@ -6,11 +6,13 @@ import '../screens/games/avurudu_completion_screen.dart';
 class AutoNavigateOverlay extends StatefulWidget {
   final ThemeActivity activity;
   final ThemeModule module;
+  final Duration delay;
 
   const AutoNavigateOverlay({
     super.key,
     required this.activity,
     required this.module,
+    this.delay = const Duration(seconds: 6),
   });
 
   @override
@@ -23,8 +25,8 @@ class _AutoNavigateOverlayState extends State<AutoNavigateOverlay> {
   @override
   void initState() {
     super.initState();
-    // Wait for the completion sound to finish (typically 3-5 seconds) before navigating
-    Future.delayed(const Duration(seconds: 6), () {
+    // Wait for the completion sound to finish before navigating
+    Future.delayed(widget.delay, () {
       if (mounted && !_navigated) {
         _navigated = true;
         Navigator.pushReplacement(
