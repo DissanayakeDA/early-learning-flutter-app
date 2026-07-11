@@ -33,6 +33,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
 
   Color _selectedColor = Colors.yellow;
   bool _showError = false;
+  List<Color> _gameColors = [];
 
   final List<Color> _colors = [
     Colors.red,
@@ -67,8 +68,8 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final correctColor = _referenceColors['top']!;
-      final correctColorIndex = _colors.indexOf(correctColor);
-      final double startX = (correctColorIndex - 4.0) * 0.20;
+      final correctColorIndex = _gameColors.indexOf(correctColor);
+      final double startX = (correctColorIndex - 1.0) * 0.35;
       final startAlignment = Alignment(startX, 0.68);
       const endAlignment = Alignment(0.35, -0.15);
 
@@ -119,6 +120,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
     };
 
     _selectedColor = _referenceColors['top']!;
+    _gameColors = _referenceColors.values.toList()..shuffle();
   }
 
   @override
@@ -357,7 +359,7 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
                 padding: const EdgeInsets.all(16.0),
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(28),
@@ -373,110 +375,37 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
                       ),
                     ],
                   ),
-                  child: Column(
-                    children: [
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: _colors.map((color) {
-                            final isSelected = _selectedColor == color;
-                            return GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () {
-                                setState(() {
-                                  _selectedColor = color;
-                                });
-                              },
-                              child: Draggable<Color>(
-                                key: ValueKey('drag_color_${color.toARGB32()}'),
-                                data: color,
-                                onDragStarted: () {
-                                  setState(() {
-                                    _selectedColor = color;
-                                  });
-                                },
-                                feedback: Material(
-                                  color: Colors.transparent,
-                                  child: _buildPaintBucketUI(color, scale: 1.25),
-                                ),
-                                childWhenDragging: Opacity(
-                                  opacity: 0.3,
-                                  child: _buildPaintBucketUI(color),
-                                ),
-                                child: _buildPaintBucketUI(color, isSelected: isSelected),
-                              ),
-                            );
-                          }).toList(),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: _gameColors.map((color) {
+                      final isSelected = _selectedColor == color;
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {
+                          setState(() {
+                            _selectedColor = color;
+                          });
+                        },
+                        child: Draggable<Color>(
+                          key: ValueKey('drag_color_${color.toARGB32()}'),
+                          data: color,
+                          onDragStarted: () {
+                            setState(() {
+                              _selectedColor = color;
+                            });
+                          },
+                          feedback: Material(
+                            color: Colors.transparent,
+                            child: _buildPaintBucketUI(color, scale: 1.25),
+                          ),
+                          childWhenDragging: Opacity(
+                            opacity: 0.3,
+                            child: _buildPaintBucketUI(color),
+                          ),
+                          child: _buildPaintBucketUI(color, isSelected: isSelected),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          ElevatedButton.icon(
-                            onPressed: _resetGame,
-                            icon: const Icon(Icons.delete_sweep_rounded, size: 20),
-                            label: const Text('මකන්න',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold, fontSize: 14)),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.transparent,
-                              foregroundColor: const Color(0xFFD32F2F),
-                              elevation: 0,
-                              shadowColor: Colors.transparent,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 20, vertical: 12),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(18),
-                                  side: BorderSide(
-                                      color: const Color(0xFFD32F2F)
-                                          .withValues(alpha: 0.3),
-                                      width: 2)),
-                            ),
-                          ),
-                          Container(
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [
-                                  Color(0xFFFFD166),
-                                  Color(0xFFFFB703),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(18),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFFFFB703)
-                                      .withValues(alpha: 0.4),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: ElevatedButton.icon(
-                              onPressed: isCompleted ? null : _onDonePressed,
-                              icon: const Icon(Icons.check_circle_rounded,
-                                  size: 22),
-                              label: const Text('ඉවරයි',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                foregroundColor: const Color(0xFF1D3557),
-                                elevation: 0,
-                                shadowColor: Colors.transparent,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 26, vertical: 12),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(18)),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                      );
+                    }).toList(),
                   ),
                 ),
               ),
@@ -495,8 +424,8 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
         key: ValueKey('paint_bucket_${color.toARGB32()}_$isSelected'),
         duration: const Duration(milliseconds: 200),
         margin: const EdgeInsets.symmetric(horizontal: 6),
-        width: isSelected ? 48 : 38,
-        height: isSelected ? 48 : 38,
+        width: isSelected ? 64 : 54,
+        height: isSelected ? 64 : 54,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: RadialGradient(
