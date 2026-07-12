@@ -35,6 +35,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
   Color _selectedColor = Colors.yellow;
   bool _showError = false;
   List<Color> _gameColors = [];
+  Duration? _completionAudioDuration;
 
   final List<Color> _colors = [
     Colors.red,
@@ -156,11 +157,19 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
     });
   }
 
-  void _completeGame() {
-    _playVoiceAndLock('audio/themes/vesak_drawing_complete.mp3');
+  void _completeGame() async {
     widget.activity.isCompleted = true;
     _successCtrl.forward();
     setState(() {});
+    
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt('audio/themes/vesak_drawing_complete.mp3');
+    if (mounted) {
+      setState(() {
+        _isNarrating = false;
+        _completionAudioDuration = duration;
+      });
+    }
   }
 
   void _resetGame() {
@@ -337,7 +346,7 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
                           ),
                         ),
 
-                        if (isCompleted) ...[
+                        if (isCompleted && _completionAudioDuration != null) ...[
                           ScaleTransition(
                             scale: _successAnim,
                             child: const Center(
@@ -347,6 +356,7 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
                           AutoNavigateOverlay(
                             activity: widget.activity,
                             module: widget.module,
+                            delay: _completionAudioDuration! + const Duration(milliseconds: 500),
                           ),
                         ],
                       ],
