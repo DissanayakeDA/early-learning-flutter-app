@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/localization/tr.dart';
@@ -255,7 +257,9 @@ class _ControlsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _FieldLabel(icon: Icons.groups_2_rounded, text: tr(context, 'සිසුවා', ta: 'மாணவர்', en: 'Student')),
+          _FieldLabel(
+              icon: Icons.groups_2_rounded,
+              text: tr(context, 'සිසුවා', ta: 'மாணவர்', en: 'Student')),
           const SizedBox(height: 8),
           if (students.isEmpty)
             const Text(
@@ -265,7 +269,8 @@ class _ControlsCard extends StatelessWidget {
           else
             _Dropdown<String>(
               value: studentId,
-              hint: tr(context, 'සිසුවෙකු තෝරන්න', ta: 'மாணவரைத் தேர்ந்தெடுக்கவும்', en: 'Choose a student'),
+              hint: tr(context, 'සිසුවෙකු තෝරන්න',
+                  ta: 'மாணவரைத் தேர்ந்தெடுக்கவும்', en: 'Choose a student'),
               items: [
                 for (final s in students)
                   DropdownMenuItem(
@@ -286,7 +291,8 @@ class _ControlsCard extends StatelessWidget {
           const SizedBox(height: 8),
           _Dropdown<String>(
             value: frameworkId,
-            hint: tr(context, 'රාමුවක් තෝරන්න', ta: 'கட்டமைப்பைத் தேர்ந்தெடுக்கவும்', en: 'Choose a framework'),
+            hint: tr(context, 'රාමුවක් තෝරන්න',
+                ta: 'கட்டமைப்பைத் தேர்ந்தெடுக்கவும்', en: 'Choose a framework'),
             items: [
               for (final f in frameworks)
                 DropdownMenuItem(
@@ -355,8 +361,8 @@ class _Dropdown<T> extends StatelessWidget {
           isExpanded: true,
           hint: Text(hint,
               style: const TextStyle(color: _T.inkSoft, fontSize: 14)),
-          icon: const Icon(Icons.keyboard_arrow_down_rounded,
-              color: _T.inkSoft),
+          icon:
+              const Icon(Icons.keyboard_arrow_down_rounded, color: _T.inkSoft),
           borderRadius: BorderRadius.circular(14),
           style: const TextStyle(
               color: _T.ink, fontSize: 14.5, fontWeight: FontWeight.w600),
@@ -473,7 +479,8 @@ class _SummarySection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (analysis.strengths.isNotEmpty) ...[
-          _ChipGroup(
+          _SummaryListCard(
+            kind: _SummaryGroupKind.strengths,
             title: 'Strengths • ශක්තීන්',
             color: _T.primary,
             labels: analysis.strengths.map((d) => d.label).toList(),
@@ -481,7 +488,8 @@ class _SummarySection extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         if (analysis.needsAttention.isNotEmpty) ...[
-          _ChipGroup(
+          _SummaryListCard(
+            kind: _SummaryGroupKind.attention,
             title: 'Needs attention • අවධානය යොමු කරන්න',
             color: _T.accent,
             labels: analysis.needsAttention.map((d) => d.label).toList(),
@@ -489,7 +497,8 @@ class _SummarySection extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         if (analysis.noData.isNotEmpty)
-          _ChipGroup(
+          _SummaryListCard(
+            kind: _SummaryGroupKind.noData,
             title: 'No data yet • දත්ත නැත',
             color: _T.muted,
             labels: analysis.noData.map((d) => d.label).toList(),
@@ -499,73 +508,284 @@ class _SummarySection extends StatelessWidget {
   }
 }
 
-class _ChipGroup extends StatelessWidget {
-  const _ChipGroup({
+enum _SummaryGroupKind { strengths, attention, noData }
+
+class _SummaryListCard extends StatelessWidget {
+  const _SummaryListCard({
+    required this.kind,
     required this.title,
     required this.color,
     required this.labels,
   });
 
+  final _SummaryGroupKind kind;
   final String title;
   final Color color;
   final List<String> labels;
+
+  String get _subtitle {
+    switch (kind) {
+      case _SummaryGroupKind.strengths:
+        return 'These learning domains are showing steady, confident progress.';
+      case _SummaryGroupKind.attention:
+        return 'Use this list to prioritize the next support activities and teacher check-ins.';
+      case _SummaryGroupKind.noData:
+        return 'These domains still need recorded activities before we can judge progress.';
+    }
+  }
+
+  String get _countLabel =>
+      labels.length == 1 ? '1 domain' : '${labels.length} domains';
+
+  String get _badgeLabel {
+    switch (kind) {
+      case _SummaryGroupKind.strengths:
+        return 'Doing well';
+      case _SummaryGroupKind.attention:
+        return 'Focus now';
+      case _SummaryGroupKind.noData:
+        return 'Waiting';
+    }
+  }
+
+  IconData get _icon {
+    switch (kind) {
+      case _SummaryGroupKind.strengths:
+        return Icons.verified_rounded;
+      case _SummaryGroupKind.attention:
+        return Icons.flag_rounded;
+      case _SummaryGroupKind.noData:
+        return Icons.hourglass_bottom_rounded;
+    }
+  }
+
+  Color get _surfaceColor {
+    switch (kind) {
+      case _SummaryGroupKind.strengths:
+        return const Color(0xFFF9FDFC);
+      case _SummaryGroupKind.attention:
+        return const Color(0xFFFFFCF7);
+      case _SummaryGroupKind.noData:
+        return const Color(0xFFF8F9F9);
+    }
+  }
+
+  Color get _borderColor {
+    switch (kind) {
+      case _SummaryGroupKind.strengths:
+        return color.withValues(alpha: 0.14);
+      case _SummaryGroupKind.attention:
+        return const Color(0xFFFFDEB1);
+      case _SummaryGroupKind.noData:
+        return const Color(0xFFDDE4E2);
+    }
+  }
+
+  Color get _dividerColor {
+    switch (kind) {
+      case _SummaryGroupKind.strengths:
+        return color.withValues(alpha: 0.10);
+      case _SummaryGroupKind.attention:
+        return const Color(0xFFFFECD0);
+      case _SummaryGroupKind.noData:
+        return const Color(0xFFE6ECEA);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _T.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _T.line),
+        color: _surfaceColor,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: _borderColor),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 10,
-                height: 10,
-                decoration:
-                    BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w800,
-                  color: _T.ink,
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
+                child: Icon(_icon, color: color, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                        color: _T.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      _subtitle,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        height: 1.35,
+                        fontWeight: FontWeight.w600,
+                        color: _T.inkSoft,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      _countLabel,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: color == _T.muted ? _T.inkSoft : color,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    _badgeLabel,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: color == _T.muted ? _T.inkSoft : color,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final l in labels)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: color.withValues(alpha: 0.35)),
-                  ),
-                  child: Text(
-                    l,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: color == _T.muted ? _T.inkSoft : _T.ink,
+          const SizedBox(height: 14),
+          Container(
+            height: 1,
+            color: _dividerColor,
+          ),
+          const SizedBox(height: 14),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final twoColumns = constraints.maxWidth >= 680;
+              final itemWidth = twoColumns
+                  ? ((constraints.maxWidth - 10) / 2).clamp(160.0, 420.0)
+                  : constraints.maxWidth;
+              return Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (var i = 0; i < labels.length; i++)
+                    SizedBox(
+                      width: itemWidth,
+                      child: _SummaryDomainTile(
+                        label: labels[i],
+                        color: color,
+                        index: i + 1,
+                        muted: kind == _SummaryGroupKind.noData,
+                        backgroundColor: Colors.white,
+                        borderColor: _borderColor,
+                      ),
                     ),
-                  ),
-                ),
-            ],
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryDomainTile extends StatelessWidget {
+  const _SummaryDomainTile({
+    required this.label,
+    required this.color,
+    required this.index,
+    required this.muted,
+    required this.backgroundColor,
+    required this.borderColor,
+  });
+
+  final String label;
+  final Color color;
+  final int index;
+  final bool muted;
+  final Color backgroundColor;
+  final Color borderColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final textColor = muted ? _T.inkSoft : _T.ink;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: borderColor.withValues(alpha: 0.8)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.025),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: muted ? 0.10 : 0.13),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              index.toString().padLeft(2, '0'),
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+                color: muted ? _T.inkSoft : color,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 13.5,
+                height: 1.3,
+                fontWeight: FontWeight.w700,
+                color: textColor,
+              ),
+            ),
           ),
         ],
       ),
@@ -623,7 +843,14 @@ class _VisualInsightsState extends State<_VisualInsights> {
   }
 
   /// Overall activity outcomes across every domain.
-  ({List<ChartDatum> data, int percent}) _outcomes() {
+  ({
+    List<ChartDatum> data,
+    int percent,
+    int total,
+    int achieved,
+    int attention,
+    int notStarted
+  }) _outcomes() {
     var achieved = 0, attention = 0, total = 0;
     for (final d in widget.analysis.domains) {
       total += d.total;
@@ -632,22 +859,38 @@ class _VisualInsightsState extends State<_VisualInsights> {
     }
     final notStarted = (total - achieved - attention).clamp(0, total);
     final percent = total > 0 ? (achieved / total * 100).round() : 0;
+    final attentionPercent = total > 0 ? (attention / total * 100).round() : 0;
+    final notStartedPercent =
+        total > 0 ? (notStarted / total * 100).round() : 0;
     return (
       data: [
         ChartDatum(
-            label: 'Done correctly • නිවැරදිව',
-            value: achieved.toDouble(),
-            color: _T.primary),
+          label: 'Done correctly • නිවැරදිව',
+          value: achieved.toDouble(),
+          color: _T.primary,
+          detail:
+              '$achieved activities completed correctly • $percent% of total',
+        ),
         ChartDatum(
-            label: 'Needs attention • අවධානය',
-            value: attention.toDouble(),
-            color: _T.accent),
+          label: 'Needs attention • අවධානය',
+          value: attention.toDouble(),
+          color: _T.accent,
+          detail:
+              '$attention activities still need support • $attentionPercent% of total',
+        ),
         ChartDatum(
-            label: 'Not started • ආරම්භ නැත',
-            value: notStarted.toDouble(),
-            color: _T.muted),
+          label: 'Not started • ආරම්භ නැත',
+          value: notStarted.toDouble(),
+          color: _T.muted,
+          detail:
+              '$notStarted activities not started yet • $notStartedPercent% of total',
+        ),
       ],
       percent: percent,
+      total: total,
+      achieved: achieved,
+      attention: attention,
+      notStarted: notStarted,
     );
   }
 
@@ -655,6 +898,7 @@ class _VisualInsightsState extends State<_VisualInsights> {
   List<ChartDatum> _statusSpread() {
     const order = ['extending', 'achieved', 'developing', 'emerging', 'none'];
     final counts = <String, int>{};
+    final domainCount = widget.analysis.domains.length;
     for (final d in widget.analysis.domains) {
       final key = d.hasData ? d.statusLevel : 'none';
       counts[key] = (counts[key] ?? 0) + 1;
@@ -666,6 +910,7 @@ class _VisualInsightsState extends State<_VisualInsights> {
             label: _statusText(level),
             value: counts[level]!.toDouble(),
             color: level == 'none' ? _T.muted : _statusColor(level),
+            detail: '${counts[level]} of $domainCount domains',
           ),
     ];
   }
@@ -683,6 +928,7 @@ class _VisualInsightsState extends State<_VisualInsights> {
         chart = ArcChart(
           key: const ValueKey('donut'),
           data: outcomes.data,
+          diameter: 184,
           holeRatio: 0.62,
           centerValue: '${outcomes.percent}%',
           centerLabel: 'complete • සම්පූර්ණ',
@@ -714,35 +960,73 @@ class _VisualInsightsState extends State<_VisualInsights> {
           ),
           const SizedBox(height: 6),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(
-                  switch (_mode) {
-                    _ChartMode.bars => 'Completion by learning domain',
-                    _ChartMode.donut => 'Overall activity outcomes',
-                    _ChartMode.pie => 'Domains by progress level',
-                  },
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: _T.inkSoft,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      switch (_mode) {
+                        _ChartMode.bars => 'Completion by learning domain',
+                        _ChartMode.donut => 'Overall activity outcomes',
+                        _ChartMode.pie => 'Domains by progress level',
+                      },
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: _T.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      switch (_mode) {
+                        _ChartMode.bars =>
+                          'Tap a bar to see completed activity counts and the current level.',
+                        _ChartMode.donut =>
+                          '${outcomes.total} tracked activities across ${widget.analysis.domains.length} domains.',
+                        _ChartMode.pie =>
+                          'Tap a slice to focus on how many domains sit in each progress band.',
+                      },
+                      style: const TextStyle(
+                        fontSize: 12,
+                        height: 1.35,
+                        fontWeight: FontWeight.w600,
+                        color: _T.inkSoft,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Icon(Icons.touch_app_rounded,
-                  size: 13, color: _T.muted.withValues(alpha: 0.9)),
-              const SizedBox(width: 4),
-              Text(
-                'Tap to explore',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: _T.muted.withValues(alpha: 0.9),
-                ),
+              const SizedBox(width: 10),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Icon(Icons.touch_app_rounded,
+                      size: 13, color: _T.muted.withValues(alpha: 0.9)),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Tap to explore',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: _T.muted.withValues(alpha: 0.9),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
+          if (_mode == _ChartMode.donut) ...[
+            const SizedBox(height: 14),
+            _OutcomeHighlights(
+              total: outcomes.total,
+              percent: outcomes.percent,
+              achieved: outcomes.achieved,
+              attention: outcomes.attention,
+              notStarted: outcomes.notStarted,
+            ),
+          ],
           const SizedBox(height: 14),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 280),
@@ -751,7 +1035,7 @@ class _VisualInsightsState extends State<_VisualInsights> {
               opacity: anim,
               child: SizeTransition(
                 sizeFactor: anim,
-                axisAlignment: -1,
+                alignment: Alignment.topCenter,
                 child: child,
               ),
             ),
@@ -761,6 +1045,225 @@ class _VisualInsightsState extends State<_VisualInsights> {
       ),
     );
   }
+}
+
+class _OutcomeHighlights extends StatelessWidget {
+  const _OutcomeHighlights({
+    required this.total,
+    required this.percent,
+    required this.achieved,
+    required this.attention,
+    required this.notStarted,
+  });
+
+  final int total;
+  final int percent;
+  final int achieved;
+  final int attention;
+  final int notStarted;
+
+  int _share(int count) => total > 0 ? (count / total * 100).round() : 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final stats = [
+      _OutcomeStat(
+        label: 'Done',
+        count: achieved,
+        share: _share(achieved),
+        color: _T.primary,
+        caption: 'Completed correctly',
+      ),
+      _OutcomeStat(
+        label: 'Needs help',
+        count: attention,
+        share: _share(attention),
+        color: _T.accent,
+        caption: 'Needs teacher support',
+      ),
+      _OutcomeStat(
+        label: 'Not started',
+        count: notStarted,
+        share: _share(notStarted),
+        color: _T.muted,
+        caption: 'Still untouched',
+      ),
+    ];
+    final lead = stats.reduce((a, b) => a.count >= b.count ? a : b);
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: _T.bg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _T.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  total > 0
+                      ? '$total tracked activities'
+                      : 'No tracked activities yet',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: _T.ink,
+                  ),
+                ),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: _T.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '$percent% complete',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    color: _T.primaryDark,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = constraints.maxWidth >= 420;
+              final rawWidth = wide
+                  ? (constraints.maxWidth - 16) / 3
+                  : (constraints.maxWidth - 8) / 2;
+              final itemWidth = math.max(120.0, rawWidth);
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final stat in stats)
+                    SizedBox(
+                      width: itemWidth.clamp(120.0, constraints.maxWidth),
+                      child: _OutcomeMetric(stat: stat),
+                    ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.insights_rounded, size: 16, color: lead.color),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  '${lead.label} is the largest group right now.',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: _T.inkSoft,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OutcomeMetric extends StatelessWidget {
+  const _OutcomeMetric({required this.stat});
+
+  final _OutcomeStat stat;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: stat.color.withValues(alpha: 0.18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: stat.color,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  stat.label,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: _T.inkSoft,
+                  ),
+                ),
+              ),
+              Text(
+                '${stat.share}%',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: stat.color,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${stat.count}',
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+              color: _T.ink,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            stat.caption,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: _T.inkSoft,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OutcomeStat {
+  const _OutcomeStat({
+    required this.label,
+    required this.count,
+    required this.share,
+    required this.color,
+    required this.caption,
+  });
+
+  final String label;
+  final int count;
+  final int share;
+  final Color color;
+  final String caption;
 }
 
 class _ChartToggle extends StatelessWidget {
@@ -811,9 +1314,7 @@ class _ChartToggle extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon,
-                  size: 17,
-                  color: selected ? Colors.white : _T.inkSoft),
+              Icon(icon, size: 17, color: selected ? Colors.white : _T.inkSoft),
               const SizedBox(width: 6),
               Text(
                 label,
@@ -912,8 +1413,8 @@ class _DomainCard extends StatelessWidget {
       ),
       child: hasDetail
           ? Theme(
-              data: Theme.of(context)
-                  .copyWith(dividerColor: Colors.transparent),
+              data:
+                  Theme.of(context).copyWith(dividerColor: Colors.transparent),
               child: ExpansionTile(
                 tilePadding: EdgeInsets.zero,
                 childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
