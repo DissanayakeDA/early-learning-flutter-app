@@ -623,28 +623,10 @@ _speechText,
                       ],
                     ),
                     alignment: Alignment.center,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const SizedBox(height: 4),
-                        id == 'dates'
-                            ? const CuteDatesPlateGraphic(size: 34)
-                            : Text(item['emoji'] as String,
-                                style: const TextStyle(fontSize: 30)),
-                        const SizedBox(height: 2),
-                        Text(
-                          item['label'] as String,
-                          style: TextStyle(
-                            fontSize: 8,
-                            fontWeight: FontWeight.bold,
-                            color: glowColor,
-                          ),
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
+                    child: id == 'dates'
+                        ? const CuteDatesPlateGraphic(size: 34)
+                        : Text(item['emoji'] as String,
+                            style: const TextStyle(fontSize: 30)),
                   );
 
                   return Draggable<String>(
