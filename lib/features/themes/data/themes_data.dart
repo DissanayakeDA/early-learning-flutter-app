@@ -263,25 +263,7 @@ final List<ThemeModule> themesData = [
           },
         },
       ),
-      ThemeActivity(
-        id: 'eid_iftar',
-        title: 'ඉෆ්තාර් ආහාර මේසය',
-        description: 'කෑම මේසයට රටඉඳි, වතුර, පළතුරු එකතු කරමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'උපවාසය අවසන් කරන්න ඉෆ්තාර් මේසයට රටඉඳි, වතුර සහ පළතුරු එකතු කරමු!',
-        gameData: {
-          'english': {
-            'title': 'Iftar Food Table',
-            'description': 'Collect dates, water, and fruits for Iftar',
-            'voicePrompt': 'Let\'s add dates, water, and fruits to the Iftar table to break the fast!',
-          },
-          'tamil': {
-            'title': 'இப்தார் உணவு மேசை',
-            'description': 'இப்தாருக்காக பேரீச்சம்பழம், தண்ணீர், பழங்களைச் சேகரிக்கவும்',
-            'voicePrompt': 'நோன்பு திறக்க இப்தார் மேசையில் பேரீச்சம்பழம், தண்ணீர் மற்றும் பழங்களைச் சேர்ப்போம்!',
-          },
-        },
-      ),
+
 
       ThemeActivity(
         id: 'eid_shadow',
