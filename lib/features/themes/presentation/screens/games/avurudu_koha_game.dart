@@ -47,8 +47,13 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
     return '';
   }
 
-  String get _visibleHintTarget =>
-      _activeVoiceHintTarget ?? _currentRequiredTarget;
+  String get _visibleHintTarget {
+    final target = _activeVoiceHintTarget ?? _currentRequiredTarget;
+    if (target == 'koha' && _foundKoha) return _currentRequiredTarget;
+    if (target == 'flower1' && _foundFlowers.contains(1)) return _currentRequiredTarget;
+    if (target == 'flower2' && _foundFlowers.contains(2)) return _currentRequiredTarget;
+    return target;
+  }
 
   bool get _hintKoha => _showNextHint && _visibleHintTarget == 'koha';
   bool get _hintFlower1 => _showNextHint && _visibleHintTarget == 'flower1';
@@ -196,8 +201,9 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   }
 
   void _tapKoha() {
-    if (!_foundKoha && _currentRequiredTarget != 'koha') return;
-    if (_foundKoha && _isPlayingKohaAnim) return;
+    // Once found, koha bird is no longer tappable
+    if (_foundKoha) return;
+    if (_currentRequiredTarget != 'koha') return;
     setState(() {
       _foundKoha = true;
       _isPlayingKohaAnim = true;
@@ -222,7 +228,9 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       _foundFlowers.add(id);
     });
     if (_foundFlowers.length == 1) {
-      _playTargetVoice('audio/themes/avurudu_koha_one_left.mp3', 'flower$id');
+      // Point the hint ring at the REMAINING flower, not the one just found
+      final remaining = id == 1 ? 2 : 1;
+      _playTargetVoice('audio/themes/avurudu_koha_one_left.mp3', 'flower$remaining');
     }
     _checkCompletion();
   }
@@ -298,20 +306,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       appBar: ThemeAppBar(
         title: widget.activity.title,
         themeColor: const Color(0xFF66BB6A),
-        actions: [
-          IconButton(
-            onPressed: () => _playAudio('audio/themes/avurudu_koha_prompt.mp3'),
-            icon: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
-            ),
-            tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
-              shape: const CircleBorder(),
-            ),
-          ),
-        ],
+
       ),
       body: Stack(
         children: [
@@ -624,7 +619,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                       bottom: height * 0.24,
                                       left: width * 0.14,
                                       child: GestureDetector(
-                                        onTap: _tapKoha,
+                                        onTap: _foundKoha ? null : _tapKoha,
                                         child: ScaleTransition(
                                           scale: _isPlayingKohaAnim
                                               ? _kohaBounceAnim
@@ -975,7 +970,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       left: left,
       right: right,
       child: GestureDetector(
-        onTap: () => _tapFlower(id),
+        onTap: isBloomed ? null : () => _tapFlower(id),
         child: Stack(
           alignment: Alignment.center,
           clipBehavior: Clip.none,
@@ -1330,76 +1325,9 @@ class _BlackKohaBird extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: _BlackKohaBirdPainter(),
+    return Image(
+      image: AppAssets.image('assets/icons/theme/Avurudu/avurudu_koha.png'),
+      fit: BoxFit.contain,
     );
   }
-}
-
-class _BlackKohaBirdPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    final bodyPaint = Paint()
-      ..color = const Color(0xFF151515)
-      ..style = PaintingStyle.fill;
-    final wingPaint = Paint()
-      ..color = const Color(0xFF2B2B2B)
-      ..style = PaintingStyle.fill;
-    final beakPaint = Paint()
-      ..color = const Color(0xFFFF8A00)
-      ..style = PaintingStyle.fill;
-    final eyePaint = Paint()
-      ..color = const Color(0xFFFF7043)
-      ..style = PaintingStyle.fill;
-    final shinePaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.18)
-      ..style = PaintingStyle.fill;
-
-    final tail = Path()
-      ..moveTo(w * 0.16, h * 0.58)
-      ..lineTo(w * 0.02, h * 0.42)
-      ..lineTo(w * 0.2, h * 0.38)
-      ..lineTo(w * 0.31, h * 0.49)
-      ..close();
-    canvas.drawPath(tail, bodyPaint);
-
-    final body = Path()
-      ..moveTo(w * 0.23, h * 0.56)
-      ..cubicTo(w * 0.22, h * 0.24, w * 0.48, h * 0.08, w * 0.72, h * 0.2)
-      ..cubicTo(w * 0.94, h * 0.31, w * 0.9, h * 0.68, w * 0.62, h * 0.76)
-      ..cubicTo(w * 0.42, h * 0.82, w * 0.25, h * 0.73, w * 0.23, h * 0.56)
-      ..close();
-    canvas.drawPath(body, bodyPaint);
-
-    final wing = Path()
-      ..moveTo(w * 0.36, h * 0.48)
-      ..cubicTo(w * 0.48, h * 0.34, w * 0.69, h * 0.38, w * 0.74, h * 0.57)
-      ..cubicTo(w * 0.6, h * 0.68, w * 0.42, h * 0.66, w * 0.36, h * 0.48)
-      ..close();
-    canvas.drawPath(wing, wingPaint);
-
-    final beak = Path()
-      ..moveTo(w * 0.83, h * 0.35)
-      ..lineTo(w * 0.98, h * 0.42)
-      ..lineTo(w * 0.84, h * 0.48)
-      ..close();
-    canvas.drawPath(beak, beakPaint);
-
-    canvas.drawCircle(Offset(w * 0.71, h * 0.31), w * 0.06, eyePaint);
-    canvas.drawCircle(
-      Offset(w * 0.72, h * 0.29),
-      w * 0.025,
-      Paint()..color = Colors.white,
-    );
-    canvas.drawOval(
-      Rect.fromLTWH(w * 0.36, h * 0.21, w * 0.2, h * 0.08),
-      shinePaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

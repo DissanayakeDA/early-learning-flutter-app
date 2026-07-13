@@ -39,10 +39,10 @@ class _EidMosqueGameState extends State<EidMosqueGame>
 
   // 4 items to place: 3 stars, 1 moon
   final List<Map<String, dynamic>> _decorations = [
-    {'id': 'moon', 'emoji': '🌙', 'label': 'අඩ හඳ', 'target': 'dome'},
-    {'id': 'star1', 'emoji': '⭐', 'label': 'තරුව 1', 'target': 'spireLeft'},
-    {'id': 'star2', 'emoji': '⭐', 'label': 'තරුව 2', 'target': 'spireRight'},
-    {'id': 'star3', 'emoji': '⭐', 'label': 'තරුව 3', 'target': 'skyCenter'},
+    {'id': 'moon', 'emoji': '🌙', 'label': 'අඩ හඳ', 'target': 'dome', 'size': 60.0},
+    {'id': 'star1', 'emoji': '⭐', 'label': 'තරුව 1', 'target': 'spireLeft', 'size': 35.0},
+    {'id': 'star2', 'emoji': '⭐', 'label': 'තරුව 2', 'target': 'spireRight', 'size': 45.0},
+    {'id': 'star3', 'emoji': '⭐', 'label': 'තරුව 3', 'target': 'skyCenter', 'size': 55.0},
   ];
 
   late AnimationController _glowCtrl;
@@ -302,20 +302,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
       appBar: ThemeAppBar(
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
-        actions: [
-          IconButton(
-            onPressed: () async {
-              if (_isNarrating) return;
-              _playVoiceAndLock('audio/themes/eid_mosque_prompt.mp3');
-            },
-            icon: const Icon(Icons.volume_up_rounded, color: Colors.white),
-            tooltip: 'නැවත අහන්න',
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
-              shape: const CircleBorder(),
-            ),
-          ),
-        ],
+
       ),
       body: Stack(
         children: [
@@ -389,16 +376,16 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                               size.height * 0.16, 60, 60, '🌙'),
 
                           // Target 2: Spire Left (for star1)
-                          _buildDropTarget('spireLeft', size.width * 0.14,
-                              size.height * 0.19, 45, 45, '⭐'),
+                          _buildDropTarget('spireLeft', size.width * 0.14 + 5,
+                              size.height * 0.19 + 5, 35, 35, '⭐'),
 
                           // Target 3: Spire Right (for star2)
                           _buildDropTarget('spireRight', size.width * 0.69,
                               size.height * 0.19, 45, 45, '⭐'),
 
                           // Target 4: Sky Center (for star3)
-                          _buildDropTarget('skyCenter', size.width * 0.44,
-                              size.height * 0.04, 45, 45, '⭐'),
+                          _buildDropTarget('skyCenter', size.width * 0.44 - 5,
+                              size.height * 0.04 - 5, 55, 55, '⭐'),
                         ],
                       ),
                     ),
@@ -440,13 +427,15 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                             children: _decorations.map((item) {
                               final String id = item['id'] as String;
                               final bool isPlaced = _placedItems.contains(id);
+                              final double itemSize = (item['size'] as double?) ?? 45.0;
 
                               if (isPlaced) {
-                                return const SizedBox(width: 60);
+                                return SizedBox(width: itemSize + 15);
                               }
 
                               final Widget itemCard = _DraggableItemCard(
                                 emoji: item['emoji'] as String,
+                                size: itemSize,
                               );
 
                               return Draggable<String>(
@@ -553,13 +542,18 @@ class _EidMosqueGameState extends State<EidMosqueGame>
 /// 3D draggable item card for mosque game
 class _DraggableItemCard extends StatelessWidget {
   final String emoji;
-  const _DraggableItemCard({required this.emoji});
+  final double size;
+  const _DraggableItemCard({
+    required this.emoji,
+    required this.size,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final double cardSize = size + 15;
     return Container(
-      width: 64,
-      height: 64,
+      width: cardSize,
+      height: cardSize,
       decoration: BoxDecoration(
         color: _kCream,
         shape: BoxShape.circle,
@@ -573,7 +567,10 @@ class _DraggableItemCard extends StatelessWidget {
         ],
       ),
       alignment: Alignment.center,
-      child: Text(emoji, style: const TextStyle(fontSize: 32)),
+      child: Text(
+        emoji,
+        style: TextStyle(fontSize: cardSize * 0.5),
+      ),
     );
   }
 }

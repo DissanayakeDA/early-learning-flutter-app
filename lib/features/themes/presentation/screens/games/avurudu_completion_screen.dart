@@ -64,8 +64,8 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
       curve: const Interval(0.5, 1.0, curve: Curves.easeOut),
     );
 
-    // Auto-navigate to the next activity or finale screen after 8 seconds
-    Future.delayed(const Duration(seconds: 8), () {
+    // Auto-navigate to the next activity or finale screen after 2 seconds
+    Future.delayed(const Duration(seconds: 2), () {
       if (mounted) {
         _navigateNext();
       }
@@ -116,45 +116,25 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
     final isChristmas = modId.contains('christmas');
     final isDeepawali = modId.contains('deepawali');
 
+    final Color scaffoldBg = isVesak
+        ? const Color(0xFF101B2B)
+        : isDeepawali
+            ? const Color(0xFF1A0B36)
+            : isChristmas
+                ? const Color(0xFF0A1F16)
+                : isEid
+                    ? const Color(0xFF071115)
+                    : const Color(0xFFE8F5E9);
+
     return Scaffold(
       body: Stack(
         children: [
-          // 1. Unified Background matching the whole theme
           Positioned.fill(
-            child: Image(image: AppAssets.image(
-              isEid
-                  ? 'assets/images/background/ramadan_background.png'
-                  : isVesak
-                      ? 'assets/images/background/vesak_background.png'
-                      : isChristmas
-                          ? 'assets/images/covers_and_bgs/christmas_map_bg.png'
-                          : isDeepawali
-                              ? 'assets/images/covers_and_bgs/deepawali_map_bg.png'
-                              : 'assets/images/avurudu_map_bg.jpg'),
+            child: Image(
+              image: AppAssets.image('assets/images/background/main_bg.jpg'),
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
-                return CustomPaint(
-                  painter: AvuruduGardenPainter(
-                    showSun: !isVesak,
-                    showMoon: isVesak,
-                    showStars: isVesak,
-                    skyTopColor: isVesak
-                        ? const Color(0xFF1D3557)
-                        : const Color(0xFFB3E5FC),
-                    skyMidColor: isVesak
-                        ? const Color(0xFF457B9D)
-                        : const Color(0xFFE1F5FE),
-                    skyBotColor: isVesak
-                        ? const Color(0xFFA8DADC)
-                        : const Color(0xFFFFF9C4),
-                    backHillTopColor: isVesak
-                        ? const Color(0xFF2E4C33)
-                        : const Color(0xFFAED581),
-                    foreHillTopColor: isVesak
-                        ? const Color(0xFF4C7B45)
-                        : const Color(0xFFC5E1A5),
-                  ),
-                );
+                return Container(color: scaffoldBg);
               },
             ),
           ),
@@ -446,15 +426,6 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
             ),
           ),
           const SizedBox(height: 14),
-          Text(
-            tr(context, 'නියමයි! ඔබ ජයග්‍රහණය කළා! 🌟', ta: 'அருமை! நீங்கள் வென்றீர்கள்! 🌟', en: 'Awesome! You Won! 🌟'),
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFFE65100),
-            ),
-          ),
-          const SizedBox(height: 8),
         ],
       ),
     );

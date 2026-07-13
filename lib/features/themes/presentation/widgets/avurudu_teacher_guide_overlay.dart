@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -49,38 +48,7 @@ class _AvuruduNarrationLockState extends State<AvuruduNarrationLock>
         duration: const Duration(milliseconds: 200),
         child: AbsorbPointer(
           absorbing: widget.locked,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: Container(color: Colors.black.withValues(alpha: 0.04)),
-              ),
-              Positioned(
-                top: 70,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: ScaleTransition(
-                    scale: Tween(begin: 0.85, end: 1.05).animate(
-                      CurvedAnimation(
-                          parent: _pulseCtrl, curve: Curves.easeInOut),
-                    ),
-                    child: Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.55),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.volume_up_rounded,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          child: Container(color: Colors.black.withValues(alpha: 0.04)),
         ),
       ),
     );

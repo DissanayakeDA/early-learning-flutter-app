@@ -9,6 +9,7 @@ import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
 import '../../../../../core/localization/localized_text.dart';
+import '../../widgets/cute_paint_bucket.dart';
 
 class DeepawaliRangoliColorGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -168,6 +169,18 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
         setState(() {
           _isColoring = false;
           _targetColors[zoneToColor!] = color;
+
+          // Auto-select the next uncolored color!
+          String? nextZone;
+          for (final entry in _referenceColors.entries) {
+            if (_targetColors[entry.key] == Colors.white) {
+              nextZone = entry.key;
+              break;
+            }
+          }
+          if (nextZone != null) {
+            _selectedColor = _referenceColors[nextZone]!;
+          }
         });
         _checkCompletion();
       });
@@ -199,10 +212,6 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
       _successCtrl.forward();
       _playFeedbackAndLock('audio/themes/deepawali_rangoli_color_completed.mp3');
       setState(() {});
-    } else {
-      Future.delayed(const Duration(milliseconds: 300), () {
-        if (mounted) _showNextGuide();
-      });
     }
   }
 
@@ -324,55 +333,11 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
 
                           return GestureDetector(
                             onTap: isDone ? null : () => _onColorTapped(color),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              margin: const EdgeInsets.symmetric(horizontal: 6),
-                              width: isSelected ? 72 : 58,
-                              height: isSelected ? 72 : 58,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: isDone
-                                    ? null
-                                    : RadialGradient(
-                                        colors: [
-                                          Colors.white.withValues(alpha: 0.55),
-                                          color,
-                                        ],
-                                        center: const Alignment(-0.3, -0.3),
-                                        radius: 0.75,
-                                      ),
-                                color: isDone
-                                    ? Colors.grey.shade300
-                                    : null,
-                                border: Border.all(
-                                  color: isSelected
-                                      ? Colors.white
-                                      : (isDone ? Colors.grey : Colors.black12),
-                                  width: isSelected ? 3 : 1.5,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: isSelected
-                                        ? color.withValues(alpha: 0.55)
-                                        : Colors.black12,
-                                    blurRadius: isSelected ? 12 : 4,
-                                    spreadRadius: isSelected ? 2 : 0,
-                                    offset: Offset(0, isSelected ? 5 : 2),
-                                  ),
-                                ],
-                              ),
-                              child: Center(
-                                child: isDone
-                                    ? const Icon(Icons.check_rounded,
-                                        color: Colors.white, size: 28)
-                                    : (isSelected
-                                        ? Icon(Icons.check_rounded,
-                                            color: color == const Color(0xFFFFB703)
-                                                ? const Color(0xFF7209B7)
-                                                : Colors.white,
-                                            size: 26)
-                                        : null),
-                              ),
+                            child: CutePaintBucket(
+                              color: color,
+                              isSelected: isSelected,
+                              isDone: isDone,
+                              size: 80,
                             ),
                           );
                         }),
