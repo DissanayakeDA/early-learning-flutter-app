@@ -8,6 +8,8 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
+import '../../widgets/cute_paint_bucket.dart';
 
 class DeepawaliRangoliColorGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -66,9 +68,7 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
   void initState() {
     super.initState();
     _initColors();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -78,7 +78,13 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
       // Show guide from first color bucket toward Rangoli
       _showNextGuide();
     });
-    ThemeSounds.play('audio/themes/deepawali_rangoli_color_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_rangoli_color_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -155,7 +161,7 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
         _coloringColor = color;
       });
       _pencilCtrl.repeat(reverse: true);
-      ThemeSounds.playCorrectDing();
+      _playFeedbackAndLock('audio/correct.mp3');
 
       Future.delayed(const Duration(milliseconds: 900), () {
         if (!mounted) return;
@@ -163,13 +169,37 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
         setState(() {
           _isColoring = false;
           _targetColors[zoneToColor!] = color;
+
+          // Auto-select the next uncolored color!
+          String? nextZone;
+          for (final entry in _referenceColors.entries) {
+            if (_targetColors[entry.key] == Colors.white) {
+              nextZone = entry.key;
+              break;
+            }
+          }
+          if (nextZone != null) {
+            _selectedColor = _referenceColors[nextZone]!;
+          }
         });
         _checkCompletion();
       });
     } else {
       // Wrong zone or already colored — play wrong sound
-      ThemeSounds.playWrongVoice();
+      final isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
+      _playFeedbackAndLock(isSinhala ? 'audio/wrong.mp3' : 'audio/themes/avurudu_work_wrong.mp3');
     }
+  }
+
+  Future<void> _playFeedbackAndLock(String path, {VoidCallback? onComplete}) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) {
+        setState(() => _isNarrating = false);
+        if (onComplete != null) onComplete();
+      }
+    });
   }
 
   void _checkCompletion() {
@@ -180,12 +210,8 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
       widget.activity.isCompleted = true;
       _isGameCompleted = true;
       _successCtrl.forward();
-      ThemeSounds.play('audio/themes/deepawali_rangoli_color_completed.mp3');
+      _playFeedbackAndLock('audio/themes/deepawali_rangoli_color_completed.mp3');
       setState(() {});
-    } else {
-      Future.delayed(const Duration(milliseconds: 300), () {
-        if (mounted) _showNextGuide();
-      });
     }
   }
 
@@ -196,7 +222,13 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
       _isColoring = false;
     });
     _successCtrl.reset();
-    ThemeSounds.play('audio/themes/deepawali_rangoli_color_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_rangoli_color_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
   }
 
   @override
@@ -301,55 +333,11 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
 
                           return GestureDetector(
                             onTap: isDone ? null : () => _onColorTapped(color),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              margin: const EdgeInsets.symmetric(horizontal: 6),
-                              width: isSelected ? 72 : 58,
-                              height: isSelected ? 72 : 58,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: isDone
-                                    ? null
-                                    : RadialGradient(
-                                        colors: [
-                                          Colors.white.withValues(alpha: 0.55),
-                                          color,
-                                        ],
-                                        center: const Alignment(-0.3, -0.3),
-                                        radius: 0.75,
-                                      ),
-                                color: isDone
-                                    ? Colors.grey.shade300
-                                    : null,
-                                border: Border.all(
-                                  color: isSelected
-                                      ? Colors.white
-                                      : (isDone ? Colors.grey : Colors.black12),
-                                  width: isSelected ? 3 : 1.5,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: isSelected
-                                        ? color.withValues(alpha: 0.55)
-                                        : Colors.black12,
-                                    blurRadius: isSelected ? 12 : 4,
-                                    spreadRadius: isSelected ? 2 : 0,
-                                    offset: Offset(0, isSelected ? 5 : 2),
-                                  ),
-                                ],
-                              ),
-                              child: Center(
-                                child: isDone
-                                    ? const Icon(Icons.check_rounded,
-                                        color: Colors.white, size: 28)
-                                    : (isSelected
-                                        ? Icon(Icons.check_rounded,
-                                            color: color == const Color(0xFFFFB703)
-                                                ? const Color(0xFF7209B7)
-                                                : Colors.white,
-                                            size: 26)
-                                        : null),
-                              ),
+                            child: CutePaintBucket(
+                              color: color,
+                              isSelected: isSelected,
+                              isDone: isDone,
+                              size: 80,
                             ),
                           );
                         }),

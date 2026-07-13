@@ -267,6 +267,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
       setState(() {
         _offeredToAchchi = true;
       });
+      ThemeSounds.playCorrectDingEffect();
       _playAudio('audio/themes/avurudu_elders_grandma_given.mp3');
       _successCtrl.forward(from: 0);
       _triggerGuideHandForCurrentStep();
@@ -288,6 +289,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
         _offeredToSiya = true;
       });
 
+      ThemeSounds.playCorrectDingEffect();
       _successCtrl.forward(from: 0);
       _playAudio('audio/themes/avurudu_elders_completed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
@@ -344,23 +346,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
       appBar: ThemeAppBar(
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
-        actions: [
-          IconButton(
-            onPressed: () {
-              _triggerGuideHandForCurrentStep();
-              _playAudio('audio/themes/avurudu_elders_prompt.mp3');
-            },
-            icon: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
-            ),
-            tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
-              shape: const CircleBorder(),
-            ),
-          ),
-        ],
+
       ),
       body: Stack(
         children: [
@@ -579,25 +565,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
             child: const Text('🙏', style: TextStyle(fontSize: 60)),
           )
         else
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Text(
-              !_offeredToAchchi
-                  ? ThemeLocalizer.translate(
-                      'elders_drag_achchi', '👈 බුලත් අත ආච්චි වෙතට අදින්න')
-                  : ThemeLocalizer.translate(
-                      'elders_drag_siya', '👉 බුලත් අත සීයා වෙතට අදින්න'),
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Colors.brown[700],
-              ),
-            ),
-          ),
+          const SizedBox.shrink(),
       ],
     );
   }

@@ -10,6 +10,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class PlacedDecoration {
   final String emoji;
@@ -46,9 +47,7 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -67,7 +66,13 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
         ],
       );
     });
-    ThemeSounds.play('audio/themes/deepawali_decorate_diya_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_decorate_diya_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -98,13 +103,21 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
     return 'ඔයාගේ පහන ලස්සනට සරසමු.';
   }
 
+  Future<void> _playFeedbackAndLock(String path) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _onAcceptDecoration(String emoji, Offset localPosition) {
     setState(() {
       _placedItems.add(PlacedDecoration(emoji: emoji, position: localPosition));
     });
 
     if (_placedItems.length == 5) {
-      ThemeSounds.playCorrectVoice();
+      _playFeedbackAndLock('audio/themes/vesak_sorting_correct.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     }
@@ -130,7 +143,13 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
                   if (_placedItems.length >= 5) {
                     ThemeSounds.playCorrectVoice();
                   } else {
-                    ThemeSounds.play('audio/themes/deepawali_decorate_diya_prompt.mp3');
+                    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_decorate_diya_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
                   }
                 },
                 child: Text(

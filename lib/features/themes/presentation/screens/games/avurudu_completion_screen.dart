@@ -64,8 +64,8 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
       curve: const Interval(0.5, 1.0, curve: Curves.easeOut),
     );
 
-    // Auto-navigate to the next activity or finale screen after 8 seconds
-    Future.delayed(const Duration(seconds: 8), () {
+    // Auto-navigate to the next activity or finale screen after 2 seconds
+    Future.delayed(const Duration(seconds: 2), () {
       if (mounted) {
         _navigateNext();
       }
@@ -107,50 +107,34 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+    final modId = widget.module.id.toLowerCase();
+    final isEid = modId.contains('eid');
+    final isVesak = modId.contains('vesak');
+    final isChristmas = modId.contains('christmas');
+    final isDeepawali = modId.contains('deepawali');
+
+    final Color scaffoldBg = isVesak
+        ? const Color(0xFF101B2B)
+        : isDeepawali
+            ? const Color(0xFF1A0B36)
+            : isChristmas
+                ? const Color(0xFF0A1F16)
+                : isEid
+                    ? const Color(0xFF071115)
+                    : const Color(0xFFE8F5E9);
 
     return Scaffold(
       body: Stack(
         children: [
-          // 1. Unified Background matching the whole theme
           Positioned.fill(
-            child: Image(image: AppAssets.image(
-              widget.module.id == 'eid'
-                  ? 'assets/images/background/ramadan_background.png'
-                  : widget.module.id == 'vesak'
-                      ? 'assets/images/background/vesak_background.png'
-                      : widget.module.id == 'christmas'
-                          ? 'assets/images/covers_and_bgs/christmas_map_bg.png'
-                          : widget.module.id == 'deepawali'
-                              ? 'assets/images/covers_and_bgs/deepawali_map_bg.png'
-                              : 'assets/images/avurudu_map_bg.jpg'),
+            child: Image(
+              image: AppAssets.image('assets/images/background/main_bg.jpg'),
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
-                return CustomPaint(
-                  painter: AvuruduGardenPainter(
-                    showSun: widget.module.id != 'vesak',
-                    showMoon: widget.module.id == 'vesak',
-                    showStars: widget.module.id == 'vesak',
-                    skyTopColor: widget.module.id == 'vesak'
-                        ? const Color(0xFF1D3557)
-                        : const Color(0xFFB3E5FC),
-                    skyMidColor: widget.module.id == 'vesak'
-                        ? const Color(0xFF457B9D)
-                        : const Color(0xFFE1F5FE),
-                    skyBotColor: widget.module.id == 'vesak'
-                        ? const Color(0xFFA8DADC)
-                        : const Color(0xFFFFF9C4),
-                    backHillTopColor: widget.module.id == 'vesak'
-                        ? const Color(0xFF2E4C33)
-                        : const Color(0xFFAED581),
-                    foreHillTopColor: widget.module.id == 'vesak'
-                        ? const Color(0xFF4C7B45)
-                        : const Color(0xFFC5E1A5),
-                  ),
-                );
+                return Container(color: scaffoldBg);
               },
             ),
           ),
@@ -238,13 +222,13 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                             currentIndex < activities.length - 1;
 
                         Color btnColor;
-                        if (widget.module.id == 'eid') {
+                        if (isEid) {
                           btnColor = const Color(0xFF673AB7); // Deep Purple
-                        } else if (widget.module.id == 'vesak') {
+                        } else if (isVesak) {
                           btnColor = const Color(0xFFFF9800); // Vesak Orange
-                        } else if (widget.module.id == 'christmas') {
+                        } else if (isChristmas) {
                           btnColor = const Color(0xFFD32F2F); // Christmas Red
-                        } else if (widget.module.id == 'deepawali') {
+                        } else if (isDeepawali) {
                           btnColor = const Color(0xFFE91E63); // Deepawali Pink
                         } else {
                           btnColor = const Color(0xFF2E7D32); // Avurudu Green
@@ -257,13 +241,13 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                             return SizedBox(
                               width: double.infinity,
                               child: CuteNextButton(
-                                label: widget.module.id == 'eid'
+                                label: isEid
                                     ? tr(context, 'ජය! 7ම ඉවරයි! 🏆', ta: 'வெற்றி! 7 முடிந்தது! 🏆', en: 'Victory! 7 Completed! 🏆')
-                                    : widget.module.id == 'vesak'
+                                    : isVesak
                                         ? tr(context, 'ජය! 10ම ඉවරයි! 🏆', ta: 'வெற்றி! 10 முடிந்தது! 🏆', en: 'Victory! 10 Completed! 🏆')
-                                        : widget.module.id == 'christmas'
+                                        : isChristmas
                                             ? tr(context, 'ජය! 10ම ඉවරයි! 🏆', ta: 'வெற்றி! 10 முடிந்தது! 🏆', en: 'Victory! 10 Completed! 🏆')
-                                            : widget.module.id == 'deepawali'
+                                            : isDeepawali
                                                 ? tr(context, 'ජය! 15ම ඉවරයි! 🏆', ta: 'வெற்றி! 15 முடிந்தது! 🏆', en: 'Victory! 15 Completed! 🏆')
                                                 : tr(context, 'ජය! 10ම ඉවරයි! 🏆', ta: 'வெற்றி! 10 முடிந்தது! 🏆', en: 'Victory! 10 Completed! 🏆'),
                                 onPressed: _navigateNext,
@@ -442,15 +426,6 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
             ),
           ),
           const SizedBox(height: 14),
-          Text(
-            tr(context, 'නියමයි! ඔබ ජයග්‍රහණය කළා! 🌟', ta: 'அருமை! நீங்கள் வென்றீர்கள்! 🌟', en: 'Awesome! You Won! 🌟'),
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFFE65100),
-            ),
-          ),
-          const SizedBox(height: 8),
         ],
       ),
     );

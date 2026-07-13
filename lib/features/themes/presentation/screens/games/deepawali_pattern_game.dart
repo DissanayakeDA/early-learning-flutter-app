@@ -10,6 +10,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class PatternQuestion {
   final List<String> pattern;
@@ -67,27 +68,35 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      int correctIndex =
+          _questions[0].options.indexOf(_questions[0].correctAnswer);
+      Alignment correctAlignment = const Alignment(0.0, 0.62);
+      if (correctIndex == 0) correctAlignment = const Alignment(-0.6, 0.62);
+      if (correctIndex == 2) correctAlignment = const Alignment(0.6, 0.62);
+
       showAvuruduTeacherGuide(
         context,
-        guideType: TeacherGuideType.wand,
-        start: const Alignment(0.0, 0.65),
-        end: const Alignment(0.48, -0.15),
-        targets: const [
-          Alignment(0.0, 0.65),
-          Alignment(0.48, -0.15),
-        ],
+        guideType: TeacherGuideType.pointer,
+        action: AvuruduGuideAction.tap,
+        start: correctAlignment,
+        end: correctAlignment,
+        targets: [correctAlignment],
       );
     });
-    ThemeSounds.play('audio/themes/deepawali_pattern_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_pattern_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -122,6 +131,21 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
     return 'හිස්තැනට ගැලපෙන පින්තූරය තෝරලා රටාව සම්පූර්ණ කරන්න!';
   }
 
+  Future<void> _playFeedbackAndLock(bool isCorrect, {VoidCallback? onComplete}) async {
+    setState(() => _isNarrating = true);
+    final isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
+    final path = isCorrect
+        ? 'audio/themes/vesak_sorting_correct.mp3'
+        : (isSinhala ? 'audio/wrong.mp3' : 'audio/themes/avurudu_work_wrong.mp3');
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) {
+        setState(() => _isNarrating = false);
+        if (onComplete != null) onComplete();
+      }
+    });
+  }
+
   void _checkAnswer(String selectedAnswer) {
     if (_currentQuestionIndex >= _questions.length) return;
 
@@ -130,10 +154,8 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
       setState(() {
         _selectedAnswer = selectedAnswer;
       });
-      ThemeSounds.playCorrectVoice();
 
-      Future.delayed(const Duration(seconds: 1), () {
-        if (!mounted) return;
+      _playFeedbackAndLock(true, onComplete: () {
         setState(() {
           _selectedAnswer = null;
           _currentQuestionIndex++;
@@ -143,11 +165,18 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
           widget.activity.isCompleted = true;
           _successCtrl.forward();
         } else {
-          ThemeSounds.play('audio/themes/deepawali_pattern_prompt.mp3');
+          setState(() => _isNarrating = true);
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            if (!mounted) return;
+            final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_pattern_prompt.mp3');
+            Future.delayed(duration, () {
+              if (mounted) setState(() => _isNarrating = false);
+            });
+          });
         }
       });
     } else {
-      ThemeSounds.playWrongVoice();
+      _playFeedbackAndLock(false);
     }
   }
 
@@ -171,7 +200,13 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
                   if (isCompleted) {
                     ThemeSounds.playCorrectVoice();
                   } else {
-                    ThemeSounds.play('audio/themes/deepawali_pattern_prompt.mp3');
+                    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_pattern_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
                   }
                 },
                 child: Text(
@@ -184,24 +219,7 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
                 ),
               ),
 
-              // --- Progress Stars ---
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(_questions.length, (index) {
-                    bool passed = index < _currentQuestionIndex;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: Icon(
-                        passed ? Icons.star_rounded : Icons.star_outline_rounded,
-                        color: passed ? const Color(0xFFFFB703) : Colors.white54,
-                        size: 40,
-                      ),
-                    );
-                  }),
-                ),
-              ),
+              const SizedBox.shrink(),
 
               // --- Pattern Display Area ---
               Expanded(

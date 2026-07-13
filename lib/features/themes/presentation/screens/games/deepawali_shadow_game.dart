@@ -10,6 +10,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class DeepawaliShadowGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -46,9 +47,7 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     _shuffledDraggables = _items.keys.toList()..shuffle();
     _shuffledTargets = _items.keys.toList()..shuffle();
 
@@ -74,7 +73,13 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
         ],
       );
     });
-    ThemeSounds.play('audio/themes/deepawali_shadow_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_shadow_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -105,17 +110,25 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
     return 'පින්තූරයට ගැළපෙන සෙවණැල්ල තෝරන්න.';
   }
 
+  Future<void> _playFeedbackAndLock(bool isCorrect, String path) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _onMatch(String item) {
     setState(() {
       _matched[item] = true;
     });
 
     if (_matched.values.every((m) => m)) {
-      ThemeSounds.play('audio/themes/deepawali_shadow_completed.mp3');
+      _playFeedbackAndLock(true, 'audio/themes/deepawali_shadow_completed.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      ThemeSounds.playCorrectVoice();
+      _playFeedbackAndLock(true, 'audio/themes/vesak_sorting_correct.mp3');
     }
   }
 
@@ -126,19 +139,23 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
     final fromIndex = _shuffledDraggables.indexOf(unmatchedItem);
     final toIndex = _shuffledTargets.indexOf(unmatchedItem);
 
-    // spaceEvenly distributes 5 items into 6 gaps: 1/6, 2/6, 3/6, 4/6, 5/6
-    final startY = ((fromIndex + 1) / 6.0) * 2.0 - 1.0;
-    final endY = ((toIndex + 1) / 6.0) * 2.0 - 1.0;
+    // Map the full vertical range [-1.0, 1.0] to the board game area [-0.45, 0.85]
+    double mapY(double normY) {
+      return -0.45 + (normY + 1.0) / 2.0 * 1.30;
+    }
+
+    final startY = mapY(((fromIndex + 1) / 6.0) * 2.0 - 1.0);
+    final endY = mapY(((toIndex + 1) / 6.0) * 2.0 - 1.0);
 
     return Positioned.fill(
       child: AvuruduTeacherGuideOverlay(
         key: ValueKey(unmatchedItem),
         action: AvuruduGuideAction.drag,
-        start: Alignment(-0.5, startY),
-        end: Alignment(0.5, endY),
+        start: Alignment(-0.6, startY),
+        end: Alignment(0.6, endY),
         targets: [
-          Alignment(-0.5, startY),
-          Alignment(0.5, endY),
+          Alignment(-0.6, startY),
+          Alignment(0.6, endY),
         ],
       ),
     );
@@ -164,7 +181,13 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
                   if (isCompleted) {
                     ThemeSounds.play('audio/themes/deepawali_shadow_completed.mp3');
                   } else {
-                    ThemeSounds.play('audio/themes/deepawali_shadow_prompt.mp3');
+                    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_shadow_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
                   }
                 },
                 child: Text(
@@ -187,8 +210,10 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
                     borderRadius: 28,
                     borderWidth: 5.0,
                     shadowOffset: 5.0,
-                    child: Row(
+                    child: Stack(
                       children: [
+                        Row(
+                          children: [
                         // Draggables (Colored items)
                         Expanded(
                           child: Column(
@@ -201,8 +226,10 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
                               }
                               return Draggable<String>(
                                 data: item,
-                                onDraggableCanceled: (_, __) =>
-                                    ThemeSounds.playWrongVoice(),
+                                 onDraggableCanceled: (_, __) {
+                                   final isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
+                                   _playFeedbackAndLock(false, isSinhala ? 'audio/wrong.mp3' : 'audio/themes/avurudu_work_wrong.mp3');
+                                 },
                                 feedback: Material(
                                   color: Colors.transparent,
                                   child: Container(
@@ -339,21 +366,23 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
                         ),
                       ],
                     ),
-                  ),
+                    if (!isCompleted) _buildGuideOverlay(),
+                  ],
                 ),
               ),
-              if (!isCompleted) _buildGuideOverlay(),
-              if (isCompleted)
-                AutoNavigateOverlay(
-                  activity: widget.activity,
-                  module: widget.module,
-                ),
-            ],
+            ),
           ),
-        ),
-      )),
-    );
-  }
+          if (isCompleted)
+            AutoNavigateOverlay(
+              activity: widget.activity,
+              module: widget.module,
+            ),
+        ],
+      ),
+    ),
+  )),
+);
+}
 }
 
 // ═══════════════════════════════════════════════════════════

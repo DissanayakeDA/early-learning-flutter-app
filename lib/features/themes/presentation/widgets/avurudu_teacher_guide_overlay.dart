@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -49,38 +48,7 @@ class _AvuruduNarrationLockState extends State<AvuruduNarrationLock>
         duration: const Duration(milliseconds: 200),
         child: AbsorbPointer(
           absorbing: widget.locked,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: Container(color: Colors.black.withValues(alpha: 0.04)),
-              ),
-              Positioned(
-                top: 70,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: ScaleTransition(
-                    scale: Tween(begin: 0.85, end: 1.05).animate(
-                      CurvedAnimation(
-                          parent: _pulseCtrl, curve: Curves.easeInOut),
-                    ),
-                    child: Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.55),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.volume_up_rounded,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          child: Container(color: Colors.black.withValues(alpha: 0.04)),
         ),
       ),
     );
@@ -248,100 +216,103 @@ class _AvuruduTeacherGuideOverlayState extends State<AvuruduTeacherGuideOverlay>
     return Positioned.fill(
       child: FadeTransition(
         opacity: _entryCtrl,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: _hide,
-          onPanStart: (_) => _hide(),
-          child: Container(
-            color: Colors.black.withValues(alpha: 0.10),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final w = constraints.maxWidth;
-                final h = constraints.maxHeight;
+        child: Material(
+          type: MaterialType.transparency,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _hide,
+            onPanStart: (_) => _hide(),
+            child: Container(
+              color: Colors.black.withValues(alpha: 0.10),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final w = constraints.maxWidth;
+                  final h = constraints.maxHeight;
 
-                // Convert Alignment to screen offsets for the path painter
-                final startOffset = Offset(
-                  (widget.start.x + 1) / 2 * w,
-                  (widget.start.y + 1) / 2 * h,
-                );
-                final endOffset = Offset(
-                  (widget.end.x + 1) / 2 * w,
-                  (widget.end.y + 1) / 2 * h,
-                );
+                  // Convert Alignment to screen offsets for the path painter
+                  final startOffset = Offset(
+                    (widget.start.x + 1) / 2 * w,
+                    (widget.start.y + 1) / 2 * h,
+                  );
+                  final endOffset = Offset(
+                    (widget.end.x + 1) / 2 * w,
+                    (widget.end.y + 1) / 2 * h,
+                  );
 
-                return Stack(
-                  children: [
-                    // Finger Gym-style path painter for drag guides
-                    if (widget.action == AvuruduGuideAction.drag)
+                  return Stack(
+                    children: [
+                      // Finger Gym-style path painter for drag guides
+                      if (widget.action == AvuruduGuideAction.drag)
+                        AnimatedBuilder(
+                          animation: _motionCtrl,
+                          builder: (context, _) {
+                            final progress = Curves.easeInOutCubic
+                                .transform(_motionCtrl.value.clamp(0.0, 1.0));
+                            return Positioned.fill(
+                              child: CustomPaint(
+                                painter: _GuidePathPainter(
+                                  start: startOffset,
+                                  end: endOffset,
+                                  progress: progress,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      for (final target in _targetAlignments)
+                        Align(
+                          alignment: target,
+                          child: _TargetBlink(action: widget.action),
+                        ),
                       AnimatedBuilder(
                         animation: _motionCtrl,
-                        builder: (context, _) {
-                          final progress = Curves.easeInOutCubic
-                              .transform(_motionCtrl.value.clamp(0.0, 1.0));
-                          return Positioned.fill(
-                            child: CustomPaint(
-                              painter: _GuidePathPainter(
-                                start: startOffset,
-                                end: endOffset,
-                                progress: progress,
-                              ),
+                        builder: (context, child) {
+                          return Align(
+                            alignment: _position.value,
+                            child: Transform.scale(
+                              scale: widget.action == AvuruduGuideAction.tap
+                                  ? _scale.value
+                                  : 1.0,
+                              child: child,
                             ),
                           );
                         },
-                      ),
-                    for (final target in _targetAlignments)
-                      Align(
-                        alignment: target,
-                        child: _TargetBlink(action: widget.action),
-                      ),
-                    AnimatedBuilder(
-                      animation: _motionCtrl,
-                      builder: (context, child) {
-                        return Align(
-                          alignment: _position.value,
-                          child: Transform.scale(
-                            scale: widget.action == AvuruduGuideAction.tap
-                                ? _scale.value
-                                : 1.0,
-                            child: child,
-                          ),
-                        );
-                      },
-                      child: Stack(
-                        alignment: Alignment.center,
-                        clipBehavior: Clip.none,
-                        children: [
-                          if (widget.action == AvuruduGuideAction.tap)
-                            const _TapPulse(),
-                          if (widget.demoEmoji != null)
-                            Positioned(
-                              top: -54,
-                              child: Transform.rotate(
-                                angle: widget.action == AvuruduGuideAction.drag
-                                    ? -0.35
-                                    : 0,
-                                child: Text(
-                                  widget.demoEmoji!,
-                                  style: const TextStyle(
-                                    fontSize: 48,
-                                    shadows: [
-                                      Shadow(
-                                        color: Colors.black26,
-                                        blurRadius: 8,
-                                        offset: Offset(0, 4),
-                                      ),
-                                    ],
+                        child: Stack(
+                          alignment: Alignment.center,
+                          clipBehavior: Clip.none,
+                          children: [
+                            if (widget.action == AvuruduGuideAction.tap)
+                              const _TapPulse(),
+                            if (widget.demoEmoji != null)
+                              Positioned(
+                                top: -54,
+                                child: Transform.rotate(
+                                  angle: widget.action == AvuruduGuideAction.drag
+                                      ? -0.35
+                                      : 0,
+                                  child: Text(
+                                    widget.demoEmoji!,
+                                    style: const TextStyle(
+                                      fontSize: 48,
+                                      shadows: [
+                                        Shadow(
+                                          color: Colors.black26,
+                                          blurRadius: 8,
+                                          offset: Offset(0, 4),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          _buildGuideIcon(),
-                        ],
+                            _buildGuideIcon(),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),

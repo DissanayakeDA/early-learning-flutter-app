@@ -31,13 +31,11 @@ class _VesakSortingGameState extends State<VesakSortingGame>
   final AudioPlayer _audioPlayer = MediaFocus.voicePlayer();
 
   Future<void> _playAudio(String path) async {
-    try {
-      await _audioPlayer.stop();
-      await ThemeSounds.stop();
-      await _audioPlayer.play(AppAssets.audioSource(path));
-    } catch (e) {
-      debugPrint("Error playing audio $path: $e");
-    }
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
   }
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
@@ -71,12 +69,16 @@ class _VesakSortingGameState extends State<VesakSortingGame>
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     _itemsToPlace.shuffle();
     
-    _playAudio('audio/themes/vesak_sorting_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/vesak_sorting_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -162,7 +164,7 @@ class _VesakSortingGameState extends State<VesakSortingGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: "", // Textless
+        title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
       body: IgnorePointer(ignoring: _isNarrating, child: Stack(

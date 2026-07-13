@@ -4,10 +4,12 @@ import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import '../../widgets/vesak_magical_background.dart';
 import '../../../../../core/utils/theme_sounds.dart';
+import '../../../../../core/localization/localized_text.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../../../core/assets/app_assets.dart';
+import '../../widgets/cute_paint_bucket.dart';
 
 class VesakDrawingGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -32,6 +34,8 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
 
   Color _selectedColor = Colors.yellow;
   bool _showError = false;
+  List<Color> _gameColors = [];
+  Duration? _completionAudioDuration;
 
   final List<Color> _colors = [
     Colors.red,
@@ -62,25 +66,34 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final correctColor = _referenceColors['top']!;
+      final correctColorIndex = _gameColors.indexOf(correctColor);
+      final double startX = (correctColorIndex - 1.0) * 0.35;
+      final startAlignment = Alignment(startX, 0.68);
+      const endAlignment = Alignment(0.35, -0.15);
+
       showAvuruduTeacherGuide(
         context,
         action: AvuruduGuideAction.drag,
         guideType: TeacherGuideType.crayon,
-        start: const Alignment(-0.48, 0.68),
-        end: const Alignment(0.0, -0.05),
-        targets: const [
-          Alignment(-0.48, 0.68),
-          Alignment(0.0, -0.05),
-          Alignment(0.0, 0.18),
+        start: startAlignment,
+        end: endAlignment,
+        targets: [
+          startAlignment,
+          endAlignment,
         ],
       );
     });
-    ThemeSounds.play('audio/themes/vesak_drawing_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/vesak_drawing_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -107,6 +120,9 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
       'middle': Colors.white,
       'bottom': Colors.white,
     };
+
+    _selectedColor = _referenceColors['top']!;
+    _gameColors = _referenceColors.values.toList()..shuffle();
   }
 
   @override
@@ -117,11 +133,43 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
 
   String get _speechText => 'ඔයාගේ වෙසක් කූඩුව ලස්සනට පාට කරමු.';
 
-  void _completeGame() {
-    ThemeSounds.play('audio/themes/vesak_drawing_complete.mp3');
+  Future<void> _playVoiceAndLock(String path) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
+  Future<void> _playFeedbackAndLock({required bool isCorrect}) async {
+    setState(() => _isNarrating = true);
+    String path;
+    if (isCorrect) {
+      path = 'audio/themes/vesak_sorting_correct.mp3';
+    } else {
+      path = (AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta')
+          ? 'audio/wrong.mp3'
+          : 'audio/themes/avurudu_work_wrong.mp3';
+    }
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
+  void _completeGame() async {
     widget.activity.isCompleted = true;
     _successCtrl.forward();
     setState(() {});
+    
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt('audio/themes/vesak_drawing_complete.mp3');
+    if (mounted) {
+      setState(() {
+        _isNarrating = false;
+        _completionAudioDuration = duration;
+      });
+    }
   }
 
   void _resetGame() {
@@ -129,7 +177,13 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
       _initColors();
       _showError = false;
     });
-    ThemeSounds.play('audio/themes/vesak_drawing_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/vesak_drawing_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
   }
 
   void _onColorDropped(String part, Color color) {
@@ -140,13 +194,25 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
       setState(() {
         _targetColors[part] = color;
         _showError = false;
+
+        // Auto-select the correct color for the next uncolored part!
+        final nextPart = _targetColors['top'] == Colors.white
+            ? 'top'
+            : _targetColors['middle'] == Colors.white
+                ? 'middle'
+                : _targetColors['bottom'] == Colors.white
+                    ? 'bottom'
+                    : null;
+        if (nextPart != null) {
+          _selectedColor = _referenceColors[nextPart]!;
+        }
       });
       _checkCompletion();
     } else {
       setState(() {
         _showError = true;
       });
-      ThemeSounds.playWrongVoice();
+      _playFeedbackAndLock(isCorrect: false);
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) {
           setState(() {
@@ -167,7 +233,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
         _targetColors['bottom'] == _referenceColors['bottom']) {
       _completeGame();
     } else {
-      ThemeSounds.playCorrectVoice();
+      _playFeedbackAndLock(isCorrect: true);
     }
   }
 
@@ -188,7 +254,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: "", // Textless
+        title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
       body: IgnorePointer(ignoring: _isNarrating, child: Stack(
@@ -220,7 +286,15 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/themes/vesak_drawing_prompt.mp3'),
+                        onTap: () async {
+                          if (_isNarrating) return;
+                          setState(() => _isNarrating = true);
+                          final duration = await ThemeSounds.playPrompt(
+                              'audio/themes/vesak_drawing_prompt.mp3');
+                          Future.delayed(duration, () {
+                            if (mounted) setState(() => _isNarrating = false);
+                          });
+                        },
                         child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
                             height: 65,
                             fit: BoxFit.contain,
@@ -272,7 +346,7 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
                           ),
                         ),
 
-                        if (isCompleted) ...[
+                        if (isCompleted && _completionAudioDuration != null) ...[
                           ScaleTransition(
                             scale: _successAnim,
                             child: const Center(
@@ -282,6 +356,7 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
                           AutoNavigateOverlay(
                             activity: widget.activity,
                             module: widget.module,
+                            delay: _completionAudioDuration! + const Duration(milliseconds: 500),
                           ),
                         ],
                       ],
@@ -295,7 +370,7 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
                 padding: const EdgeInsets.all(16.0),
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(28),
@@ -311,105 +386,37 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
                       ),
                     ],
                   ),
-                  child: Column(
-                    children: [
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: _colors.map((color) {
-                            final isSelected = _selectedColor == color;
-                            return Draggable<Color>(
-                              key: ValueKey('drag_color_${color.toARGB32()}'),
-                              data: color,
-                              feedback: Material(
-                                color: Colors.transparent,
-                                child: _buildPaintBucketUI(color, scale: 1.25),
-                              ),
-                              childWhenDragging: Opacity(
-                                opacity: 0.3,
-                                child: _buildPaintBucketUI(color),
-                              ),
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () {
-                                  setState(() {
-                                    _selectedColor = color;
-                                  });
-                                },
-                                child: _buildPaintBucketUI(color, isSelected: isSelected),
-                              ),
-                            );
-                          }).toList(),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: _gameColors.map((color) {
+                      final isSelected = _selectedColor == color;
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {
+                          setState(() {
+                            _selectedColor = color;
+                          });
+                        },
+                        child: Draggable<Color>(
+                          key: ValueKey('drag_color_${color.toARGB32()}'),
+                          data: color,
+                          onDragStarted: () {
+                            setState(() {
+                              _selectedColor = color;
+                            });
+                          },
+                          feedback: Material(
+                            color: Colors.transparent,
+                            child: CutePaintBucket(color: color, isSelected: isSelected, size: 115),
+                          ),
+                          childWhenDragging: Opacity(
+                            opacity: 0.3,
+                            child: CutePaintBucket(color: color, size: 95),
+                          ),
+                          child: CutePaintBucket(color: color, isSelected: isSelected, size: 95),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          ElevatedButton.icon(
-                            onPressed: _resetGame,
-                            icon: const Icon(Icons.delete_sweep_rounded, size: 20),
-                            label: const Text('මකන්න',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold, fontSize: 14)),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.transparent,
-                              foregroundColor: const Color(0xFFD32F2F),
-                              elevation: 0,
-                              shadowColor: Colors.transparent,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 20, vertical: 12),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(18),
-                                  side: BorderSide(
-                                      color: const Color(0xFFD32F2F)
-                                          .withValues(alpha: 0.3),
-                                      width: 2)),
-                            ),
-                          ),
-                          Container(
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [
-                                  Color(0xFFFFD166),
-                                  Color(0xFFFFB703),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(18),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFFFFB703)
-                                      .withValues(alpha: 0.4),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: ElevatedButton.icon(
-                              onPressed: isCompleted ? null : _onDonePressed,
-                              icon: const Icon(Icons.check_circle_rounded,
-                                  size: 22),
-                              label: const Text('ඉවරයි',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                foregroundColor: const Color(0xFF1D3557),
-                                elevation: 0,
-                                shadowColor: Colors.transparent,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 26, vertical: 12),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(18)),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                      );
+                    }).toList(),
                   ),
                 ),
               ),
@@ -428,8 +435,8 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
         key: ValueKey('paint_bucket_${color.toARGB32()}_$isSelected'),
         duration: const Duration(milliseconds: 200),
         margin: const EdgeInsets.symmetric(horizontal: 6),
-        width: isSelected ? 48 : 38,
-        height: isSelected ? 48 : 38,
+        width: isSelected ? 64 : 54,
+        height: isSelected ? 64 : 54,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: RadialGradient(
@@ -510,12 +517,14 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
   }
 
   Widget _buildTargetCard() {
+    const double targetWidth = 220.0;
+    const double targetHeight = 290.0;
     return GlossyThemeCard(
       accentColor: const Color(0xFFF72585),
       borderRadius: BorderRadius.circular(24),
       child: Container(
-        width: 180,
-        height: 240,
+        width: targetWidth,
+        height: targetHeight,
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -536,24 +545,24 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
           // Interactive overlays for top, middle, bottom vertical slices
           _buildDragTarget(
             'top',
-            top: 240 * 0.28,
-            left: 180 * 0.25,
-            width: 180 * 0.5,
-            height: 240 * 0.16,
+            top: targetHeight * 0.28,
+            left: targetWidth * 0.25,
+            width: targetWidth * 0.5,
+            height: targetHeight * 0.16,
           ),
           _buildDragTarget(
             'middle',
-            top: 240 * 0.44,
-            left: 180 * 0.15,
-            width: 180 * 0.7,
-            height: 240 * 0.15,
+            top: targetHeight * 0.44,
+            left: targetWidth * 0.15,
+            width: targetWidth * 0.7,
+            height: targetHeight * 0.15,
           ),
           _buildDragTarget(
             'bottom',
-            top: 240 * 0.59,
-            left: 180 * 0.25,
-            width: 180 * 0.5,
-            height: 240 * 0.16,
+            top: targetHeight * 0.59,
+            left: targetWidth * 0.25,
+            width: targetWidth * 0.5,
+            height: targetHeight * 0.16,
           ),
 
           // Top label
