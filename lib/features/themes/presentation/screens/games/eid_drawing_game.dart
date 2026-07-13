@@ -8,6 +8,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../../../core/assets/app_assets.dart';
+import '../../widgets/cute_paint_bucket.dart';
 
 class EidDrawingGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -45,6 +46,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   String _coloringPart = '';
   Color _coloringColor = Colors.white;
   bool _isGameCompleted = false;
+  Duration? _completionAudioDuration;
 
   late Map<String, Color> _referenceColors;
   late Map<String, Color> _targetColors;
@@ -52,17 +54,14 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      // Show the guide for the 1st step immediately on startup, while the voice prompt is playing
       _showNextGuide();
-    });
-    ThemeSounds.play('audio/themes/eid_drawing_prompt.mp3');
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
-    Future.delayed(const Duration(seconds: 8), () {
-      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+
+      final duration = await ThemeSounds.playPrompt('audio/themes/eid_drawing_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
     });
 
     _successCtrl = AnimationController(
@@ -130,12 +129,20 @@ class _EidDrawingGameState extends State<EidDrawingGame>
     );
   }
 
-  void _completeGame() {
-    ThemeSounds.play('audio/themes/eid_drawing_completed.mp3');
+  void _completeGame() async {
     widget.activity.isCompleted = true;
     _isGameCompleted = true;
     _successCtrl.forward();
     setState(() {});
+
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.play('audio/themes/eid_drawing_completed.mp3');
+    if (mounted) {
+      setState(() {
+        _isNarrating = false;
+        _completionAudioDuration = duration;
+      });
+    }
   }
 
   void _resetGame() {
@@ -167,6 +174,18 @@ class _EidDrawingGameState extends State<EidDrawingGame>
         setState(() {
           _isColoring = false;
           _targetColors[part] = color;
+
+          // Auto-select the correct color for the next uncolored part!
+          final nextPart = _targetColors['top'] == Colors.white
+              ? 'top'
+              : _targetColors['middle'] == Colors.white
+                  ? 'middle'
+                  : _targetColors['bottom'] == Colors.white
+                      ? 'bottom'
+                      : null;
+          if (nextPart != null) {
+            _selectedColor = _referenceColors[nextPart]!;
+          }
         });
         _checkCompletion();
       });
@@ -194,11 +213,6 @@ class _EidDrawingGameState extends State<EidDrawingGame>
         _targetColors['middle'] == _referenceColors['middle'] &&
         _targetColors['bottom'] == _referenceColors['bottom']) {
       _completeGame();
-    } else {
-      // Show guide for next part after a tiny delay
-      Future.delayed(const Duration(milliseconds: 300), () {
-        if (mounted) _showNextGuide();
-      });
     }
   }
 
@@ -274,17 +288,11 @@ class _EidDrawingGameState extends State<EidDrawingGame>
                           ),
                         ),
 
-                        if (isCompleted) ...[
-                          ScaleTransition(
-                            scale: _successAnim,
-                            child: const Center(
-                              child:
-                                  Text('🎉', style: TextStyle(fontSize: 120)),
-                            ),
-                          ),
+                        if (isCompleted && _completionAudioDuration != null) ...[
                           AutoNavigateOverlay(
                             activity: widget.activity,
                             module: widget.module,
+                            delay: _completionAudioDuration! + const Duration(milliseconds: 500),
                           ),
                         ],
                       ],
@@ -320,99 +328,41 @@ class _EidDrawingGameState extends State<EidDrawingGame>
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: _colors.map((color) {
                           final isSelected = _selectedColor == color;
-                          return Draggable<Color>(
-                            key: ValueKey('drag_color_${color.toARGB32()}'),
-                            data: color,
-                            feedback: Material(
-                              color: Colors.transparent,
-                              child: _buildPaintBucketUI(color, scale: 1.25),
-                            ),
-                            childWhenDragging: Opacity(
-                              opacity: 0.3,
-                              child: _buildPaintBucketUI(color),
-                            ),
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () {
+                           return GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              setState(() {
+                                _selectedColor = color;
+                              });
+                              // Automatically color the corresponding part when selected (similar to house coloring game)
+                              if (color == Colors.orange && _targetColors['top'] == Colors.white) {
+                                _onColorDropped('top', Colors.orange);
+                              } else if (color == Colors.purple && _targetColors['middle'] == Colors.white) {
+                                _onColorDropped('middle', Colors.purple);
+                              } else if (color == Colors.green && _targetColors['bottom'] == Colors.white) {
+                                _onColorDropped('bottom', Colors.green);
+                              }
+                            },
+                            child: Draggable<Color>(
+                              key: ValueKey('drag_color_${color.toARGB32()}'),
+                              data: color,
+                              onDragStarted: () {
                                 setState(() {
                                   _selectedColor = color;
                                 });
-                                // Automatically color the corresponding part when selected (similar to house coloring game)
-                                if (color == Colors.orange && _targetColors['top'] == Colors.white) {
-                                  _onColorDropped('top', Colors.orange);
-                                } else if (color == Colors.purple && _targetColors['middle'] == Colors.white) {
-                                  _onColorDropped('middle', Colors.purple);
-                                } else if (color == Colors.green && _targetColors['bottom'] == Colors.white) {
-                                  _onColorDropped('bottom', Colors.green);
-                                }
                               },
-                              child: _buildPaintBucketUI(color,
-                                  isSelected: isSelected),
+                              feedback: Material(
+                                color: Colors.transparent,
+                                child: CutePaintBucket(color: color, isSelected: isSelected, size: 115),
+                              ),
+                              childWhenDragging: Opacity(
+                                opacity: 0.3,
+                                child: CutePaintBucket(color: color, size: 95),
+                              ),
+                              child: CutePaintBucket(color: color, isSelected: isSelected, size: 95),
                             ),
                           );
                         }).toList(),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          ElevatedButton.icon(
-                            onPressed: _resetGame,
-                            icon: const Icon(Icons.delete_sweep_rounded,
-                                size: 20),
-                            label: const Text('මකන්න',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold, fontSize: 14)),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.transparent,
-                              foregroundColor: const Color(0xFFD32F2F),
-                              elevation: 0,
-                              shadowColor: Colors.transparent,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 20, vertical: 12),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(18),
-                                  side: BorderSide(
-                                      color: const Color(0xFFD32F2F)
-                                          .withValues(alpha: 0.3),
-                                      width: 2)),
-                            ),
-                          ),
-                          Container(
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [
-                                  Color(0xFFFFD166),
-                                  Color(0xFFFFB703),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(18),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFFFFB703)
-                                      .withValues(alpha: 0.4),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: ElevatedButton(
-                              onPressed: isCompleted ? null : _onDonePressed,
-                              child: const Icon(Icons.check_circle_rounded,
-                                  size: 28),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                foregroundColor: const Color(0xFF1D3557),
-                                elevation: 0,
-                                shadowColor: Colors.transparent,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 26, vertical: 12),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(18)),
-                              ),
-                            ),
-                          ),
-                        ],
                       ),
                     ],
                   ),
@@ -513,9 +463,11 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   }
 
   Widget _buildTargetCard() {
+    const double targetWidth = 220.0;
+    const double targetHeight = 290.0;
     return Container(
-      width: 180,
-      height: 240,
+      width: targetWidth,
+      height: targetHeight,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -548,36 +500,36 @@ class _EidDrawingGameState extends State<EidDrawingGame>
           // Interactive overlay elements to receive drops/taps
           _buildDragTarget(
             'top',
-            top: 240 * 0.14,
-            left: 180 * 0.25,
-            width: 180 * 0.5,
-            height: 240 * 0.1,
+            top: targetHeight * 0.14,
+            left: targetWidth * 0.25,
+            width: targetWidth * 0.5,
+            height: targetHeight * 0.1,
           ),
           _buildDragTarget(
             'middle',
-            top: 240 * 0.24,
-            left: 180 * 0.15,
-            width: 180 * 0.7,
-            height: 240 * 0.52,
+            top: targetHeight * 0.24,
+            left: targetWidth * 0.15,
+            width: targetWidth * 0.7,
+            height: targetHeight * 0.52,
           ),
           _buildDragTarget(
             'bottom',
-            top: 240 * 0.76,
-            left: 180 * 0.25,
-            width: 180 * 0.5,
-            height: 240 * 0.1,
+            top: targetHeight * 0.76,
+            left: targetWidth * 0.25,
+            width: targetWidth * 0.5,
+            height: targetHeight * 0.1,
           ),
 
           // Pencil Animation Overlay
           if (_isColoring)
             Positioned(
-              left: 180 *
+              left: targetWidth *
                   (_coloringPart == 'top'
                       ? 0.35
                       : _coloringPart == 'middle'
                           ? 0.4
                           : 0.35),
-              top: 240 *
+              top: targetHeight *
                   (_coloringPart == 'top'
                       ? 0.12
                       : _coloringPart == 'middle'

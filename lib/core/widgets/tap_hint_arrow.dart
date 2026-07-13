@@ -57,6 +57,7 @@ class _DragPathHintState extends State<DragPathHint>
   OverlayEntry? _entry;
   late final AnimationController _ctrl;
   bool _disposed = false;
+  bool _visualVisible = false;
   int _showToken = 0;
 
   @override
@@ -81,17 +82,57 @@ class _DragPathHintState extends State<DragPathHint>
 
   void _scheduleShow() {
     final token = ++_showToken;
+    // Never mutate the Overlay synchronously from didUpdateWidget/build —
+    // that mutates a different Element mid-build ("Tried to build dirty
+    // widget in the wrong build scope"). Always defer the first insert to
+    // a post-frame callback, same as the delayed show below.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (token != _showToken) return;
+      _insertBlockingEntry(token);
+    });
     Future.delayed(widget.startDelay, () {
       if (token != _showToken) return; // superseded by a newer show request
       WidgetsBinding.instance.addPostFrameCallback((_) => _show(token));
     });
   }
 
-  void _show(int token) {
-    if (token != _showToken) return;
+  void _insertBlockingEntry(int token) {
     if (_disposed || !mounted || _entry != null) return;
     final overlay = Overlay.maybeOf(context);
     if (overlay == null) return;
+    _visualVisible = false;
+    _entry = OverlayEntry(
+      builder: (_) => Positioned.fill(
+        child: AbsorbPointer(
+          absorbing: true,
+          child: _visualVisible
+              ? AnimatedBuilder(
+                  animation: _ctrl,
+                  builder: (_, __) {
+                    final from = _rectOf(widget.fromKey);
+                    final to = _rectOf(widget.toKey);
+                    if (from == null || to == null) {
+                      return const SizedBox.shrink();
+                    }
+                    return _DragPath(
+                      from: from.center,
+                      to: to.center,
+                      progress: _ctrl.value,
+                      handSize: widget.handSize,
+                    );
+                  },
+                )
+              : const SizedBox.expand(),
+        ),
+      ),
+    );
+    overlay.insert(_entry!);
+  }
+
+  void _show(int token) {
+    if (token != _showToken) return;
+    if (_disposed || !mounted) return;
+    _insertBlockingEntry(token);
     // Bail (and retry next frame) if either anchor isn't laid out yet —
     // never bake a rect computed before the real layout settles.
     if (_rectOf(widget.fromKey) == null || _rectOf(widget.toKey) == null) {
@@ -99,28 +140,8 @@ class _DragPathHintState extends State<DragPathHint>
       return;
     }
 
-    _entry = OverlayEntry(
-      builder: (_) => IgnorePointer(
-        child: AnimatedBuilder(
-          animation: _ctrl,
-          builder: (_, __) {
-            // Re-resolve every frame: the source/target can still be
-            // mid-animation (entrance slides, layout reflow) while the
-            // hint is playing.
-            final from = _rectOf(widget.fromKey);
-            final to = _rectOf(widget.toKey);
-            if (from == null || to == null) return const SizedBox.shrink();
-            return _DragPath(
-              from: from.center,
-              to: to.center,
-              progress: _ctrl.value,
-              handSize: widget.handSize,
-            );
-          },
-        ),
-      ),
-    );
-    overlay.insert(_entry!);
+    _visualVisible = true;
+    _entry?.markNeedsBuild();
     _ctrl.forward(from: 0).whenComplete(() {
       // Hold the finished pose briefly so the path reads, then clear it —
       // it only plays once per "visible" turning true.

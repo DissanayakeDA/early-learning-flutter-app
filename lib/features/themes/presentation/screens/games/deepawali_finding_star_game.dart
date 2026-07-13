@@ -10,6 +10,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class StarHiddenItem {
   final String emoji;
@@ -52,28 +53,41 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final size = MediaQuery.of(context).size;
+      _initPositions(size);
+
+      List<Alignment> alignments = [];
+      for (var item in _items) {
+        double px = item.position.dx * (size.width - 120) + 72;
+        double py = item.position.dy * (size.height * 0.4) + 292;
+        double ax = (px - (size.width / 2)) / (size.width / 2);
+        double ay = (py - (size.height / 2)) / (size.height / 2);
+        alignments.add(Alignment(ax, ay));
+      }
+
       showAvuruduTeacherGuide(
         context,
         guideType: TeacherGuideType.pointer,
-        start: const Alignment(0.40, -0.25),
-        end: const Alignment(0.40, -0.25),
-        targets: const [
-          Alignment(0.40, -0.25),
-          Alignment(-0.45, 0.20),
-          Alignment(0.55, 0.45),
-        ],
+        start: alignments.isNotEmpty ? alignments[0] : Alignment.center,
+        end: alignments.isNotEmpty ? alignments.last : Alignment.center,
+        targets: alignments,
       );
     });
-    ThemeSounds.play('audio/themes/avurudu_moon_next_star.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+
+      final duration = await ThemeSounds.playPrompt('audio/themes/avurudu_moon_next_star.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -124,6 +138,18 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
     return 'මුලින්ම තාරකාව හොයමු!';
   }
 
+  Future<void> _playFeedbackAndLock(bool isCorrect) async {
+    setState(() => _isNarrating = true);
+    final isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
+    final path = isCorrect
+        ? 'audio/themes/vesak_sorting_correct.mp3'
+        : (isSinhala ? 'audio/wrong.mp3' : 'audio/themes/avurudu_work_wrong.mp3');
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _onItemTap(StarHiddenItem item) {
     if (item.isFound) return;
 
@@ -133,11 +159,11 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
 
     final remaining = _items.where((i) => !i.isFound).length;
     if (remaining == 0) {
-      ThemeSounds.playCorrectVoice();
+      _playFeedbackAndLock(true);
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      ThemeSounds.playCorrectVoice();
+      _playFeedbackAndLock(true);
     }
   }
 
@@ -238,7 +264,7 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
                           child: GestureDetector(
                             onTap: () {
                               if (!isCompleted) {
-                                ThemeSounds.playWrongSkyVoice();
+                                _playFeedbackAndLock(false);
                               }
                             },
                             child: _ThreeDContainer(

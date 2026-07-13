@@ -11,6 +11,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class DeepawaliSizeGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -47,9 +48,7 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     _itemsToPlace = List.from(_sizes)..shuffle();
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.landscapeLeft,
@@ -69,7 +68,13 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
         ],
       );
     });
-    ThemeSounds.play('audio/themes/deepawali_size_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_size_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -100,6 +105,14 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
     return 'දීපාවලි පහන් කුඩාම එකේ සිට විශාලම එක දක්වා පිළිවෙළට තබන්න!';
   }
 
+  Future<void> _playFeedbackAndLock(bool isCorrect, String path) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _onItemDropped(double sizeData, int targetIndex) {
     if (_sizes[targetIndex] == sizeData) {
       setState(() {
@@ -108,14 +121,15 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
       });
 
       if (_placedItems.every((item) => item != null)) {
-        ThemeSounds.play('audio/themes/deepawali_size_completed.mp3');
+        _playFeedbackAndLock(true, 'audio/themes/deepawali_size_completed.mp3');
         widget.activity.isCompleted = true;
         _successCtrl.forward();
       } else {
-        ThemeSounds.playCorrectVoice();
+        _playFeedbackAndLock(true, 'audio/themes/vesak_sorting_correct.mp3');
       }
     } else {
-      ThemeSounds.playWrongVoice();
+      final isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
+      _playFeedbackAndLock(false, isSinhala ? 'audio/wrong.mp3' : 'audio/themes/avurudu_work_wrong.mp3');
     }
   }
 
@@ -266,7 +280,13 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
                   if (isCompleted) {
                     ThemeSounds.play('audio/themes/deepawali_size_completed.mp3');
                   } else {
-                    ThemeSounds.play('audio/themes/deepawali_size_prompt.mp3');
+                    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_size_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
                   }
                 },
                 child: Text(

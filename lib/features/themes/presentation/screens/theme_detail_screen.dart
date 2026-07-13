@@ -258,39 +258,6 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                                             ),
                                           ),
                                           // Number sequence badge
-                                          Positioned(
-                                            top: 4,
-                                            left: 4,
-                                            child: Container(
-                                              width: 30,
-                                              height: 30,
-                                              alignment: Alignment.center,
-                                              decoration: BoxDecoration(
-                                                color: colors.pathArrowColor,
-                                                shape: BoxShape.circle,
-                                                border: Border.all(
-                                                  color: Colors.white,
-                                                  width: 2,
-                                                ),
-                                                boxShadow: const [
-                                                  BoxShadow(
-                                                    color: Colors.black26,
-                                                    blurRadius: 4,
-                                                    offset: Offset(0, 2),
-                                                  )
-                                                ],
-                                              ),
-                                              child: Text(
-                                                '${index + 1}',
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontWeight: FontWeight.w900,
-                                                  fontSize: 12,
-                                                  height: 1,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
                                           if (activity.isCompleted)
                                             Positioned(
                                               top: 4,
@@ -376,8 +343,6 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         return '🌙';
       case 'eid_mosque':
         return '✨';
-      case 'eid_charity':
-        return '🪙';
       case 'eid_deeds':
         return '🤲';
       case 'eid_iftar':
@@ -455,8 +420,6 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         return '🖍️';
       case 'deepawali_decorate_diya':
         return '🎉';
-      case 'deepawali_sharing':
-        return '💖';
 
       default:
         return '⭐';
@@ -494,8 +457,6 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         return 'assets/icons/theme/Eid/eid_moon.png';
       case 'eid_mosque':
         return 'assets/icons/theme/Eid/eid_mosque.png';
-      case 'eid_charity':
-        return 'assets/icons/theme/Eid/eid_charity.png';
       case 'eid_deeds':
         return 'assets/icons/theme/Eid/eid_deeds.png';
       case 'eid_iftar':
@@ -555,7 +516,6 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         return 'assets/icons/theme/Deepawali/deepawali_sweet_tray.png';
       case 'deepawali_finding_star':
         return 'assets/icons/theme/Deepawali/deepawali_stars.png';
-      case 'deepawali_sharing':
       case 'deepawali_greeting_card':
         return 'assets/icons/theme/Deepawali/deepawali_greeting_card.png';
 

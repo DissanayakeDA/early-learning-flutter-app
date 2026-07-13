@@ -10,6 +10,7 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 class MemoryCard {
   final String emoji;
@@ -52,9 +53,7 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     _initCards();
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
@@ -62,18 +61,39 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
     ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final index1 = _cards.indexWhere((c) => c.emoji == _emojis[0]);
+      final index2 = _cards.lastIndexWhere((c) => c.emoji == _emojis[0]);
+
+      Offset getAlignment(int idx) {
+        int r = idx ~/ 4;
+        int c = idx % 4;
+        double ax = (c - 1.5) * 0.55;
+        double ay = (r - 0.5) * 0.40 + 0.2;
+        return Offset(ax, ay);
+      }
+
+      final p1 = getAlignment(index1);
+      final p2 = getAlignment(index2);
+
       showAvuruduTeacherGuide(
         context,
         guideType: TeacherGuideType.pointer,
-        start: const Alignment(-0.50, -0.15),
-        end: const Alignment(0.50, 0.25),
-        targets: const [
-          Alignment(-0.50, -0.15),
-          Alignment(0.50, 0.25),
+        action: AvuruduGuideAction.tap,
+        start: Alignment(p1.dx, p1.dy),
+        end: Alignment(p2.dx, p2.dy),
+        targets: [
+          Alignment(p1.dx, p1.dy),
+          Alignment(p2.dx, p2.dy),
         ],
       );
     });
-    ThemeSounds.play('audio/themes/deepawali_memory_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_memory_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -110,8 +130,19 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
     return 'එක වගේ කාඩ් දෙක හොයමු.';
   }
 
+  Future<void> _playFeedbackAndLock(bool isCorrect, String path, {VoidCallback? onComplete}) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) {
+        setState(() => _isNarrating = false);
+        if (onComplete != null) onComplete();
+      }
+    });
+  }
+
   void _onCardTap(int index) async {
-    if (_isProcessing || _cards[index].isFlipped || _cards[index].isMatched) {
+    if (_isProcessing || _cards[index].isFlipped || _cards[index].isMatched || _isNarrating) {
       return;
     }
 
@@ -127,33 +158,36 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
 
       if (_cards[firstIndex].emoji == _cards[index].emoji) {
         // Match!
-        setState(() {
-          _cards[firstIndex].isMatched = true;
-          _cards[index].isMatched = true;
+        _playFeedbackAndLock(true, 'audio/themes/vesak_sorting_correct.mp3', onComplete: () {
+          if (mounted) {
+            setState(() {
+              _cards[firstIndex].isMatched = true;
+              _cards[index].isMatched = true;
+            });
+          }
+
+          if (_cards.every((c) => c.isMatched)) {
+            widget.activity.isCompleted = true;
+            _successCtrl.forward();
+            _playFeedbackAndLock(true, 'audio/themes/deepawali_memory_completed.mp3');
+          }
+
+          _firstSelectedIndex = null;
+          _isProcessing = false;
         });
-
-        if (_cards.every((c) => c.isMatched)) {
-          ThemeSounds.play('audio/themes/deepawali_memory_completed.mp3');
-          widget.activity.isCompleted = true;
-          _successCtrl.forward();
-        } else {
-          ThemeSounds.playCorrectVoice();
-        }
-
-        _firstSelectedIndex = null;
-        _isProcessing = false;
       } else {
         // No match
-        ThemeSounds.playWrongVoice();
-        await Future.delayed(const Duration(seconds: 1));
-        if (mounted) {
-          setState(() {
-            _cards[firstIndex].isFlipped = false;
-            _cards[index].isFlipped = false;
-            _firstSelectedIndex = null;
-            _isProcessing = false;
-          });
-        }
+        final isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
+        _playFeedbackAndLock(false, isSinhala ? 'audio/wrong.mp3' : 'audio/themes/avurudu_work_wrong.mp3', onComplete: () {
+          if (mounted) {
+            setState(() {
+              _cards[firstIndex].isFlipped = false;
+              _cards[index].isFlipped = false;
+              _firstSelectedIndex = null;
+              _isProcessing = false;
+            });
+          }
+        });
       }
     }
   }
@@ -178,7 +212,13 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
                   if (isCompleted) {
                     ThemeSounds.play('audio/themes/deepawali_memory_completed.mp3');
                   } else {
-                    ThemeSounds.play('audio/themes/deepawali_memory_prompt.mp3');
+                    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_memory_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
                   }
                 },
                 child: Text(

@@ -9,6 +9,7 @@ import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../../../core/utils/theme_sounds.dart';
+import '../../../../../core/localization/localized_text.dart';
 
 // Eid Color Palette
 const _kGold   = Color(0xFFFFB703); // Crescent Gold
@@ -34,16 +35,14 @@ class _EidMosqueGameState extends State<EidMosqueGame>
     with TickerProviderStateMixin {
   bool _isNarrating = true;
   final Set<String> _placedItems = {};
-  bool _showError = false;
-  String _errorMsg = '';
   String _wrongTargetId = '';
 
   // 4 items to place: 3 stars, 1 moon
   final List<Map<String, dynamic>> _decorations = [
-    {'id': 'moon', 'emoji': '🌙', 'label': 'අඩ හඳ', 'target': 'dome'},
-    {'id': 'star1', 'emoji': '⭐', 'label': 'තරුව 1', 'target': 'spireLeft'},
-    {'id': 'star2', 'emoji': '⭐', 'label': 'තරුව 2', 'target': 'spireRight'},
-    {'id': 'star3', 'emoji': '⭐', 'label': 'තරුව 3', 'target': 'skyCenter'},
+    {'id': 'moon', 'emoji': '🌙', 'label': 'අඩ හඳ', 'target': 'dome', 'size': 60.0},
+    {'id': 'star1', 'emoji': '⭐', 'label': 'තරුව 1', 'target': 'spireLeft', 'size': 35.0},
+    {'id': 'star2', 'emoji': '⭐', 'label': 'තරුව 2', 'target': 'spireRight', 'size': 45.0},
+    {'id': 'star3', 'emoji': '⭐', 'label': 'තරුව 3', 'target': 'skyCenter', 'size': 55.0},
   ];
 
   late AnimationController _glowCtrl;
@@ -66,16 +65,14 @@ class _EidMosqueGameState extends State<EidMosqueGame>
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       _showNextGuide();
-    });
-    ThemeSounds.play('audio/themes/eid_mosque_prompt.mp3');
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
-    Future.delayed(const Duration(seconds: 8), () {
-      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+
+      final duration = await ThemeSounds.playPrompt('audio/themes/eid_mosque_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
     });
 
     _glowCtrl = AnimationController(
@@ -176,6 +173,32 @@ class _EidMosqueGameState extends State<EidMosqueGame>
     );
   }
 
+  Future<void> _playVoiceAndLock(String path) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
+  Future<void> _playFeedbackAndLock({required bool isCorrect, String? customPath}) async {
+    setState(() => _isNarrating = true);
+    String path = customPath ?? '';
+    if (path.isEmpty) {
+      if (isCorrect) {
+        path = 'audio/themes/eid_mosque_placed.mp3';
+      } else {
+        path = (AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta')
+            ? 'audio/wrong.mp3'
+            : 'audio/themes/avurudu_work_wrong.mp3';
+      }
+    }
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _onItemDropped(String itemId, String targetId) {
     if (_isCompleted) return;
 
@@ -185,31 +208,27 @@ class _EidMosqueGameState extends State<EidMosqueGame>
     if (expectedTarget == targetId) {
       setState(() {
         _placedItems.add(itemId);
-        _showError = false;
         _wrongTargetId = '';
       });
 
       if (_isCompleted) {
-        ThemeSounds.play('audio/themes/eid_mosque_completed.mp3');
+        _playVoiceAndLock('audio/themes/eid_mosque_completed.mp3');
         _successCtrl.forward();
       } else {
-        ThemeSounds.play('audio/themes/eid_mosque_placed.mp3');
+        _playFeedbackAndLock(isCorrect: true);
         Future.delayed(const Duration(milliseconds: 500), () {
           if (mounted) _showNextGuide();
         });
       }
     } else {
       setState(() {
-        _showError = true;
         _wrongTargetId = targetId;
-        _errorMsg = '❌ අයියෝ! "${item['label']}" එතනට ගැලපෙන්නේ නැහැ!';
       });
-      ThemeSounds.playWrongVoice();
+      _playFeedbackAndLock(isCorrect: false);
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) {
           setState(() {
-            _showError = false;
             _wrongTargetId = '';
           });
         }
@@ -283,6 +302,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
       appBar: ThemeAppBar(
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
+
       ),
       body: Stack(
         children: [
@@ -356,16 +376,16 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                               size.height * 0.16, 60, 60, '🌙'),
 
                           // Target 2: Spire Left (for star1)
-                          _buildDropTarget('spireLeft', size.width * 0.14,
-                              size.height * 0.19, 45, 45, '⭐'),
+                          _buildDropTarget('spireLeft', size.width * 0.14 + 5,
+                              size.height * 0.19 + 5, 35, 35, '⭐'),
 
                           // Target 3: Spire Right (for star2)
                           _buildDropTarget('spireRight', size.width * 0.69,
                               size.height * 0.19, 45, 45, '⭐'),
 
                           // Target 4: Sky Center (for star3)
-                          _buildDropTarget('skyCenter', size.width * 0.44,
-                              size.height * 0.04, 45, 45, '⭐'),
+                          _buildDropTarget('skyCenter', size.width * 0.44 - 5,
+                              size.height * 0.04 - 5, 55, 55, '⭐'),
                         ],
                       ),
                     ),
@@ -398,47 +418,24 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     child: _isCompleted
-                        ? Stack(
-                            children: [
-                              AutoNavigateOverlay(
-                                  activity: widget.activity, module: widget.module),
-                              ScaleTransition(
-                                scale: _successAnim,
-                                child: SizedBox(
-                                  width: double.infinity,
-                                  child: _Next3DButton(
-                                    onPressed: () {
-                                      Future.delayed(const Duration(seconds: 4), () {
-                                        if (mounted) {
-                                          Navigator.pushReplacement(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (_) => AvuruduCompletionScreen(
-                                                completedActivity: widget.activity,
-                                                module: widget.module,
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      });
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ],
+                        ? AutoNavigateOverlay(
+                            activity: widget.activity,
+                            module: widget.module,
                           )
                         : Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: _decorations.map((item) {
                               final String id = item['id'] as String;
                               final bool isPlaced = _placedItems.contains(id);
+                              final double itemSize = (item['size'] as double?) ?? 45.0;
 
                               if (isPlaced) {
-                                return const SizedBox(width: 60);
+                                return SizedBox(width: itemSize + 15);
                               }
 
                               final Widget itemCard = _DraggableItemCard(
                                 emoji: item['emoji'] as String,
+                                size: itemSize,
                               );
 
                               return Draggable<String>(
@@ -545,13 +542,18 @@ class _EidMosqueGameState extends State<EidMosqueGame>
 /// 3D draggable item card for mosque game
 class _DraggableItemCard extends StatelessWidget {
   final String emoji;
-  const _DraggableItemCard({required this.emoji});
+  final double size;
+  const _DraggableItemCard({
+    required this.emoji,
+    required this.size,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final double cardSize = size + 15;
     return Container(
-      width: 64,
-      height: 64,
+      width: cardSize,
+      height: cardSize,
       decoration: BoxDecoration(
         color: _kCream,
         shape: BoxShape.circle,
@@ -565,7 +567,10 @@ class _DraggableItemCard extends StatelessWidget {
         ],
       ),
       alignment: Alignment.center,
-      child: Text(emoji, style: const TextStyle(fontSize: 32)),
+      child: Text(
+        emoji,
+        style: TextStyle(fontSize: cardSize * 0.5),
+      ),
     );
   }
 }
@@ -620,6 +625,7 @@ class _Next3DButtonState extends State<_Next3DButton> {
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF1E3C72),
+                  decoration: TextDecoration.none,
                 ),
               ),
             ],

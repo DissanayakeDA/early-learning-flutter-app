@@ -37,6 +37,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
   @override
   void initState() {
     super.initState();
+    SelDub.isSpeaking.addListener(_onSelSpeakingChanged);
     SystemChrome.setPreferredOrientations(const [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
     _runSequence();
@@ -120,8 +121,14 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
     }
   }
 
+  void _onSelSpeakingChanged() {
+    if (mounted) setState(() {});
+  }
+
+
   @override
   void dispose() {
+    SelDub.isSpeaking.removeListener(_onSelSpeakingChanged);
     SelDub.stopAll();
     _sparkleCtrl.dispose();
     super.dispose();
@@ -160,7 +167,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
   }
 
   /// Plays the correct-answer end voice, then auto-advances to the next
-  /// scene 3 seconds after it finishes — no manual "next" tap required.
+  /// scene 0.5 seconds after it finishes — no manual "next" tap required.
   Future<void> _playEndVoiceThenAdvance() async {
     if (_isEnglish) {
       await SelDub.englishSpeakAndWait('Great! Friends can play together peacefully.');
@@ -170,7 +177,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
       await SelDub.playFileAndWait('feelings-end.mp3');
     }
     if (!mounted) return;
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     _goToNext();
   }
@@ -230,7 +237,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 24.0),
                   child: IgnorePointer(
-                    ignoring: _narrationActive,
+                    ignoring: _narrationActive || SelDub.isSpeaking.value,
                     child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       _buildAnswerCard(_hideCar.current, 'assets/images/math-func/answer1.svg', false),
                       const SizedBox(width: 24),

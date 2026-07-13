@@ -87,6 +87,11 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
   bool _introVoiceEnded = false;
   bool _voiceStarted = false;
 
+  /// True from the moment the quiz question starts until the sequential
+  /// per-item blink-and-name intro has fully finished — the drag hint waits
+  /// for this to go false so it never overlaps the intro sequence.
+  bool _introSequenceActive = false;
+
   final Set<String> _sortedIds = {};
   final Set<String> _removingIds = {};
   final GlobalKey _firstItemKey = GlobalKey();
@@ -103,9 +108,13 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
 
   bool _completed = false;
   bool _celebrating = false;
-  
+
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
+
+  /// Id of the item currently being introduced in the sequential
+  /// blink-and-voice sweep that plays once after the quiz question ends.
+  String? _voicedItemId;
 
   @override
   void initState() {
@@ -142,9 +151,26 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
   }
 
   void _playIntroThenQuiz() {
-    Future.delayed(const Duration(milliseconds: 1000), () {
-      if (mounted) MathDub.fruitVegQuiz();
+    setState(() => _introSequenceActive = true);
+    Future.delayed(const Duration(milliseconds: 1000), () async {
+      if (!mounted) return;
+      await MathDub.fruitVegQuizAndWait();
+      await _introduceItemsInOrder();
+      if (mounted) setState(() => _introSequenceActive = false);
     });
+  }
+
+  /// After the quiz question finishes, blink + voice each item in turn —
+  /// waiting for one item's voice to finish before moving to the next —
+  /// so the child hears every fruit/vegetable name introduced in sequence.
+  Future<void> _introduceItemsInOrder() async {
+    for (final item in _allItems) {
+      if (!mounted || _sortedIds.contains(item.id)) continue;
+      setState(() => _voicedItemId = item.id);
+      await MathDub.playItemVoiceAndWait(item.id);
+      await Future.delayed(const Duration(milliseconds: 200));
+    }
+    if (mounted) setState(() => _voicedItemId = null);
   }
 
   @override
@@ -168,7 +194,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     while (MathDub.isSpeaking.value) {
       await Future.delayed(const Duration(milliseconds: 100));
     }
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (mounted) {
       _showCompletionPopup();
     }
@@ -282,13 +308,14 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     while (MathDub.isSpeaking.value) {
       await Future.delayed(const Duration(milliseconds: 100));
     }
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (mounted) {
       _showCompletionPopup();
     }
   }
 Widget build(BuildContext context) {
-    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
+    final bool voiceActive =
+        !_introVoiceEnded || MathDub.isQuizSpeaking.value || _introSequenceActive;
     return Scaffold(
       body: mathSceneBackground(
         asset: 'assets/images/math-func/bg4.svg',
@@ -329,12 +356,15 @@ Widget build(BuildContext context) {
                 },
               ),
             )),
-            if (!_completed)
-              DragPathHint(
-                fromKey: _firstItemKey,
-                toKey: _fruitBasketKey,
-                visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && _attempt.correctDrops == 0,
-              ),
+            DragPathHint(
+              fromKey: _firstItemKey,
+              toKey: _fruitBasketKey,
+              visible: !_completed &&
+                  !_introSequenceActive &&
+                  _introVoiceEnded &&
+                  !MathDub.isQuizSpeaking.value &&
+                  _attempt.correctDrops == 0,
+            ),
             if (_celebrating) _buildSuccessOverlay(),
             
           ],
@@ -425,7 +455,7 @@ Widget build(BuildContext context) {
                                 item: item,
                                 size: imgSz,
                                 onDragCanceled: _onDragCanceled,
-                                onTap: () => MathDub.playItemVoice(item.id),
+                                highlighted: _voicedItemId == item.id,
                               ),
                       ),
                     );

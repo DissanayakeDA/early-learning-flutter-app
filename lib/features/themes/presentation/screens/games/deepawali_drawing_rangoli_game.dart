@@ -10,6 +10,8 @@ import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/deepawali_decorations.dart';
+import '../../../../../core/localization/localized_text.dart';
+import '../../widgets/cute_paint_bucket.dart';
 
 class DrawingPoint {
   final Offset point;
@@ -58,9 +60,7 @@ class _DeepawaliDrawingRangoliGameState
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _isNarrating = false);
-    });
+    
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -78,7 +78,13 @@ class _DeepawaliDrawingRangoliGameState
         ],
       );
     });
-    ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_prompt.mp3');
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_drawing_rangoli_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -109,8 +115,16 @@ class _DeepawaliDrawingRangoliGameState
     return 'රංගෝලි රටාව ලස්සනට පාට කරමු.';
   }
 
+  Future<void> _playFeedbackAndLock(String path) async {
+    setState(() => _isNarrating = true);
+    final duration = await ThemeSounds.playPrompt(path);
+    Future.delayed(duration, () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+  }
+
   void _completeGame() {
-    ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_completed.mp3');
+    _playFeedbackAndLock('audio/themes/deepawali_drawing_rangoli_completed.mp3');
     widget.activity.isCompleted = true;
     _successCtrl.forward();
     setState(() {});
@@ -136,7 +150,13 @@ class _DeepawaliDrawingRangoliGameState
                   if (isCompleted) {
                     ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_completed.mp3');
                   } else {
-                    ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_prompt.mp3');
+                    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final duration = await ThemeSounds.playPrompt('audio/themes/deepawali_drawing_rangoli_prompt.mp3');
+      Future.delayed(duration, () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
                   }
                 },
                 child: Text(
@@ -246,35 +266,16 @@ class _DeepawaliDrawingRangoliGameState
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: _colors.map((color) {
                               final isSelected = color == _selectedColor;
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 6),
-                                child: _ThreeDButton(
-                                  onTap: () {
-                                    setState(() {
-                                      _selectedColor = color;
-                                    });
-                                  },
-                                  borderRadius: 24,
-                                  borderWidth: isSelected ? 4.0 : 2.0,
-                                  backgroundColor: color,
-                                  borderColor: isSelected ? const Color(0xFF7209B7) : Colors.white,
-                                  shadowColor: const Color(0xFFE85D04),
-                                  shadowOffset: isSelected ? 0.0 : 4.0,
-                                  child: SizedBox(
-                                    width: isSelected ? 40 : 34,
-                                    height: isSelected ? 40 : 34,
-                                    child: isSelected
-                                        ? Center(
-                                            child: Icon(
-                                              Icons.check_rounded,
-                                              color: color == Colors.white
-                                                  ? Colors.grey.shade700
-                                                  : Colors.white,
-                                              size: 20,
-                                            ),
-                                          )
-                                        : null,
-                                  ),
+                              return GestureDetector(
+                                onTap: () {
+                                  setState(() {
+                                    _selectedColor = color;
+                                  });
+                                },
+                                child: CutePaintBucket(
+                                  color: color,
+                                  isSelected: isSelected,
+                                  size: 80,
                                 ),
                               );
                             }).toList(),
@@ -298,15 +299,8 @@ class _DeepawaliDrawingRangoliGameState
                               shadowOffset: 3.0,
                               child: const Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.delete_sweep_rounded, size: 20, color: Color(0xFFD32F2F)),
-                                    SizedBox(width: 6),
-                                    Text('මකන්න',
-                                        style: TextStyle(
-                                            fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFFD32F2F))),
-                                  ],
+                                child: Center(
+                                  child: Icon(Icons.delete_sweep_rounded, size: 20, color: Color(0xFFD32F2F)),
                                 ),
                               ),
                             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/assets/app_assets.dart';
 import '../../../core/localization/localized_text.dart';
+import '../../numeracy/widgets/math_dub.dart';
 import '../../numeracy/widgets/math_theme.dart';
 
 class SelRewardPopup extends StatefulWidget {
@@ -35,6 +36,7 @@ class _SelRewardPopupState extends State<SelRewardPopup>
   @override
   void initState() {
     super.initState();
+    MathDub.isSpeaking.addListener(_onVoiceStateChanged);
     _pulseCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 750),
@@ -46,13 +48,19 @@ class _SelRewardPopupState extends State<SelRewardPopup>
 
   @override
   void dispose() {
+    MathDub.isSpeaking.removeListener(_onVoiceStateChanged);
     _pulseCtrl.dispose();
     super.dispose();
+  }
+
+  void _onVoiceStateChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     final maxDialogHeight = MediaQuery.of(context).size.height * 0.85;
+    final buttonEnabled = !MathDub.isSpeaking.value;
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: ConstrainedBox(
@@ -85,7 +93,7 @@ class _SelRewardPopupState extends State<SelRewardPopup>
                     elevation: 6,
                     shadowColor: kMathGreenBottom.withValues(alpha: 0.5),
                   ),
-                  onPressed: widget.onBackToHome,
+                  onPressed: buttonEnabled ? widget.onBackToHome : null,
                   icon: const Icon(Icons.arrow_back_rounded, size: 16),
                   label: Text(
                     const LocalizedText('මගේ හිත වෙත', ta: 'என் உணர்வுகள்', en: 'My Feelings').current,

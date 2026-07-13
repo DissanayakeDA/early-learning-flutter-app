@@ -29,7 +29,6 @@ class CompletionPopup extends StatefulWidget {
     String? title,
     String? subtitle,
   }) {
-    MathDub.activityComplete();
     return showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -54,6 +53,8 @@ class _CompletionPopupState extends State<CompletionPopup>
   @override
   void initState() {
     super.initState();
+    MathDub.isSpeaking.addListener(_onVoiceStateChanged);
+    MathDub.activityComplete();
     _pulseCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 750),
@@ -65,8 +66,13 @@ class _CompletionPopupState extends State<CompletionPopup>
 
   @override
   void dispose() {
+    MathDub.isSpeaking.removeListener(_onVoiceStateChanged);
     _pulseCtrl.dispose();
     super.dispose();
+  }
+
+  void _onVoiceStateChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -75,6 +81,7 @@ class _CompletionPopupState extends State<CompletionPopup>
         LocalizedText('හරිම හොඳයි! 🎉', ta: 'மிகவும் நன்று! 🎉', en: 'Very good! 🎉').current;
     final resolvedSubtitle = widget.subtitle ??
         LocalizedText('ක්‍රියාකාරකම සම්පූර්ණයි!', ta: 'செயல்பாடு முடிந்தது!', en: 'Activity complete!').current;
+    final buttonEnabled = !MathDub.isSpeaking.value;
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
@@ -109,7 +116,7 @@ class _CompletionPopupState extends State<CompletionPopup>
                         elevation: 6,
                         shadowColor: kMathGreenBottom.withValues(alpha: 0.5),
                       ),
-                      onPressed: widget.onNext,
+                      onPressed: buttonEnabled ? widget.onNext : null,
                       icon: const Icon(Icons.arrow_forward_rounded),
                       label: Text(LocalizedText('ඊළඟට', ta: 'அடுத்து', en: 'Next').current),
                     ),

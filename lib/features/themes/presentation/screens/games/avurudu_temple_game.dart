@@ -184,6 +184,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     if (_stage != 2) return;
 
     if (number == 3) {
+      ThemeSounds.playCorrectDingEffect();
       _successCtrl.forward(from: 0);
       
       Future.delayed(const Duration(milliseconds: 2500), () {
@@ -328,21 +329,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
       appBar: ThemeAppBar(
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
-        actions: [
-          IconButton(
-            onPressed: () =>
-                _playAudio('audio/themes/avurudu_temple_prompt.mp3'),
-            icon: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
-            ),
-            tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
-              shape: const CircleBorder(),
-            ),
-          ),
-        ],
+
       ),
       body: Stack(
         children: [
