@@ -285,6 +285,12 @@ class MathDub {
       _isEnglish ? _tts('Very good! Three flowers!')
       : _isTamil ? _playTamil('very-good.mp3') : _play('flower-end.wav');
 
+  /// Plays once counting is finished (all items tapped), before the child
+  /// picks an answer — same clip regardless of language, shared by the
+  /// flower and mango counting games.
+  static Future<void> countContinue() =>
+      _playFullPathAndWait('images/new/count-continue.mp4');
+
   static Future<void> birdFeedIntro() {
     isQuizSpeaking.value = true;
     return _isEnglish ? _tts('Give one food to each bird.')

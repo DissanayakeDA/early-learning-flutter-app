@@ -125,6 +125,9 @@ class _CountMangoSceneState extends State<CountMangoScene>
     Future.delayed(const Duration(milliseconds: 950), () {
       if (mounted) setState(() => _countBubble[index] = null);
     });
+    if (_tappedMangoes.every((tapped) => tapped)) {
+      MathDub.countContinue();
+    }
   }
 
   void _onAnswerSelected(int answer) {

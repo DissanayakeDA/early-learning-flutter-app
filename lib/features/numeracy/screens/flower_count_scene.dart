@@ -228,6 +228,9 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
     Future.delayed(const Duration(milliseconds: 950), () {
       if (mounted) setState(() => _countBubble[index] = null);
     });
+    if (_isAwake.every((awake) => awake)) {
+      MathDub.countContinue();
+    }
   }
 
   void _onAnswer(int answer) {
