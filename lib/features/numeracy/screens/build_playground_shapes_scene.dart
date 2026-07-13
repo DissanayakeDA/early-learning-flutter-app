@@ -206,7 +206,7 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
     while (MathDub.isSpeaking.value) {
       await Future.delayed(const Duration(milliseconds: 100));
     }
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (mounted) {
       _showCompletionPopup();
     }
@@ -335,12 +335,14 @@ Widget build(BuildContext context) {
               ),
             )),
             
-            if (!_completed)
-              DragPathHint(
-                fromKey: _firstPieceKey,
-                toKey: _firstOutlineKey,
-                visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && _placed.isEmpty,
-              ),
+            DragPathHint(
+              fromKey: _firstPieceKey,
+              toKey: _firstOutlineKey,
+              visible: !_completed &&
+                  _introVoiceEnded &&
+                  !MathDub.isQuizSpeaking.value &&
+                  _placed.isEmpty,
+            ),
           ],
         ),
       ),

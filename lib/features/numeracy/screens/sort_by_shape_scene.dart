@@ -250,7 +250,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
     while (MathDub.isSpeaking.value) {
       await Future.delayed(const Duration(milliseconds: 100));
     }
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (mounted) {
       _showCompletionPopup();
     }
@@ -303,12 +303,14 @@ Widget build(BuildContext context) {
               ),
             )),
             
-            if (!_completed)
-              DragPathHint(
-                fromKey: _firstItemKey,
-                toKey: _circleBoxKey,
-                visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && _sortedIds.isEmpty,
-              ),
+            DragPathHint(
+              fromKey: _firstItemKey,
+              toKey: _circleBoxKey,
+              visible: !_completed &&
+                  _introVoiceEnded &&
+                  !MathDub.isQuizSpeaking.value &&
+                  _sortedIds.isEmpty,
+            ),
           ],
         ),
       ),

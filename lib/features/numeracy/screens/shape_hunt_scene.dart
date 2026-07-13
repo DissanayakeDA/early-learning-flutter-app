@@ -189,7 +189,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
     while (MathDub.isSpeaking.value) {
       await Future.delayed(const Duration(milliseconds: 100));
     }
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (mounted) {
       _showCompletionPopup();
     }
@@ -255,7 +255,8 @@ Widget build(BuildContext context) {
                                                   child,
                                                   Positioned(
                                                     top: -36,
-                                                    child: BlackTapHintArrow(
+                                                    child: TapHintArrow(
+                                                        color: Colors.white,
                                                         visible:
                                                             _selected.isEmpty),
                                                   ),

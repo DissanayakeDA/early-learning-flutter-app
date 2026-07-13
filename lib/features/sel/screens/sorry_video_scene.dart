@@ -42,6 +42,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
   @override
   void initState() {
     super.initState();
+    SelDub.isSpeaking.addListener(_onSelSpeakingChanged);
     WidgetsBinding.instance.addObserver(this);
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800));
@@ -168,8 +169,14 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
     setState(() {});
   }
 
+  void _onSelSpeakingChanged() {
+    if (mounted) setState(() {});
+  }
+
+
   @override
   void dispose() {
+    SelDub.isSpeaking.removeListener(_onSelSpeakingChanged);
     WidgetsBinding.instance.removeObserver(this);
     _controller?.removeListener(_videoListener);
     _controller?.dispose();
@@ -207,7 +214,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
   }
 
   /// Plays the correct-answer end voice, then shows the completion popup
-  /// 3 seconds after it finishes — no manual "next" tap required.
+  /// 0.5 seconds after it finishes — no manual "next" tap required.
   Future<void> _playEndVoiceThenFinish() async {
     if (_isTamil) {
       await SelDub.tamilVeryGood();
@@ -217,7 +224,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
       await SelDub.playFileAndWait('sorry-end.wav');
     }
     if (!mounted) return;
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     _finish();
   }
@@ -277,7 +284,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
             Positioned.fill(
               child: Center(
                 child: IgnorePointer(
-                  ignoring: _narrationActive,
+                  ignoring: _narrationActive || SelDub.isSpeaking.value,
                   child: Wrap(alignment: WrapAlignment.center, spacing: 32, runSpacing: 24, children: [
                     _buildAnswerCard(key: 'sorry', imageAsset: 'assets/images/math-func/block-sorry.png', label: const LocalizedText('සමාව ඉල්ලනවා', ta: 'மன்னிப்பு கேட்பேன்', en: "I'll say sorry").current, isCorrect: true),
                     _buildAnswerCard(key: 'laugh', imageAsset: 'assets/images/math-func/block-laugh.png', label: const LocalizedText('හිනා වෙනවා', ta: 'சிரிப்பேன்', en: "I'll laugh").current, isCorrect: false),
@@ -315,7 +322,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
                 const SizedBox(width: 12),
               ],
               if (!_isCorrect)
-                GestureDetector(onTap: _narrationActive ? null : _replay, child: Container(width: 68, height: 68, decoration: BoxDecoration(color: _narrationActive ? Colors.white.withValues(alpha: 0.4) : Colors.white, shape: BoxShape.circle), child: Icon(Icons.replay_rounded, color: _narrationActive ? Colors.orange.withValues(alpha: 0.4) : Colors.orange, size: 34))),
+                GestureDetector(onTap: (_narrationActive || SelDub.isSpeaking.value) ? null : _replay, child: Container(width: 68, height: 68, decoration: BoxDecoration(color: (_narrationActive || SelDub.isSpeaking.value) ? Colors.white.withValues(alpha: 0.4) : Colors.white, shape: BoxShape.circle), child: Icon(Icons.replay_rounded, color: (_narrationActive || SelDub.isSpeaking.value) ? Colors.orange.withValues(alpha: 0.4) : Colors.orange, size: 34))),
             ]),
           ),
         ],

@@ -97,6 +97,7 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
   @override
   void initState() {
     super.initState();
+    SelDub.isSpeaking.addListener(_onSelSpeakingChanged);
     WidgetsBinding.instance.addObserver(this);
     _guideText = widget.questionText;
     _sparkleCtrl = AnimationController(
@@ -261,8 +262,14 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
     }
   }
 
+  void _onSelSpeakingChanged() {
+    if (mounted) setState(() {});
+  }
+
+
   @override
   void dispose() {
+    SelDub.isSpeaking.removeListener(_onSelSpeakingChanged);
     WidgetsBinding.instance.removeObserver(this);
     _controller?.removeListener(_videoListener);
     _controller?.dispose();
@@ -305,7 +312,7 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
   }
 
   /// Plays the correct-answer end voice, then shows the completion popup
-  /// 3 seconds after it finishes — no manual "next" tap required.
+  /// 0.5 seconds after it finishes — no manual "next" tap required.
   Future<void> _playEndVoiceThenFinish() async {
     if (_isEnglish) {
       await SelDub.englishSpeakAndWait(widget.correctFeedbackText);
@@ -315,7 +322,7 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
       await SelDub.playFileAndWait(widget.endAudio!);
     }
     if (!mounted) return;
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     _finish();
   }
@@ -434,7 +441,7 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
             Positioned.fill(
               child: Center(
                 child: IgnorePointer(
-                  ignoring: _narrationActive,
+                  ignoring: _narrationActive || SelDub.isSpeaking.value,
                   child: Wrap(
                     alignment: WrapAlignment.center,
                     spacing: 24,
@@ -511,7 +518,7 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
                 ],
                 if (!_isCorrect)
                   GestureDetector(
-                    onTap: _narrationActive ? null : _replay,
+                    onTap: (_narrationActive || SelDub.isSpeaking.value) ? null : _replay,
                     child: Container(
                       width: 68,
                       height: 68,

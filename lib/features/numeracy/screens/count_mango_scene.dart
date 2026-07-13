@@ -125,6 +125,9 @@ class _CountMangoSceneState extends State<CountMangoScene>
     Future.delayed(const Duration(milliseconds: 950), () {
       if (mounted) setState(() => _countBubble[index] = null);
     });
+    if (_tappedMangoes.every((tapped) => tapped)) {
+      MathDub.countContinue();
+    }
   }
 
   void _onAnswerSelected(int answer) {
@@ -157,7 +160,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
     while (MathDub.isSpeaking.value) {
       await Future.delayed(const Duration(milliseconds: 100));
     }
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (mounted) {
       _showCompletionPopup();
     }
