@@ -38,10 +38,11 @@ class SeedDiaryObservationCard extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SeedDiaryImage(
-            assetPath: observation.selectedImageAsset,
+          SeedDiaryObservationImage(
+            observation: observation,
             width: compact ? 64 : 120,
             height: compact ? 64 : 120,
+            borderRadius: compact ? 12 : 18,
           ),
           SizedBox(height: compact ? 6 : 10),
           Text(
@@ -82,11 +83,6 @@ class SeedDiaryObservationCard extends StatelessWidget {
               const SizedBox(height: 6),
               _DetailRow(icon: '📏', text: observation.heightNote!),
             ],
-            if (observation.photoUrl != null &&
-                observation.photoUrl!.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              _PhotoPreview(url: observation.photoUrl!),
-            ],
           ],
         ],
       ),
@@ -119,8 +115,51 @@ class _DetailRow extends StatelessWidget {
   }
 }
 
-class _PhotoPreview extends StatelessWidget {
-  const _PhotoPreview({required this.url});
+/// Prefers the child's uploaded plant photo and falls back to the selected
+/// built-in observation image when no upload exists or loading fails.
+class SeedDiaryObservationImage extends StatelessWidget {
+  const SeedDiaryObservationImage({
+    required this.observation,
+    required this.width,
+    required this.height,
+    this.borderRadius = 14,
+    super.key,
+  });
+
+  final SeedDiaryObservation observation;
+  final double width;
+  final double height;
+  final double borderRadius;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = observation.photoUrl;
+    if (url == null || url.isEmpty) return _fallback();
+    final resolved = url.startsWith('http') ? url : '$_origin$url';
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: Image.network(
+        resolved,
+        width: width,
+        height: height,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _fallback(),
+      ),
+    );
+  }
+
+  Widget _fallback() => SeedDiaryImage(
+        assetPath: observation.selectedImageAsset,
+        width: width,
+        height: height,
+        borderRadius: borderRadius,
+      );
+
+  String get _origin => ApiConfig.baseUrl.replaceFirst(RegExp(r'/api/?$'), '');
+}
+
+class PhotoPreview extends StatelessWidget {
+  const PhotoPreview({required this.url, super.key});
 
   /// Either an absolute URL already, or a server-relative path like
   /// `/uploads/chat/xyz.jpg` returned by the upload endpoint — resolved

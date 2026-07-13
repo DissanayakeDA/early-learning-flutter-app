@@ -56,6 +56,18 @@ class _SeedDiaryObservationScreenState
   final _api = SeedDiaryApiService();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      SeedDiaryAudio.speak(
+        siAudioPath: 'assets/audio/little_explorer/sinhala/today_change.wav',
+        taText: 'இன்று செடியில் என்ன மாற்றம்?',
+        enText: 'What changed in the plant today?',
+      );
+    });
+  }
+
+  @override
   void dispose() {
     _noteController.dispose();
     super.dispose();
@@ -77,7 +89,14 @@ class _SeedDiaryObservationScreenState
 
   Future<void> _pickPhoto(ImageSource source) async {
     try {
-      final file = await ImagePicker().pickImage(source: source, imageQuality: 80);
+      await SeedDiaryAudio.speak(
+        siAudioPath: 'assets/audio/little_explorer/sinhala/image.wav',
+        taText: 'செடியின் படத்தைச் சேர்க்கவும்.',
+        enText: 'Add a photo of the plant.',
+        waitForComplete: true,
+      );
+      final file =
+          await ImagePicker().pickImage(source: source, imageQuality: 80);
       if (file != null && mounted) setState(() => _photo = file);
     } catch (_) {
       // Camera/gallery may be unavailable in this environment — evidence is
@@ -145,6 +164,12 @@ class _SeedDiaryObservationScreenState
   }
 
   Future<void> _showSuccess() async {
+    await SeedDiaryAudio.speak(
+      siAudioPath: 'assets/audio/little_explorer/sinhala/very_good_saved.wav',
+      taText: 'அருமை! இன்றைய கவனிப்பு சேமிக்கப்பட்டது.',
+      enText: "Great! Today's observation is saved.",
+    );
+    if (!mounted) return;
     await showSeedDiarySuccessDialog(
       context,
       message: _label(
@@ -155,9 +180,15 @@ class _SeedDiaryObservationScreenState
       actions: [
         SeedDiaryPrimaryButton(
           color: widget.color,
-          label: _label('කැලැන්ඩරය බලන්න', 'நாட்காட்டியை பார்க்கவும்',
-              'View Calendar'),
+          label: _label(
+              'කැලැන්ඩරය බලන්න', 'நாட்காட்டியை பார்க்கவும்', 'View Calendar'),
           onTap: () {
+            SeedDiaryAudio.speak(
+              siAudioPath:
+                  'assets/audio/little_explorer/sinhala/see_calendar.wav',
+              taText: 'நாட்காட்டியைப் பார்க்கவும்.',
+              enText: 'View the calendar.',
+            );
             Navigator.of(context).pop();
             Navigator.of(context).pop(true);
           },
@@ -167,6 +198,12 @@ class _SeedDiaryObservationScreenState
           label: _label('නැවත පැළය බලන්න', 'மீண்டும் செடியைப் பார்ப்போம்',
               'Check Again Later'),
           onTap: () {
+            SeedDiaryAudio.speak(
+              siAudioPath:
+                  'assets/audio/little_explorer/sinhala/see_plant_again.wav',
+              taText: 'மீண்டும் செடியைப் பார்ப்போம்.',
+              enText: 'Check the plant again later.',
+            );
             Navigator.of(context).pop();
             Navigator.of(context).pop(true);
           },
@@ -213,23 +250,31 @@ class _SeedDiaryObservationScreenState
                   ),
                 ),
                 const SizedBox(height: 18),
-                Row(
-                  children: _options.map((option) {
-                    final label = (option['label'] as LocalizedText).of(context);
-                    return Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: SeedDiaryOptionCard(
-                          label: label,
-                          imageAsset: option['imageAsset'] as String?,
-                          selected: _selectedKey == option['key'],
-                          color: color,
-                          onTap: () =>
-                              setState(() => _selectedKey = option['key'] as String),
+                SizedBox(
+                  height: 220,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    children: _options.map((option) {
+                      final label =
+                          (option['label'] as LocalizedText).of(context);
+                      return SizedBox(
+                        width: 175,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: SeedDiaryOptionCard(
+                            label: label,
+                            imageAsset: option['imageAsset'] as String?,
+                            imageSize: 130,
+                            selected: _selectedKey == option['key'],
+                            color: color,
+                            onTap: () => setState(
+                                () => _selectedKey = option['key'] as String),
+                          ),
                         ),
-                      ),
-                    );
-                  }).toList(),
+                      );
+                    }).toList(),
+                  ),
                 ),
                 const SizedBox(height: 24),
                 _EvidenceForm(
@@ -317,7 +362,9 @@ class _EvidenceForm extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            _label('විස්තර එකතු කරන්න (විකල්ප)', 'விவரங்களைச் சேர்க்கவும் (விருப்பம்)',
+            _label(
+                'විස්තර එකතු කරන්න (විකල්ප)',
+                'விவரங்களைச் சேர்க்கவும் (விருப்பம்)',
                 'Add details (optional)'),
             style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
           ),
@@ -358,7 +405,8 @@ class _EvidenceForm extends StatelessWidget {
                 child: Text(
                   '${leafCount ?? 0}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w900, fontSize: 16),
                 ),
               ),
               _StepperButton(
@@ -389,8 +437,23 @@ class _EvidenceForm extends StatelessWidget {
           const SizedBox(height: 14),
 
           // Photo
-          Text(_label('ඡායාරූපය', 'புகைப்படம்', 'Photo'),
-              style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(
+            _label(
+              'අද මගේ පැළයේ ඡායාරූපයක් එක් කරන්න',
+              'இன்று என் செடியின் படத்தைச் சேர்க்கவும்',
+              'Add a photo of my plant today',
+            ),
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            _label(
+              'මෙය කැලැන්ඩරයේ අද දිනයේ පෙන්වයි (විකල්ප).',
+              'இது நாள்காட்டியில் இன்றைய தேதியில் தோன்றும் (விருப்பம்).',
+              'This will appear on today\'s calendar entry (optional).',
+            ),
+            style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+          ),
           const SizedBox(height: 8),
           if (photo != null)
             Stack(
@@ -398,7 +461,7 @@ class _EvidenceForm extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(16),
                   child: Image.file(File(photo!.path),
-                      width: 110, height: 110, fit: BoxFit.cover),
+                      width: 190, height: 190, fit: BoxFit.cover),
                 ),
                 Positioned(
                   top: 4,

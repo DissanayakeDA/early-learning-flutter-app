@@ -10,26 +10,35 @@ import 'seed_diary_prediction_screen.dart';
 const _plantLabDir = 'assets/images/little_explorer/plant/plant_lab';
 
 class _Step {
-  const _Step(this.imageAsset, this.si, this.ta, this.en);
+  const _Step(this.imageAsset, this.siAudioPath, this.si, this.ta, this.en);
   final String imageAsset;
+  final String siAudioPath;
   final String si;
   final String ta;
   final String en;
 }
 
 const _steps = [
-  _Step('$_plantLabDir/pot.png', 'කුඩා බඳුනක් ගන්න.',
+  _Step('$_plantLabDir/pot.png', 'get_small_bucket.wav', 'කුඩා බඳුනක් ගන්න.',
       'ஒரு சிறிய குடுவையை எடுக்கவும்.', 'Take a small pot.'),
-  _Step('$_plantLabDir/add_soil.png', 'පස් ටිකක් දමන්න.',
+  _Step('$_plantLabDir/add_soil.png', 'add_soil.wav', 'පස් ටිකක් දමන්න.',
       'சிறிது மண்ணை போடுங்கள்.', 'Add some soil.'),
-  _Step('$_plantLabDir/add_seeds.jpg', 'බීජයක් දමන්න.',
+  _Step('$_plantLabDir/add_seeds.jpg', 'add_seeds.wav', 'බීජයක් දමන්න.',
       'ஒரு விதையை போடுங்கள்.', 'Put a seed.'),
-  _Step('$_plantLabDir/add_water.jpg', 'වතුර ටිකක් දමන්න.',
+  _Step('$_plantLabDir/add_water.jpg', 'add_water.wav', 'වතුර ටිකක් දමන්න.',
       'சிறிது தண்ணீர் ஊற்றுங்கள்.', 'Add a little water.'),
-  _Step('$_plantLabDir/keep_plant_sunlight.webp', 'හිරු එළිය ලැබෙන තැනක තබන්න.',
-      'சூரிய ஒளி கிடைக்கும் இடத்தில் வையுங்கள்.', 'Keep it where it gets sunlight.'),
-  _Step('$_plantLabDir/keep_observe.jpg', 'දින කිහිපයක් හොඳින් බලමු.',
-      'சில நாட்கள் கவனமாக பார்ப்போம்.', "Let's observe it for a few days."),
+  _Step(
+      '$_plantLabDir/keep_plant_sunlight.webp',
+      'keep_gets_sunlight.wav',
+      'හිරු එළිය ලැබෙන තැනක තබන්න.',
+      'சூரிய ஒளி கிடைக்கும் இடத்தில் வையுங்கள்.',
+      'Keep it where it gets sunlight.'),
+  _Step(
+      '$_plantLabDir/keep_observe.jpg',
+      'observe_few_days.wav',
+      'දින කිහිපයක් හොඳින් බලමු.',
+      'சில நாட்கள் கவனமாக பார்ப்போம்.',
+      "Let's observe it for a few days."),
 ];
 
 /// The 6-step "how to plant a seed" walkthrough — one big cute card per step,
@@ -55,7 +64,11 @@ class _SeedDiaryInstructionScreenState
 
   void _playStep(int index) {
     final step = _steps[index];
-    SeedDiaryAudio.speak(taText: step.ta, enText: step.en);
+    SeedDiaryAudio.speak(
+      siAudioPath: 'assets/audio/little_explorer/sinhala/${step.siAudioPath}',
+      taText: step.ta,
+      enText: step.en,
+    );
   }
 
   @override
@@ -163,8 +176,8 @@ class _SeedDiaryInstructionScreenState
                 SeedDiaryPrimaryButton(
                   color: color,
                   label: isLast
-                      ? _label('මම බීජය සිටුවා අවසන්', 'நான் விதை நட்டுவிட்டேன்',
-                          'I planted the seed')
+                      ? _label('මම බීජය සිටුවා අවසන්',
+                          'நான் விதை நட்டுவிட்டேன்', 'I planted the seed')
                       : _label('ඊළඟට', 'அடுத்து', 'Next'),
                   onTap: () {
                     if (isLast) {

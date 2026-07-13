@@ -1,6 +1,8 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/localization/localized_text.dart';
+import '../../../core/services/learning_progress_service.dart';
+import '../../auth/data/services/auth_service.dart';
 import '../models/explorer_activity.dart';
 import '../models/explorer_zone.dart';
 
@@ -45,7 +47,8 @@ final List<ExplorerZone> littleExplorerZones = [
           ta: 'சுற்றுப்புறத்தில் உள்ளவை இயற்கையானவையா நாம் செய்தவையா பார்ப்போம்.',
           en: 'Let\'s see if things around us come from nature or are made by us.',
         ),
-        iconAsset: 'assets/images/little_explorer/nature_detective/nature_detector.jpg',
+        iconAsset:
+            'assets/images/little_explorer/nature_detective/nature_detector.jpg',
         type: ExplorerActivityType.sorting,
         prompt: _t(
           'මේ දේ පොළොවෙන් ලැබෙන දෙයක්ද? අපිම හදපු දෙයක්ද? බලලා දමමු.',
@@ -96,14 +99,14 @@ final List<ExplorerZone> littleExplorerZones = [
             [
               _siAudio(
                   'nature_detective/natural_vs_manmade/natural_vs_manmade_q1.mp3'),
-              _siAudio(
-                  'nature_detective/natural_vs_manmade/natural_vs_manmade_q2_options.mp3'),
+              _siAudio('from_nature.wav'),
+              _siAudio('we_make_it.wav'),
             ],
             [
               _siAudio(
                   'nature_detective/natural_vs_manmade/natural_vs_manmade_q2.mp3'),
-              _siAudio(
-                  'nature_detective/natural_vs_manmade/natural_vs_manmade_q2_options.mp3'),
+              _siAudio('we_make_it.wav'),
+              _siAudio('from_nature.wav'),
             ],
           ],
           'videoQuestions': [
@@ -123,8 +126,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/nature_detective/detector/ac_1_basket_leaf.png',
                   'correct': true,
-                  'siAudioPath': _siAudio(
-                      'nature_detective/natural_vs_manmade/natural_vs_manmade_options.mp3'),
+                  'siAudioPath': _siAudio('from_nature.wav'),
                   'taAudioPath': _taAudio('23'),
                 },
                 {
@@ -133,8 +135,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/nature_detective/detector/ac_1_basket_hammer.png',
                   'correct': false,
-                  'siAudioPath': _siAudio(
-                      'nature_detective/natural_vs_manmade/natural_vs_manmade_options.mp3'),
+                  'siAudioPath': _siAudio('we_make_it.wav'),
                   'taAudioPath': _taAudio('24'),
                 },
               ],
@@ -155,8 +156,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/nature_detective/detector/ac_1_basket_hammer.png',
                   'correct': true,
-                  'siAudioPath': _siAudio(
-                      'nature_detective/natural_vs_manmade/natural_vs_manmade_q2_options.mp3'),
+                  'siAudioPath': _siAudio('we_make_it.wav'),
                   'taAudioPath': _taAudio('26'),
                 },
                 {
@@ -165,8 +165,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/nature_detective/detector/ac_1_basket_leaf.png',
                   'correct': false,
-                  'siAudioPath': _siAudio(
-                      'nature_detective/natural_vs_manmade/natural_vs_manmade_q2_options.mp3'),
+                  'siAudioPath': _siAudio('from_nature.wav'),
                   'taAudioPath': _taAudio('27'),
                 },
               ],
@@ -305,16 +304,14 @@ final List<ExplorerZone> littleExplorerZones = [
           'titleTaAudio': _taAudio('36'),
           'videoQuestionAudioPaths': [
             [
-              _siAudio(
-                  'nature_detective/plant_needs/plant_needs_q1.mp3'),
-              _siAudio(
-                  'nature_detective/plant_needs/plant_needs_options_q1.mp3'),
+              _siAudio('nature_detective/plant_needs/plant_needs_q1.mp3'),
+              _siAudio('water.wav'),
+              _siAudio('fire.wav'),
             ],
             [
-              _siAudio(
-                  'nature_detective/plant_needs/plant_needs_q2.mp3'),
-              _siAudio(
-                  'nature_detective/plant_needs/plant_needs_options_q2.mp3'),
+              _siAudio('nature_detective/plant_needs/plant_needs_q2.mp3'),
+              _siAudio('want.wav'),
+              _siAudio('not_need.wav'),
             ],
           ],
           'videoQuestions': [
@@ -333,8 +330,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/nature_detective/plant_needs/ac_2_water.png',
                   'correct': true,
-                  'siAudioPath': _siAudio(
-                      'nature_detective/plant_needs/plant_needs_options_q1.mp3'),
+                  'siAudioPath': _siAudio('water.wav'),
                   'taAudioPath': _taAudio('40'),
                 },
                 {
@@ -342,8 +338,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/nature_detective/plant_needs/ac_2_fire.png',
                   'correct': false,
-                  'siAudioPath': _siAudio(
-                      'nature_detective/plant_needs/plant_needs_options_q1.mp3'),
+                  'siAudioPath': _siAudio('fire.wav'),
                   'taAudioPath': _taAudio('41'),
                 },
               ],
@@ -362,8 +357,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/nature_detective/plant_needs/ac_2_want.png',
                   'correct': true,
-                  'siAudioPath': _siAudio(
-                      'nature_detective/plant_needs/plant_needs_options_q2.mp3'),
+                  'siAudioPath': _siAudio('want.wav'),
                   'taAudioPath': _taAudio('43'),
                 },
                 {
@@ -371,8 +365,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/nature_detective/plant_needs/ac_2_don\'t_want.png',
                   'correct': false,
-                  'siAudioPath': _siAudio(
-                      'nature_detective/plant_needs/plant_needs_options_q2.mp3'),
+                  'siAudioPath': _siAudio('not_need.wav'),
                   'taAudioPath': _taAudio('44'),
                 },
               ],
@@ -467,7 +460,8 @@ final List<ExplorerZone> littleExplorerZones = [
           ta: 'வீடியோவில் காணும் விலங்குகளை காட்டு அல்லது வீட்டு விலங்கு என வகைப்படுத்துவோம்.',
           en: 'Let\'s sort the animals we see in the video as wild or domestic.',
         ),
-        iconAsset: 'assets/images/little_explorer/nature_detective/domestic_animal.jpg',
+        iconAsset:
+            'assets/images/little_explorer/nature_detective/domestic_animal.jpg',
         type: ExplorerActivityType.sorting,
         prompt: _t('සතුන් බලමු. ඒවා කැලෑ සතුන්ද? සුරතල් සතුන්ද?',
             ta: 'விலங்குகளைப் பார்ப்போம். அவை காட்டு விலங்குகளா? வீட்டு விலங்குகளா?',
@@ -509,14 +503,14 @@ final List<ExplorerZone> littleExplorerZones = [
             [
               _siAudio(
                   'nature_detective/wild_or_domestic/wild_or_domestic_q1.mp3'),
-              _siAudio(
-                  'nature_detective/wild_or_domestic/wild_or_domestic_q1_options.mp3'),
+              _siAudio('in_the_wild.wav'),
+              _siAudio('in_a_shop.wav'),
             ],
             [
               _siAudio(
                   'nature_detective/wild_or_domestic/wild_or_domestic_q2.mp3'),
-              _siAudio(
-                  'nature_detective/wild_or_domestic/wild_or_domestic_q2_options.mp3'),
+              _siAudio('the_forest.wav'),
+              _siAudio('home.wav'),
             ],
           ],
           'videoQuestions': [
@@ -536,8 +530,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_environment.webp',
                   'correct': true,
-                  'siAudioPath': _siAudio(
-                      'nature_detective/wild_or_domestic/wild_or_domestic_q1_options.mp3'),
+                  'siAudioPath': _siAudio('in_the_wild.wav'),
                   'taAudioPath': _taAudio('56'),
                 },
                 {
@@ -545,8 +538,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_shop.jpg',
                   'correct': false,
-                  'siAudioPath': _siAudio(
-                      'nature_detective/wild_or_domestic/wild_or_domestic_q1_options.mp3'),
+                  'siAudioPath': _siAudio('in_a_shop.wav'),
                   'taAudioPath': _taAudio('57'),
                 },
               ],
@@ -565,8 +557,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_jungle.jpg',
                   'correct': true,
-                  'siAudioPath': _siAudio(
-                      'nature_detective/wild_or_domestic/wild_or_domestic_q2_options.mp3'),
+                  'siAudioPath': _siAudio('the_forest.wav'),
                   'taAudioPath': _taAudio('59'),
                 },
                 {
@@ -574,8 +565,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_home.png',
                   'correct': false,
-                  'siAudioPath': _siAudio(
-                      'nature_detective/wild_or_domestic/wild_or_domestic_q2_options.mp3'),
+                  'siAudioPath': _siAudio('home.wav'),
                   'taAudioPath': _taAudio('60'),
                 },
               ],
@@ -594,8 +584,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   _t('කැලෑ සතුන්', ta: 'காட்டு விலங்குகள்', en: 'Wild animals'),
               'iconAsset':
                   'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_jungle.jpg',
-              'siAudioPath': _siAudio(
-                  'nature_detective/wild_or_domestic/wild_or_domestic_category_01.mp3'),
+              'siAudioPath': _siAudio('wild_animals.wav'),
               'taAudioPath': _taAudio('61'),
             },
             {
@@ -604,8 +593,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   ta: 'வீட்டு விலங்குகள்', en: 'Domestic animals'),
               'iconAsset':
                   'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_home.png',
-              'siAudioPath': _siAudio(
-                  'nature_detective/wild_or_domestic/wild_or_domestic_category_02.mp3'),
+              'siAudioPath': _siAudio('domestic_animals.wav'),
               'taAudioPath': _taAudio('62'),
             },
           ],
@@ -687,7 +675,8 @@ final List<ExplorerZone> littleExplorerZones = [
       en: 'Let\'s learn about animal body parts and what they do.',
     ),
     siIntroAudioPaths: [
-      'assets/audio/little_explorer/sinhala/nature_detective/learn_about_animals/learn_about_animals.mp3',
+      _siAudio('learn_about_animals.wav'),
+      _siAudio('learn_about_animals_description.mp3'),
     ],
     taIntroAudioPaths: [_taAudio('69'), _taAudio('70')],
     activities: [
@@ -768,6 +757,7 @@ final List<ExplorerZone> littleExplorerZones = [
         data: {
           'animalId': 'rat',
           'videoPath': 'assets/images/hurt-animals/rat-gif.mp4',
+          'instructionAudioPath': _siAudio('click_bodyparts_of_mouse.mp3'),
           'introAudioPath': 'assets/images/hurt-animals/rat.mp3',
           'introAudioPathTa': 'assets/images/hurt-animals/tamil/rat.mp4',
           'introAudioPathEn': 'assets/images/hurt-animals/english/rat.mp4',
@@ -837,6 +827,9 @@ final List<ExplorerZone> littleExplorerZones = [
       ta: 'வானத்தைப் பார்த்து மழை, சூரியன், மேகம், காற்று ஆகியவற்றை அறிவோம்.',
       en: 'Let\'s look at the sky and learn about rain, sun, clouds and wind.',
     ),
+    siIntroAudioPaths: [
+      _siAudio('today_weather_selection.mp3'),
+    ],
     taIntroAudioPaths: [_taAudio('82'), _taAudio('83')],
     activities: [
       // ── 2.1 Today's weather ─────────────────────────────────────────────
@@ -862,41 +855,35 @@ final List<ExplorerZone> littleExplorerZones = [
         requiresAdult: true,
         videoPaths: [
           'assets/videos/explorer/weather_watcher/climate_intro.mp4',
-          'assets/videos/explorer/weather_watcher/climate_teaching.mp4',
-          'assets/videos/explorer/weather_watcher/climate_questioning.mp4',
         ],
         voiceOverPaths: {
           'si': [
-            _siAudio('today_weather_title.mp3'),
-            _siAudio('today_weather_prompt.mp3'),
-            _siAudio('today_weather_question.mp3'),
+            _siAudio('weather_watcher_description.mp3'),
+            _siAudio('today_weather_ques.mp3'),
           ],
         },
         videoNarrationScripts: {
           'ta': [
             'நாம் ஜன்னல் வழியாக வானத்தைப் பார்ப்போம். இன்று வானம் எப்படி?',
-            'சூரியன் தெரிந்தால் வெயில். மேகம் தெரிந்தால் மேகம். மழை பெய்தால் மழை. மரங்கள் அசைந்தால் காற்று.',
-            'நீ இன்று பார்க்கும் வானிலையைத் தேர்ந்தெடு. வெயிலா? மேகமா? மழையா? காற்றா?',
           ],
           'en': [
             'Let\'s look at the sky through the window. How is the sky today?',
-            'If we see the sun, it is sunny. If we see clouds, it is cloudy. If rain is falling, it is rainy. If trees are moving, it is windy.',
-            'Choose the weather you see today. Is it sunny? Is it cloudy? Is it rainy? Is it windy?',
           ],
         },
         siIntroAudio: [
-          _siAudio('today_weather_prompt.mp3'),
-          _siAudio('today_weather_question.mp3'),
+          _siAudio('weather_watcher_description.mp3'),
+          _siAudio('today_weather_ques.mp3'),
         ],
         taIntroAudio: [_taAudio('84'), _taAudio('85')],
         data: {
           'question': _t('අද කාලගුණය තෝරන්න.',
               ta: 'இன்றைய வானிலையைத் தேர்ந்தெடுங்கள்.',
               en: 'Pick today\'s weather.'),
-          'questionSiAudio': _siAudio('today_weather_question.mp3'),
+          'questionSiAudio': _siAudio('today_weather_ques.mp3'),
           'questionTaAudio': _taAudio('86'),
           'options': [
             {
+              'key': 'sunny',
               'label': _t('හිරුයි', ta: 'வெயில்', en: 'Sunny'),
               'imageAsset':
                   'assets/images/little_explorer/climate/weather_watcher/weather_watcher_sunny.jpg',
@@ -904,6 +891,7 @@ final List<ExplorerZone> littleExplorerZones = [
               'taAudioPath': _taAudio('87'),
             },
             {
+              'key': 'cloudy',
               'label': _t('වලාකුළුයි', ta: 'மேகமூட்டம்', en: 'Cloudy'),
               'imageAsset':
                   'assets/images/little_explorer/climate/weather_watcher/weather_watcher_cloudy.webp',
@@ -911,13 +899,15 @@ final List<ExplorerZone> littleExplorerZones = [
               'taAudioPath': _taAudio('88'),
             },
             {
+              'key': 'rainy',
               'label': _t('වැස්සයි', ta: 'மழை', en: 'Rainy'),
               'imageAsset':
                   'assets/images/little_explorer/climate/weather_watcher/weather_watcher_rainy.jpg',
-              'siAudioPath': _siAudio('today_weather_option_rainy.mp3'),
+              'siAudioPath': _siAudio('today_weather_option_rain.mp3'),
               'taAudioPath': _taAudio('89'),
             },
             {
+              'key': 'windy',
               'label': _t('සුළඟයි', ta: 'காற்று', en: 'Windy'),
               'imageAsset':
                   'assets/images/little_explorer/climate/weather_watcher/weather_watcher_windy.webp',
@@ -974,11 +964,13 @@ final List<ExplorerZone> littleExplorerZones = [
           'videoQuestionAudioPaths': [
             [
               _siAudio('rainy_day_effects_quiz_v_q1.mp3'),
-              _siAudio('rainy_day_effects_quiz_q1_options.mp3'),
+              _siAudio('wet.wav'),
+              _siAudio('dry.wav'),
             ],
             [
               _siAudio('rainy_day_effects_quiz_v_q2.mp3'),
-              _siAudio('rainy_day_effects_quiz_q2_options.mp3'),
+              _siAudio('want.wav'),
+              _siAudio('not_need.wav'),
             ],
           ],
           'videoQuestions': [
@@ -995,8 +987,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/climate/rainy_day_effects/wet_yard.jpg',
                   'correct': true,
-                  'siAudioPath':
-                      _siAudio('rainy_day_effects_quiz_q1_option_wet.mp3'),
+                  'siAudioPath': _siAudio('wet.wav'),
                   'taAudioPath': _taAudio('96'),
                 },
                 {
@@ -1004,8 +995,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/climate/rainy_day_effects/dry_yard.jpg',
                   'correct': false,
-                  'siAudioPath':
-                      _siAudio('rainy_day_effects_quiz_q1_options.mp3'),
+                  'siAudioPath': _siAudio('dry.wav'),
                   'taAudioPath': _taAudio('97'),
                 },
               ],
@@ -1023,8 +1013,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/climate/rainy_day_effects/good.png',
                   'correct': true,
-                  'siAudioPath': _siAudio(
-                      'rainy_day_effects_quiz_q2_option_not_needed.mp3'),
+                  'siAudioPath': _siAudio('want.wav'),
                   'taAudioPath': _taAudio('99'),
                 },
                 {
@@ -1032,8 +1021,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/climate/rainy_day_effects/bad.png',
                   'correct': false,
-                  'siAudioPath': _siAudio(
-                      'rainy_day_effects_quiz_q2_option_not_needed.mp3'),
+                  'siAudioPath': _siAudio('not_need.wav'),
                   'taAudioPath': _taAudio('100'),
                 },
               ],
@@ -1042,8 +1030,7 @@ final List<ExplorerZone> littleExplorerZones = [
           'instruction': _t('වැස්සට සම්බන්ධ දේ වැසි පැත්තට දමන්න.',
               ta: 'மழையுடன் தொடர்புடையவற்றை மழைப் பக்கம் போடுங்கள்.',
               en: 'Put rain-related things on the rain side.'),
-          'instructionSiAudio':
-              _siAudio('rainy_day_effects_quiz_prompt.mp3'),
+          'instructionSiAudio': _siAudio('rainy_day_effects_quiz_prompt.mp3'),
           'instructionTaAudio': _taAudio('94'),
           'categories': [
             {
@@ -1156,7 +1143,7 @@ final List<ExplorerZone> littleExplorerZones = [
               'label': _t('උස වුණා', ta: 'உயரமானது', en: 'Grew taller'),
               'imageAsset':
                   'assets/images/little_explorer/plant/plant_lab/plant_lab_grew_taller.jpg',
-              'siAudioPath': _siAudio('seed_diary_see_differences.mp3'),
+              'siAudioPath': _siAudio('tall.wav'),
               'taAudioPath': _taAudio('112'),
             },
             {
@@ -1165,7 +1152,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   ta: 'இலைகள் அதிகமாயின', en: 'More leaves'),
               'imageAsset':
                   'assets/images/little_explorer/plant/plant_lab/plant_lab_more_leaves.webp',
-              'siAudioPath': _siAudio('seed_diary_plant_transition.mp3'),
+              'siAudioPath': _siAudio('leaf_count.wav'),
               'taAudioPath': _taAudio('113'),
             },
             {
@@ -1173,7 +1160,7 @@ final List<ExplorerZone> littleExplorerZones = [
               'label': _t('වෙනසක් නැහැ', ta: 'மாற்றம் இல்லை', en: 'No change'),
               'imageAsset':
                   'assets/images/little_explorer/plant/plant_lab/plant_lab_no_change.jpg',
-              'siAudioPath': _siAudio('seed_diary_see_differences.mp3'),
+              'siAudioPath': _siAudio('today_change.wav'),
               'taAudioPath': _taAudio('114'),
             },
           ],
@@ -1184,7 +1171,7 @@ final List<ExplorerZone> littleExplorerZones = [
               en: 'I will check my plant again.'),
           'reflectionImageAsset':
               'assets/images/little_explorer/plant/plant_lab/plant_lab_check.jpg',
-          'reflectionSiAudio': _siAudio('seed_diary_plant_transition.mp3'),
+          'reflectionSiAudio': _siAudio('see_plant_again.wav'),
           'reflectionTaAudio': _taAudio('115'),
         },
       ),
@@ -1206,6 +1193,10 @@ final List<ExplorerZone> littleExplorerZones = [
       ta: 'மிதப்பவை, மூழ்குபவை மற்றும் நீரின் மாற்றங்களை ஆராய்வோம்.',
       en: 'Let\'s test what floats, what sinks and how water changes.',
     ),
+    siIntroAudioPaths: [
+      _siAudio('float_or_sink_detector_title.mp3'),
+      _siAudio('float_or_sink.mp3'),
+    ],
     taIntroAudioPaths: [_taAudio('116'), _taAudio('117')],
     activities: [
       ExplorerActivity(
@@ -1218,7 +1209,8 @@ final List<ExplorerZone> littleExplorerZones = [
           ta: 'இலை, கற்கள், காகித படகு ஆகியவற்றை நீரில் பரிசோதிப்போம்.',
           en: 'Let\'s test a leaf, rocks and a paper boat in water.',
         ),
-        iconAsset: 'assets/images/little_explorer/floating_sinking/paper_boat.png',
+        iconAsset:
+            'assets/images/little_explorer/floating_sinking/paper_boat.png',
         type: ExplorerActivityType.predictionExperiment,
         prompt: _t(
           'මේ දේ වතුරේ පාවෙයිද? ගිලෙයිද? මුලින්ම හිතමු, පසුව පරීක්ෂා කරමු.',
@@ -1262,11 +1254,13 @@ final List<ExplorerZone> littleExplorerZones = [
           'videoQuestionAudioPaths': [
             [
               _siAudio('float_or_sink_quiz_q1.mp3'),
-              _siAudio('float_or_sink_quiz_q1_paper_boat_options.mp3'),
+              _siAudio('floats.wav'),
+              _siAudio('sinks.wav'),
             ],
             [
               _siAudio('float_or_sink_quiz_q2.mp3'),
-              _siAudio('float_or_sink_quiz_q2_options.mp3'),
+              _siAudio('sinks.wav'),
+              _siAudio('floats.wav'),
             ],
           ],
           'videoQuestions': [
@@ -1283,8 +1277,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/floating_sinking/floating.jpg',
                   'correct': true,
-                  'siAudioPath':
-                      _siAudio('float_or_sink_quiz_q1_paper_boat.mp3'),
+                  'siAudioPath': _siAudio('floats.wav'),
                   'taAudioPath': _taAudio('121'),
                 },
                 {
@@ -1292,8 +1285,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/floating_sinking/sinking.webp',
                   'correct': false,
-                  'siAudioPath':
-                      _siAudio('float_or_sink_quiz_q1_paper_boat_options.mp3'),
+                  'siAudioPath': _siAudio('sinks.wav'),
                   'taAudioPath': _taAudio('122'),
                 },
               ],
@@ -1312,8 +1304,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/floating_sinking/sinking.webp',
                   'correct': true,
-                  'siAudioPath':
-                      _siAudio('float_or_sink_quiz_q2_options.mp3'),
+                  'siAudioPath': _siAudio('sinks.wav'),
                   'taAudioPath': _taAudio('124'),
                 },
                 {
@@ -1321,8 +1312,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/floating_sinking/floating.jpg',
                   'correct': false,
-                  'siAudioPath':
-                      _siAudio('float_or_sink_quiz_q2_options.mp3'),
+                  'siAudioPath': _siAudio('floats.wav'),
                   'taAudioPath': _taAudio('125'),
                 },
               ],
@@ -1370,8 +1360,8 @@ final List<ExplorerZone> littleExplorerZones = [
               'assets/images/little_explorer/floating_sinking/floating.jpg',
           'sinkImageAsset':
               'assets/images/little_explorer/floating_sinking/sinking.webp',
-          'floatSiAudio': _siAudio('ui_strings/floats.mp3'),
-          'sinkSiAudio': _siAudio('ui_strings/sinks.mp3'),
+          'floatSiAudio': _siAudio('floats.wav'),
+          'sinkSiAudio': _siAudio('sinks.wav'),
           'resultQuestion': _t('පරීක්ෂා කළාම මොකද වුණේ?',
               ta: 'பரிசோதித்தபோது என்ன நடந்தது?',
               en: 'What happened when we tested?'),
@@ -1398,6 +1388,10 @@ final List<ExplorerZone> littleExplorerZones = [
       ta: 'சூரியன், நிலா, நட்சத்திரங்கள், ஒளி மற்றும் நிழல் பற்றி பார்ப்போம்.',
       en: 'Let\'s learn about the sun, moon, stars, light and shadows.',
     ),
+    siIntroAudioPaths: [
+      _siAudio('light_and_shadow.mp3'),
+      _siAudio('day_night_sort_ins.mp3'),
+    ],
     taIntroAudioPaths: [_taAudio('132'), _taAudio('133')],
     activities: [
       // ── 5.1 Day or Night ────────────────────────────────────────────────
@@ -1419,7 +1413,7 @@ final List<ExplorerZone> littleExplorerZones = [
         videoPaths: ['assets/videos/day_night.mp4'],
         voiceOverPaths: {
           'si': [
-            _siAudio('day_night_sort_title.mp3'),
+            _siAudio('day_night_sort_day_or_night.mp3'),
           ],
         },
         videoNarrationScripts: {
@@ -1431,22 +1425,22 @@ final List<ExplorerZone> littleExplorerZones = [
           ],
         },
         siIntroAudio: [
-          _siAudio('day_night_sort_title.mp3'),
-          _siAudio('day_night_sort_prompt.mp3')
+          _siAudio('day_night_sort_day_or_night.mp3'),
         ],
         taIntroAudio: [_taAudio('134'), _taAudio('135')],
         data: {
-          'titleSiAudio': _siAudio('day_night_sort_title.mp3'),
+          'titleSiAudio': _siAudio('day_night_sort_day_or_night.mp3'),
           'titleTaAudio': _taAudio('134'),
-          'categorySiAudio': _siAudio('day_night_sort_instruction.mp3'),
           'videoQuestionAudioPaths': [
             [
               _siAudio('day_night_sort_quiz_q1.mp3'),
-              _siAudio('day_night_sort_quiz_q1_option_daytime.mp3'),
+              _siAudio('day.wav'),
+              _siAudio('night.wav'),
             ],
             [
               _siAudio('day_night_sort_quiz_q2.mp3'),
-              _siAudio('day_night_sort_quiz_q2_option_night.mp3'),
+              _siAudio('night.wav'),
+              _siAudio('day.wav'),
             ],
           ],
           'videoQuestions': [
@@ -1463,8 +1457,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/light_shadow/day_night/day.jpg',
                   'correct': true,
-                  'siAudioPath':
-                      _siAudio('day_night_sort_quiz_q1_option_daytime.mp3'),
+                  'siAudioPath': _siAudio('day.wav'),
                   'taAudioPath': _taAudio('138'),
                 },
                 {
@@ -1472,8 +1465,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/light_shadow/day_night/night.jpg',
                   'correct': false,
-                  'siAudioPath':
-                      _siAudio('day_night_sort_quiz_q1_option_night.mp3'),
+                  'siAudioPath': _siAudio('night.wav'),
                   'taAudioPath': _taAudio('139'),
                 },
               ],
@@ -1491,8 +1483,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/light_shadow/day_night/night.jpg',
                   'correct': true,
-                  'siAudioPath':
-                      _siAudio('day_night_sort_quiz_q2_option_night.mp3'),
+                  'siAudioPath': _siAudio('night.wav'),
                   'taAudioPath': _taAudio('141'),
                 },
                 {
@@ -1500,8 +1491,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/light_shadow/day_night/day.jpg',
                   'correct': false,
-                  'siAudioPath':
-                      _siAudio('day_night_sort_quiz_q2_option_daytime.mp3'),
+                  'siAudioPath': _siAudio('day.wav'),
                   'taAudioPath': _taAudio('142'),
                 },
               ],
@@ -1510,7 +1500,6 @@ final List<ExplorerZone> littleExplorerZones = [
           'instruction': _t('දේවල් දවල්/රෑ පැත්තට ඇද දමන්න.',
               ta: 'பொருட்களை பகல்/இரவு பக்கம் இழுத்து போடுங்கள்.',
               en: 'Drag things to the day or night side.'),
-          'instructionSiAudio': _siAudio('day_night_sort_instruction.mp3'),
           'instructionTaAudio': _taAudio('136'),
           'categories': [
             {
@@ -1518,7 +1507,7 @@ final List<ExplorerZone> littleExplorerZones = [
               'name': _t('දවල්', ta: 'பகல்', en: 'Day'),
               'iconAsset':
                   'assets/images/little_explorer/light_shadow/day_night/day.jpg',
-              'siAudioPath': _siAudio('day_night_sort_category_day.mp3'),
+              'siAudioPath': _siAudio('day.wav'),
               'taAudioPath': _taAudio('143'),
             },
             {
@@ -1526,7 +1515,7 @@ final List<ExplorerZone> littleExplorerZones = [
               'name': _t('රෑ', ta: 'இரவு', en: 'Night'),
               'iconAsset':
                   'assets/images/little_explorer/light_shadow/day_night/night.jpg',
-              'siAudioPath': _siAudio('day_night_sort_category_night.mp3'),
+              'siAudioPath': _siAudio('night.wav'),
               'taAudioPath': _taAudio('144'),
             },
           ],
@@ -1582,7 +1571,8 @@ final List<ExplorerZone> littleExplorerZones = [
         description: _t('වැඩිහිටියෙකු සමඟ අත් සෙවනක් හදා බලමු.',
             ta: 'பெரியவரோடு கை நிழல் செய்து பார்ப்போம்.',
             en: 'Let\'s make hand shadows with an adult.'),
-        iconAsset: 'assets/images/little_explorer/light_shadow/shadow_puppet.jpg',
+        iconAsset:
+            'assets/images/little_explorer/light_shadow/shadow_puppet.jpg',
         type: ExplorerActivityType.steamChallenge,
         prompt: _t(
           'අපි ආලෝකයක් ඉදිරියේ අත තබලා සෙවනක් හැදෙන්නේ කොහොමද බලමු.',
@@ -1721,6 +1711,10 @@ final List<ExplorerZone> littleExplorerZones = [
       ta: 'வாகனங்கள், வீடுகள், கருவிகள் மற்றும் இயற்கை பொருட்களின் வேறுபாடு அறிவோம்.',
       en: 'Let\'s learn the difference between vehicles, houses, tools and natural things.',
     ),
+    siIntroAudioPaths: [
+      _siAudio('natural_or_made_title.mp3'),
+      _siAudio('natural_or_made_description.mp3'),
+    ],
     taIntroAudioPaths: [_taAudio('160'), _taAudio('161')],
     activities: [
       ExplorerActivity(
@@ -1745,7 +1739,6 @@ final List<ExplorerZone> littleExplorerZones = [
           'assets/videos/explorer/natural_or_made/river.mp4',
           'assets/videos/explorer/natural_or_made/house.mp4',
           'assets/videos/explorer/natural_or_made/car.mp4',
-          'assets/videos/explorer/natural_or_made/makes_sorting.mp4',
         ],
         videoNarrationScripts: {
           'ta': [
@@ -1754,7 +1747,6 @@ final List<ExplorerZone> littleExplorerZones = [
             'ஆறு இயற்கையிலிருந்து கிடைக்கும் ஒன்று.',
             'வீடு நாம் செய்த ஒன்று.',
             'கார் நாம் செய்த ஒன்று.',
-            'இப்போது சரியான இடத்தில் போடுவோம். இயற்கையிலிருந்து கிடைக்கும் பொருட்களை பச்சை பக்கத்தில் போடுவோம். நாம் செய்த பொருட்களை நீல பக்கத்தில் போடுவோம்.',
           ],
           'en': [
             'Let\'s look. Are these things from nature? Or are they things we make?',
@@ -1762,7 +1754,6 @@ final List<ExplorerZone> littleExplorerZones = [
             'A river is from nature.',
             'A house is something we make.',
             'A car is something we make.',
-            'Now let\'s put them in the correct place. Put things from nature on the green side. Put things we make on the blue side.',
           ],
         },
         siIntroAudio: [
@@ -1797,48 +1788,42 @@ final List<ExplorerZone> littleExplorerZones = [
           'items': [
             {
               'name': _t('ගස', ta: 'மரம்', en: 'Tree'),
-              'imageAsset':
-                  'assets/images/little_explorer/man_made/tree.png',
+              'imageAsset': 'assets/images/little_explorer/man_made/tree.png',
               'category': 'natural',
               'siAudioPath': _siAudio('natural_or_made_item_tree.mp3'),
               'taAudioPath': _taAudio('167'),
             },
             {
               'name': _t('ගඟ', ta: 'ஆறு', en: 'River'),
-              'imageAsset':
-                  'assets/images/little_explorer/man_made/river.webp',
+              'imageAsset': 'assets/images/little_explorer/man_made/river.webp',
               'category': 'natural',
               'siAudioPath': _siAudio('natural_or_made_item_river.mp3'),
               'taAudioPath': _taAudio('168'),
             },
             {
               'name': _t('ගල්', ta: 'கற்கள்', en: 'Rocks'),
-              'imageAsset':
-                  'assets/images/little_explorer/man_made/rocks.png',
+              'imageAsset': 'assets/images/little_explorer/man_made/rocks.png',
               'category': 'natural',
               'siAudioPath': _siAudio('natural_or_made_item_rocks.mp3'),
               'taAudioPath': _taAudio('169'),
             },
             {
               'name': _t('කාර්', ta: 'கார்', en: 'Car'),
-              'imageAsset':
-                  'assets/images/little_explorer/man_made/car.jpg',
+              'imageAsset': 'assets/images/little_explorer/man_made/car.jpg',
               'category': 'made',
               'siAudioPath': _siAudio('natural_or_made_item_car.mp3'),
               'taAudioPath': _taAudio('170'),
             },
             {
               'name': _t('නිවස', ta: 'வீடு', en: 'House'),
-              'imageAsset':
-                  'assets/images/little_explorer/man_made/home.png',
+              'imageAsset': 'assets/images/little_explorer/man_made/home.png',
               'category': 'made',
               'siAudioPath': _siAudio('natural_or_made_item_home.mp3'),
               'taAudioPath': _taAudio('171'),
             },
             {
               'name': _t('බස් රථය', ta: 'பேருந்து', en: 'Bus'),
-              'imageAsset':
-                  'assets/images/little_explorer/man_made/bus.png',
+              'imageAsset': 'assets/images/little_explorer/man_made/bus.png',
               'category': 'made',
               'siAudioPath': _siAudio('natural_or_made_item_bus.mp3'),
               'taAudioPath': _taAudio('172'),
@@ -1865,6 +1850,10 @@ final List<ExplorerZone> littleExplorerZones = [
       ta: 'மருத்துவர், ஆசிரியர், விவசாயி மற்றும் பிறரின் வேலையை அறிவோம்.',
       en: 'Let\'s learn about the work of doctors, teachers, farmers and more.',
     ),
+    siIntroAudioPaths: [
+      _siAudio('helper_activities_title.mp3'),
+      _siAudio('helper_description.mp3'),
+    ],
     taIntroAudioPaths: [_taAudio('173'), _taAudio('174')],
     activities: [
       ExplorerActivity(
@@ -1876,7 +1865,8 @@ final List<ExplorerZone> littleExplorerZones = [
           ta: 'சமூக உதவியாளரை சரியான இடம் அல்லது கருவியுடன் பொருத்துவோம்.',
           en: 'Let\'s match the community helper to their place or tool.',
         ),
-        iconAsset: 'assets/images/little_explorer/community_helpers/community_helper.jpg',
+        iconAsset:
+            'assets/images/little_explorer/community_helpers/community_helper.jpg',
         type: ExplorerActivityType.communityMatch,
         prompt: _t(
           'අපේ ගමේ අපට උදව් කරන අය කවුද? ඔවුන් කරන වැඩ මොනවාද?',
@@ -1922,11 +1912,13 @@ final List<ExplorerZone> littleExplorerZones = [
           'videoQuestionAudioPaths': [
             [
               _siAudio('helper_quiz_q1.mp3'),
-              _siAudio('helper_quiz_q1_options.mp3'),
+              _siAudio('helper_hospital.mp3'),
+              _siAudio('the_field.wav'),
             ],
             [
               _siAudio('helper_quiz_q2.mp3'),
-              _siAudio('helper_quiz_q2_options.mp3'),
+              _siAudio('the_doctor.wav'),
+              _siAudio('bus_halt.wav'),
             ],
           ],
           'videoQuestions': [
@@ -1944,8 +1936,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/community_helpers/hospital.jpg',
                   'correct': true,
-                  'siAudioPath':
-                      _siAudio('helper_quiz_q1_options.mp3'),
+                  'siAudioPath': _siAudio('helper_hospital.mp3'),
                   'taAudioPath': _taAudio('178'),
                 },
                 {
@@ -1953,8 +1944,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/community_helpers/paddy_field.jpg',
                   'correct': false,
-                  'siAudioPath':
-                      _siAudio('helper_quiz_q1_options.mp3'),
+                  'siAudioPath': _siAudio('the_field.wav'),
                   'taAudioPath': _taAudio('179'),
                 },
               ],
@@ -1974,8 +1964,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/community_helpers/the_doctor.jpg',
                   'correct': true,
-                  'siAudioPath':
-                      _siAudio('helper_quiz_q2_options.mp3'),
+                  'siAudioPath': _siAudio('the_doctor.wav'),
                   'taAudioPath': _taAudio('181'),
                 },
                 {
@@ -1984,8 +1973,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/community_helpers/bus_stop.jpg',
                   'correct': false,
-                  'siAudioPath':
-                      _siAudio('helper_quiz_q2_options.mp3'),
+                  'siAudioPath': _siAudio('bus_halt.wav'),
                   'taAudioPath': _taAudio('182'),
                 },
               ],
@@ -2061,6 +2049,10 @@ final List<ExplorerZone> littleExplorerZones = [
       ta: 'சுத்தமான சூழல், நீர் சேமிப்பு மற்றும் கொசு தடுப்பு.',
       en: 'Clean environment, saving water and preventing mosquitoes.',
     ),
+    siIntroAudioPaths: [
+      _siAudio('eco_hero_title.mp3'),
+      _siAudio('eco_hero_description.mp3'),
+    ],
     taIntroAudioPaths: [_taAudio('191'), _taAudio('192')],
     activities: [
       // ── 8.1 Mosquito detective ──────────────────────────────────────────
@@ -2108,11 +2100,13 @@ final List<ExplorerZone> littleExplorerZones = [
           'videoQuestionAudioPaths': [
             [
               _siAudio('mosquito_detective_quiz_q1.mp3'),
-              _siAudio('mosquito_detective_quize_q1_options.mp3'),
+              _siAudio('stagnant_water.wav'),
+              _siAudio('dry_soil.wav'),
             ],
             [
               _siAudio('mosquito_detective_quiz_q2.mp3'),
-              _siAudio('mosquito_detective_quiz_q2_options.mp3'),
+              _siAudio('remove_water.wav'),
+              _siAudio('keep_water.wav'),
             ],
           ],
           'videoQuestions': [
@@ -2131,8 +2125,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/eco_hero/mosquito/stagnant_water.png',
                   'correct': true,
-                  'siAudioPath': _siAudio(
-                      'mosquito_detective_quize_q1_options.mp3'),
+                  'siAudioPath': _siAudio('stagnant_water.wav'),
                   'taAudioPath': _taAudio('197'),
                 },
                 {
@@ -2141,8 +2134,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/eco_hero/mosquito/dry_soil.png',
                   'correct': false,
-                  'siAudioPath': _siAudio(
-                      'mosquito_detective_quize_q1_options.mp3'),
+                  'siAudioPath': _siAudio('dry_soil.wav'),
                   'taAudioPath': _taAudio('198'),
                 },
               ],
@@ -2162,8 +2154,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/eco_hero/mosquito/remove_water.png',
                   'correct': true,
-                  'siAudioPath':
-                      _siAudio('mosquito_detective_quiz_q2_options.mp3'),
+                  'siAudioPath': _siAudio('remove_water.wav'),
                   'taAudioPath': _taAudio('200'),
                 },
                 {
@@ -2172,8 +2163,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/eco_hero/mosquito/keep_water.png',
                   'correct': false,
-                  'siAudioPath':
-                      _siAudio('mosquito_detective_quiz_q2_options.mp3'),
+                  'siAudioPath': _siAudio('keep_water.wav'),
                   'taAudioPath': _taAudio('201'),
                 },
               ],
@@ -2190,8 +2180,7 @@ final List<ExplorerZone> littleExplorerZones = [
               'imageAsset':
                   'assets/images/little_explorer/eco_hero/mosquito/coconut_shell.png',
               'safe': false,
-              'siAudioPath':
-                  _siAudio('mosquito_detective_coconut_shell.mp3'),
+              'siAudioPath': _siAudio('mosquito_detective_coconut_shell.mp3'),
               'taAudioPath': _taAudio('202'),
             },
             {
@@ -2200,8 +2189,7 @@ final List<ExplorerZone> littleExplorerZones = [
               'imageAsset':
                   'assets/images/little_explorer/eco_hero/mosquito/covered_bucket.png',
               'safe': true,
-              'siAudioPath':
-                  _siAudio('mosquito_detective_covered_bucket.mp3'),
+              'siAudioPath': _siAudio('mosquito_detective_covered_bucket.mp3'),
               'taAudioPath': _taAudio('203'),
             },
             {
@@ -2210,8 +2198,7 @@ final List<ExplorerZone> littleExplorerZones = [
               'imageAsset':
                   'assets/images/little_explorer/eco_hero/mosquito/flower_vase_water.png',
               'safe': false,
-              'siAudioPath':
-                  _siAudio('mosquito_detective_flower_vase.mp3'),
+              'siAudioPath': _siAudio('mosquito_detective_flower_vase.mp3'),
               'taAudioPath': _taAudio('204'),
             },
             {
@@ -2220,8 +2207,7 @@ final List<ExplorerZone> littleExplorerZones = [
               'imageAsset':
                   'assets/images/little_explorer/eco_hero/mosquito/clean_bin.png',
               'safe': true,
-              'siAudioPath':
-                  _siAudio('mosquito_detective_clean_bin.mp3'),
+              'siAudioPath': _siAudio('mosquito_detective_clean_bin.mp3'),
               'taAudioPath': _taAudio('205'),
             },
           ],
@@ -2270,11 +2256,13 @@ final List<ExplorerZone> littleExplorerZones = [
           'videoQuestionAudioPaths': [
             [
               _siAudio('clean_habits_quiz_q1.mp3'),
-              _siAudio('clean_habits_quiz_q1_options.mp3'),
+              _siAudio('good_habit.wav'),
+              _siAudio('not_need.wav'),
             ],
             [
               _siAudio('clean_habits_quiz_q2.mp3'),
-              _siAudio('clean_habits_quiz_q2_options.mp3'),
+              _siAudio('bad_habit.wav'),
+              _siAudio('good_habit.wav'),
             ],
           ],
           'videoQuestions': [
@@ -2293,8 +2281,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/eco_hero/clean_habits/good.png',
                   'correct': true,
-                  'siAudioPath':
-                      _siAudio('clean_habits_quiz_q1_options.mp3'),
+                  'siAudioPath': _siAudio('good_habit.wav'),
                   'taAudioPath': _taAudio('211'),
                 },
                 {
@@ -2303,8 +2290,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/eco_hero/clean_habits/bad.png',
                   'correct': false,
-                  'siAudioPath':
-                      _siAudio('clean_habits_quiz_q1_options.mp3'),
+                  'siAudioPath': _siAudio('not_need.wav'),
                   'taAudioPath': _taAudio('212'),
                 },
               ],
@@ -2324,8 +2310,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/eco_hero/clean_habits/bad.png',
                   'correct': true,
-                  'siAudioPath':
-                      _siAudio('clean_habits_quiz_q2_options.mp3'),
+                  'siAudioPath': _siAudio('bad_habit.wav'),
                   'taAudioPath': _taAudio('214'),
                 },
                 {
@@ -2333,8 +2318,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/eco_hero/clean_habits/good.png',
                   'correct': false,
-                  'siAudioPath':
-                      _siAudio('clean_habits_quiz_q2_options.mp3'),
+                  'siAudioPath': _siAudio('good_habit.wav'),
                   'taAudioPath': _taAudio('215'),
                 },
               ],
@@ -2371,7 +2355,8 @@ final List<ExplorerZone> littleExplorerZones = [
               'imageAsset':
                   'assets/images/little_explorer/eco_hero/clean_habits/throw_in_bin.png',
               'safe': true,
-              'siAudioPath': _siAudio('clean_habits_choice_putting_rubbish_in_bin.mp3'),
+              'siAudioPath':
+                  _siAudio('clean_habits_choice_putting_rubbish_in_bin.mp3'),
               'taAudioPath': _taAudio('218'),
             },
             {
@@ -2380,7 +2365,8 @@ final List<ExplorerZone> littleExplorerZones = [
               'imageAsset':
                   'assets/images/little_explorer/eco_hero/clean_habits/throw_rubbish_everywhere.jpg',
               'safe': false,
-              'siAudioPath': _siAudio('clean_habits_choice_rubbish_everywhere.mp3'),
+              'siAudioPath':
+                  _siAudio('clean_habits_choice_rubbish_everywhere.mp3'),
               'taAudioPath': _taAudio('219'),
             },
           ],
@@ -2411,6 +2397,9 @@ final List<ExplorerZone> littleExplorerZones = [
       ta: 'கேட்போம், யோசிப்போம், செய்வோம், சோதிப்போம், மேம்படுத்துவோம்.',
       en: 'Ask, imagine, create, test and improve.',
     ),
+    siIntroAudioPaths: [
+      _siAudio('steam_lab_title.mp3'),
+    ],
     taIntroAudioPaths: [_taAudio('221'), _taAudio('222')],
     activities: [
       ExplorerActivity(
@@ -2457,16 +2446,17 @@ final List<ExplorerZone> littleExplorerZones = [
         data: {
           'titleSiAudio': _siAudio('build_bridge_title.mp3'),
           'promptSiAudio': _siAudio('build_bridge_prompt.mp3'),
-          'completionSiAudio':
-              _siAudio('ui_strings/challenge_complete.mp3'),
+          'completionSiAudio': _siAudio('ui_strings/challenge_complete.mp3'),
           'videoQuestionAudioPaths': [
             [
               _siAudio('build_bridge_quiz_q1.mp3'),
-              _siAudio('build_bridge_quiz_q1_options.mp3'),
+              _siAudio('built_well.wav'),
+              _siAudio('built_quickly.wav'),
             ],
             [
               _siAudio('build_bridge_quiz_q2_.mp3'),
-              _siAudio('build_bridge_quiz_q2_options.mp3'),
+              _siAudio('build_again.wav'),
+              _siAudio('give_up.wav'),
             ],
           ],
           'videoQuestions': [
@@ -2485,8 +2475,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/steam/built_well.png',
                   'correct': true,
-                  'siAudioPath':
-                      _siAudio('build_bridge_quiz_q1_options.mp3'),
+                  'siAudioPath': _siAudio('built_well.wav'),
                   'taAudioPath': _taAudio('226'),
                 },
                 {
@@ -2495,8 +2484,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/steam/built_quickly.png',
                   'correct': false,
-                  'siAudioPath':
-                      _siAudio('build_bridge_quiz_q1_options.mp3'),
+                  'siAudioPath': _siAudio('built_quickly.wav'),
                   'taAudioPath': _taAudio('227'),
                 },
               ],
@@ -2516,8 +2504,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/steam/build_again.png',
                   'correct': true,
-                  'siAudioPath':
-                      _siAudio('build_bridge_quiz_q2_options.mp3'),
+                  'siAudioPath': _siAudio('build_again.wav'),
                   'taAudioPath': _taAudio('229'),
                 },
                 {
@@ -2525,8 +2512,7 @@ final List<ExplorerZone> littleExplorerZones = [
                   'imageAsset':
                       'assets/images/little_explorer/steam/give_up.png',
                   'correct': false,
-                  'siAudioPath':
-                      _siAudio('build_bridge_quiz_q2_options.mp3'),
+                  'siAudioPath': _siAudio('give_up.wav'),
                   'taAudioPath': _taAudio('230'),
                 },
               ],
@@ -2535,31 +2521,27 @@ final List<ExplorerZone> littleExplorerZones = [
           'materials': [
             {
               'text': _t('බ්ලොක්', ta: 'பிளாக்குகள்', en: 'Blocks'),
-              'imageAsset':
-                  'assets/images/little_explorer/steam/blocks.png',
+              'imageAsset': 'assets/images/little_explorer/steam/blocks.png',
               'siAudioPath': _siAudio('build_bridge_material_block.mp3'),
               'taAudioPath': _taAudio('231'),
             },
             {
               'text': _t('අයිස්ක්‍රීම් කූරු',
                   ta: 'ஐஸ்கிரீம் குச்சிகள்', en: 'Ice-cream sticks'),
-              'imageAsset':
-                  'assets/images/little_explorer/steam/sticks.png',
+              'imageAsset': 'assets/images/little_explorer/steam/sticks.png',
               'siAudioPath':
                   _siAudio('build_bridge_material_icecream_sticks.mp3'),
               'taAudioPath': _taAudio('232'),
             },
             {
               'text': _t('කඩදාසි', ta: 'காகிதம்', en: 'Paper'),
-              'imageAsset':
-                  'assets/images/little_explorer/steam/paper.webp',
+              'imageAsset': 'assets/images/little_explorer/steam/paper.webp',
               'taAudioPath': _taAudio('233'),
             },
             {
               'text': _t('කුඩා සෙල්ලම් වස්තුවක්',
                   ta: 'சிறிய பொம்மை', en: 'A small toy'),
-              'imageAsset':
-                  'assets/images/little_explorer/steam/toy.png',
+              'imageAsset': 'assets/images/little_explorer/steam/toy.png',
               'siAudioPath': _siAudio('build_bridge_material_small_toy.mp3'),
               'taAudioPath': _taAudio('234'),
             },
@@ -2569,8 +2551,7 @@ final List<ExplorerZone> littleExplorerZones = [
               'text': _t('පාලමක් කොහොමද හදන්නේ කියලා හිතන්න.',
                   ta: 'பாலத்தை எப்படி கட்டுவது என்று யோசியுங்கள்.',
                   en: 'Think about how to build the bridge.'),
-              'imageAsset':
-                  'assets/images/little_explorer/steam/step_01.png',
+              'imageAsset': 'assets/images/little_explorer/steam/step_01.png',
               'siAudioPath': _siAudio('build_bridge_step_1.mp3'),
               'taAudioPath': _taAudio('235'),
             },
@@ -2578,8 +2559,7 @@ final List<ExplorerZone> littleExplorerZones = [
               'text': _t('බ්ලොක් සහ කූරු භාවිතයෙන් හදන්න.',
                   ta: 'பிளாக்குகள் அல்லது குச்சிகளைப் பயன்படுத்தி கட்டுங்கள்.',
                   en: 'Build using blocks and sticks.'),
-              'imageAsset':
-                  'assets/images/little_explorer/steam/step_02.png',
+              'imageAsset': 'assets/images/little_explorer/steam/step_02.png',
               'siAudioPath': _siAudio('build_bridge_step_2.mp3'),
               'taAudioPath': _taAudio('236'),
             },
@@ -2587,16 +2567,14 @@ final List<ExplorerZone> littleExplorerZones = [
               'text': _t('කුඩා සෙල්ලම් වස්තුවක් මත තබා බලන්න.',
                   ta: 'ஒரு சிறிய பொம்மையை மேல் வைத்து பாருங்கள்.',
                   en: 'Place a small toy on top to test.'),
-              'imageAsset':
-                  'assets/images/little_explorer/steam/step_03.png',
+              'imageAsset': 'assets/images/little_explorer/steam/step_03.png',
               'siAudioPath': _siAudio('build_bridge_step_3.mp3'),
             },
             {
               'text': _t('වැටුණොත් තවත් ශක්තිමත් කරලා නැවත බලන්න.',
                   ta: 'விழுந்தால் மேலும் வலுவாக்கி மீண்டும் பாருங்கள்.',
                   en: 'If it falls, make it stronger and try again.'),
-              'imageAsset':
-                  'assets/images/little_explorer/steam/step_04.png',
+              'imageAsset': 'assets/images/little_explorer/steam/step_04.png',
               'siAudioPath': _siAudio('build_bridge_step_4.mp3'),
             },
           ],
@@ -2622,9 +2600,21 @@ int get totalExplorerStars => littleExplorerZones.fold<int>(
           zone.activities.where((activity) => activity.isCompleted).length,
     );
 
-const _explorerPrefsKey = 'explorer_completed_activities';
+const _explorerPrefsKeyPrefix = 'explorer_completed_activities';
+
+/// The source tag used when posting Little Explorer completions to the
+/// generic `/activities` backend (see `recordLearningCompletion`) — also
+/// used here to filter that same child's progress back out on load.
+const _explorerSource = 'little_explorer';
+
+/// Local cache key is scoped per child so one device with multiple kid
+/// profiles never shows one child's stars/checkmarks to another.
+String _explorerPrefsKeyFor(String? childId) => childId == null
+    ? _explorerPrefsKeyPrefix
+    : '${_explorerPrefsKeyPrefix}_$childId';
 
 Future<void> saveExplorerProgress() async {
+  final childId = await AuthService().activeChildId();
   final prefs = await SharedPreferences.getInstance();
   final completed = <String>[];
   for (final zone in littleExplorerZones) {
@@ -2632,13 +2622,41 @@ Future<void> saveExplorerProgress() async {
       if (activity.isCompleted) completed.add(activity.id);
     }
   }
-  await prefs.setStringList(_explorerPrefsKey, completed);
+  await prefs.setStringList(_explorerPrefsKeyFor(childId), completed);
 }
 
+/// Restores which activities the *active child* has completed. Tries the
+/// backend first (the source of truth, and what keeps status correct across
+/// devices/re-installs), falling back to the last-synced local cache for
+/// that same child when offline. Always resets in-memory state first so a
+/// previously active child's progress never leaks onto a freshly switched
+/// child.
 Future<void> loadExplorerProgress() async {
+  for (final zone in littleExplorerZones) {
+    for (final activity in zone.activities) {
+      activity.isCompleted = false;
+    }
+  }
+
+  final authService = AuthService();
+  final childId = await authService.activeChildId();
+  if (childId == null) return;
+
   final prefs = await SharedPreferences.getInstance();
-  final completed = prefs.getStringList(_explorerPrefsKey) ?? [];
-  final ids = completed.toSet();
+  Set<String> ids;
+  try {
+    final progress = await LearningProgressService(authService: authService)
+        .fetchProgress(childId);
+    ids = progress
+        .where((p) => p.source == _explorerSource && p.completed)
+        .map((p) => p.activityId)
+        .toSet();
+    await prefs.setStringList(_explorerPrefsKeyFor(childId), ids.toList());
+  } catch (_) {
+    ids = (prefs.getStringList(_explorerPrefsKeyFor(childId)) ?? const [])
+        .toSet();
+  }
+
   for (final zone in littleExplorerZones) {
     for (final activity in zone.activities) {
       if (ids.contains(activity.id)) activity.isCompleted = true;

@@ -48,7 +48,12 @@ class _SeedDiaryIntroScreenState extends State<SeedDiaryIntroScreen> {
   Future<void> _playIntro() async {
     final activity = widget.activity;
     await SeedDiaryAudio.speakSequence(
-      siAudioPaths: activity.siIntroAudio,
+      // This must be the first guide: it tells the child to do the planting
+      // activity together with a parent/guardian.
+      siAudioPaths: const [
+        'assets/audio/little_explorer/sinhala/seed_diary_instruction_parent.wav',
+        'assets/audio/little_explorer/sinhala/plant_the_seed.wav',
+      ],
       taTexts: [activity.title.ta, activity.description.ta, activity.prompt.ta]
           .whereType<String>()
           .where((s) => s.isNotEmpty)
