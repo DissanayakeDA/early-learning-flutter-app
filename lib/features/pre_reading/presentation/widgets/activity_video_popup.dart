@@ -139,11 +139,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
-import 'package:sinhala_pre_reading_app/core/audio/instruction_voice_service.dart';
-import 'package:sinhala_pre_reading_app/core/constants/activity_videos.dart';
-import 'package:sinhala_pre_reading_app/core/constants/assets.dart';
-import 'package:sinhala_pre_reading_app/core/localization/app_localizer.dart';
-import 'package:sinhala_pre_reading_app/domain/entities/app_models.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/audio/instruction_voice_service.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/constants/activity_videos.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/constants/assets.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/localization/app_localizer.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/app_models.dart';
 
 /// Plays the instruction voice for the selected activity.
 ///

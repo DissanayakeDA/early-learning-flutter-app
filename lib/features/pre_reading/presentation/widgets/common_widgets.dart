@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/assets/app_assets.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/core/constants/assets.dart';
-import 'package:sinhala_pre_reading_app/core/constants/assets.dart';
 
 // class AppColors {
 //   static const sky = Color(0xFF6EC6FF);

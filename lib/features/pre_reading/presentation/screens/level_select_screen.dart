@@ -318,13 +318,12 @@
 
 
 import 'package:flutter/material.dart';
-import 'package:sinhala_pre_reading_app/core/constants/assets.dart';
-import 'package:sinhala_pre_reading_app/core/localization/app_localizer.dart';
-import 'package:sinhala_pre_reading_app/data/repositories/evidence_service.dart';
-import 'package:sinhala_pre_reading_app/domain/entities/app_models.dart';
-import 'package:sinhala_pre_reading_app/presentation/screens/home_meadow_screen.dart';
-import 'package:sinhala_pre_reading_app/presentation/screens/language_selection_screen.dart';
-import 'package:sinhala_pre_reading_app/presentation/widgets/common_widgets.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/constants/assets.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/localization/app_localizer.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/data/repositories/evidence_service.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/app_models.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/presentation/screens/home_meadow_screen.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/common_widgets.dart';
 
 class LevelSelectScreen extends StatefulWidget {
   const LevelSelectScreen({super.key});
@@ -346,17 +345,11 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
     );
   }
 
-  Future<void> _backToLanguageScreen() async {
-    await EvidenceService.instance.resetOnboarding();
-
-    if (!mounted) return;
-
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(
-        builder: (_) => const LanguageSelectionScreen(),
-      ),
-      (route) => false,
-    );
+  void _back() {
+    // Return to the app's home page — the launch pad rendered by the root
+    // AuthGate route. Language is chosen in Settings now, so there's no
+    // in-module language picker to go back to.
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   @override
@@ -409,7 +402,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
             child: CircleIconButton(
               icon: Icons.arrow_back_rounded,
               color: AppColors.berry,
-              onTap: _backToLanguageScreen,
+              onTap: _back,
               size: 52,
               tooltip: 'Back',
             ),

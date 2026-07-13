@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:sinhala_pre_reading_app/core/audio/audio_service.dart';
-import 'package:sinhala_pre_reading_app/domain/entities/app_models.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/audio/audio_service.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/app_models.dart';
 
 /// Plays the instruction voice that matches the language selected by the child.
 ///

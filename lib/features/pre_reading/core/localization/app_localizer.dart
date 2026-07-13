@@ -1,4 +1,4 @@
-import 'package:early_learning_flutter_app/features/pre_reading/data/repositories/evidence_service.dart';
+import 'package:early_learning_flutter_app/core/localization/localized_text.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/enums.dart';
 
 // class L {
@@ -690,7 +690,14 @@ import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/
 class L {
   L._();
 
-  static AppLanguage get language => EvidenceService.instance.selectedLanguage ?? AppLanguage.sinhala;
+  /// The pre-reading module follows the app-wide language chosen in Settings.
+  /// [AppLanguageScope.code] is kept in sync with the global language
+  /// controller, so switching language in Settings re-localizes this feature.
+  static AppLanguage get language => switch (AppLanguageScope.code) {
+        'ta' => AppLanguage.tamil,
+        'en' => AppLanguage.english,
+        _ => AppLanguage.sinhala,
+      };
   static bool get isTamil => language == AppLanguage.tamil;
   static bool get isEnglish => language == AppLanguage.english;
 

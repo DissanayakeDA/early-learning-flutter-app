@@ -257,9 +257,11 @@
 
 
 
-import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/widgets.dart';
-import 'package:video_player/video_player.dart';
+// The single canonical AppAssets (S3/CloudFront-aware) is re-exported so call
+// sites importing this file keep working and don't conflict with a direct
+// import of app_assets.dart.
+export 'package:early_learning_flutter_app/core/assets/app_assets.dart'
+    show AppAssets;
 
 // Existing asset paths only. No generated or external images are referenced.
 class ImgAssets {
@@ -514,23 +516,4 @@ class AudioAssets {
 }
 
 
-/// Small standalone asset helper used throughout this project.
-///
-/// The original source referenced a host-app asset service that is not part of
-/// this ZIP. These methods keep the same call sites while loading only the
-/// bundled Flutter assets in this project.
-class AppAssets {
-  AppAssets._();
-
-  static ImageProvider<Object> image(String assetPath) => AssetImage(assetPath);
-
-  static AssetSource audioSource(String assetPath) {
-    final relativePath = assetPath.startsWith('assets/')
-        ? assetPath.substring('assets/'.length)
-        : assetPath;
-    return AssetSource(relativePath);
-  }
-
-  static VideoPlayerController videoController(String assetPath) =>
-      VideoPlayerController.asset(assetPath);
-}
+// AppAssets is provided by the canonical app_assets.dart, re-exported above.

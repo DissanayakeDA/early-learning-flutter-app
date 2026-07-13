@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../../core/assets/app_assets.dart';
 import '../../../../core/audio/media_focus.dart';
 import 'dart:async';
-import 'package:sinhala_pre_reading_app/core/constants/assets.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/constants/assets.dart';
 
 // class AudioService {
 //   AudioService._() {
