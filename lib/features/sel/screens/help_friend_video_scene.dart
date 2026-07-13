@@ -37,6 +37,7 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene> with Ticker
   @override
   void initState() {
     super.initState();
+    SelDub.isSpeaking.addListener(_onSelSpeakingChanged);
     WidgetsBinding.instance.addObserver(this);
     _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
     // Await the orientation change before initializing the video — on real
@@ -131,8 +132,13 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene> with Ticker
 
   void _togglePause() { final controller = _controller; if (controller == null) return; if (controller.value.isPlaying) { controller.pause(); } else { controller.play(); } setState(() {}); }
 
+  void _onSelSpeakingChanged() {
+    if (mounted) setState(() {});
+  }
+
+
   @override
-  void dispose() { WidgetsBinding.instance.removeObserver(this); _controller?.removeListener(_videoListener); _controller?.dispose(); _sparkleCtrl.dispose(); SelDub.stopAll(); SystemChrome.setPreferredOrientations(_landscape); super.dispose(); }
+  void dispose() { SelDub.isSpeaking.removeListener(_onSelSpeakingChanged); WidgetsBinding.instance.removeObserver(this); _controller?.removeListener(_videoListener); _controller?.dispose(); _sparkleCtrl.dispose(); SelDub.stopAll(); SystemChrome.setPreferredOrientations(_landscape); super.dispose(); }
 
   void _onAnswerSelected(String answer) {
     if (_isCorrect) return;
@@ -156,7 +162,7 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene> with Ticker
   Future<void> _replayQuizVoice() async { await _runNarration(); }
 
   /// Plays the correct-answer end voice, then shows the completion popup
-  /// 3 seconds after it finishes — no manual "next" tap required.
+  /// 0.5 seconds after it finishes — no manual "next" tap required.
   Future<void> _playEndVoiceThenFinish() async {
     if (_isTamil) {
       await SelDub.tamilVeryGood();
@@ -166,7 +172,7 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene> with Ticker
       await SelDub.playFileAndWait('help-end.wav');
     }
     if (!mounted) return;
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     _finish();
   }
@@ -203,7 +209,7 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene> with Ticker
         Positioned.fill(
           child: Center(
             child: IgnorePointer(
-              ignoring: _narrationActive,
+              ignoring: _narrationActive || SelDub.isSpeaking.value,
               child: Wrap(alignment: WrapAlignment.center, spacing: 24, runSpacing: 24, children: [
                 _buildAnswerCard(key: 'help', imageAsset: 'assets/images/math-func/fell-help.png', label: const LocalizedText('උදව් කරනවා', ta: 'உதவுவேன்', en: "I'll help").current, isCorrect: true),
                 _buildAnswerCard(key: 'run', imageAsset: 'assets/images/math-func/fell-run.png', label: const LocalizedText('උදව් නොකර දුවනවා', ta: 'உதவாமல் ஓடுவேன்', en: "I'll run away without helping").current, isCorrect: false),
@@ -240,7 +246,7 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene> with Ticker
           const SizedBox(width: 12),
         ],
         if (!_isCorrect)
-          GestureDetector(onTap: _narrationActive ? null : _replay, child: Container(width: 68, height: 68, decoration: BoxDecoration(color: _narrationActive ? Colors.white.withValues(alpha: 0.4) : Colors.white, shape: BoxShape.circle), child: Icon(Icons.replay_rounded, color: _narrationActive ? Colors.orange.withValues(alpha: 0.4) : Colors.orange, size: 34))),
+          GestureDetector(onTap: (_narrationActive || SelDub.isSpeaking.value) ? null : _replay, child: Container(width: 68, height: 68, decoration: BoxDecoration(color: (_narrationActive || SelDub.isSpeaking.value) ? Colors.white.withValues(alpha: 0.4) : Colors.white, shape: BoxShape.circle), child: Icon(Icons.replay_rounded, color: (_narrationActive || SelDub.isSpeaking.value) ? Colors.orange.withValues(alpha: 0.4) : Colors.orange, size: 34))),
       ])),
     ]));
   }
