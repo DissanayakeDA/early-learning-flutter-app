@@ -337,6 +337,12 @@ class _StoryBookScreenState extends State<StoryBookScreen>
             .fold<int>(0, (sum, length) => sum + length),
       );
     }
+    if (page.type == _PageType.vocabWord) {
+      return (
+        audioPath: _sinhalaVocabularyAudioPath(page.index),
+        textLength: widget.story.vocabulary[page.index].word.of(context).length,
+      );
+    }
     if (page.type == _PageType.question) {
       final q = widget.story.questions[page.index];
       return (
@@ -369,7 +375,36 @@ class _StoryBookScreenState extends State<StoryBookScreen>
       default:
         return null;
     }
-    return path == null || path.isEmpty ? null : path;
+    if (path == null || path.isEmpty) return null;
+    if (Localizations.localeOf(context).languageCode == 'si') {
+      path = path.replaceFirst('.m4a.wav', '.wav');
+      final question = RegExp(
+        r'assets/audio/story_(\d{2})/sinhala/q_(\d{2})(?:_sin)?\.mp3$',
+      ).firstMatch(path);
+      if (question != null) {
+        path =
+            'assets/audio/stories/story_${question.group(1)}_q_${question.group(2)}.wav';
+      }
+    }
+    return path;
+  }
+
+  String? _sinhalaVocabularyAudioPath(int index) {
+    if (Localizations.localeOf(context).languageCode != 'si') return null;
+    const available = <String, Set<int>>{
+      'story_01': {1, 2, 3},
+      'story_02': {1, 2, 3, 4},
+      'story_03': {1, 2, 3},
+      'story_04': {1, 2, 3, 4},
+      'story_05': {1, 2, 3, 4},
+      'story_06': {1, 2, 3, 4},
+      'story_07': {1, 2, 3, 4},
+      'story_08': {1, 3},
+      'story_09': {1},
+    };
+    final number = index + 1;
+    if (!(available[widget.story.id]?.contains(number) ?? false)) return null;
+    return 'assets/audio/stories/${widget.story.id}_vocab_$number.wav';
   }
 
   String? _textForCurrentPage() {

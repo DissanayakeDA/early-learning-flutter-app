@@ -56,6 +56,18 @@ class _SeedDiaryObservationScreenState
   final _api = SeedDiaryApiService();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      SeedDiaryAudio.speak(
+        siAudioPath: 'assets/audio/little_explorer/sinhala/today_change.wav',
+        taText: 'இன்று செடியில் என்ன மாற்றம்?',
+        enText: 'What changed in the plant today?',
+      );
+    });
+  }
+
+  @override
   void dispose() {
     _noteController.dispose();
     super.dispose();
@@ -77,6 +89,12 @@ class _SeedDiaryObservationScreenState
 
   Future<void> _pickPhoto(ImageSource source) async {
     try {
+      await SeedDiaryAudio.speak(
+        siAudioPath: 'assets/audio/little_explorer/sinhala/image.wav',
+        taText: 'செடியின் படத்தைச் சேர்க்கவும்.',
+        enText: 'Add a photo of the plant.',
+        waitForComplete: true,
+      );
       final file =
           await ImagePicker().pickImage(source: source, imageQuality: 80);
       if (file != null && mounted) setState(() => _photo = file);
@@ -146,6 +164,12 @@ class _SeedDiaryObservationScreenState
   }
 
   Future<void> _showSuccess() async {
+    await SeedDiaryAudio.speak(
+      siAudioPath: 'assets/audio/little_explorer/sinhala/very_good_saved.wav',
+      taText: 'அருமை! இன்றைய கவனிப்பு சேமிக்கப்பட்டது.',
+      enText: "Great! Today's observation is saved.",
+    );
+    if (!mounted) return;
     await showSeedDiarySuccessDialog(
       context,
       message: _label(
@@ -159,6 +183,12 @@ class _SeedDiaryObservationScreenState
           label: _label(
               'කැලැන්ඩරය බලන්න', 'நாட்காட்டியை பார்க்கவும்', 'View Calendar'),
           onTap: () {
+            SeedDiaryAudio.speak(
+              siAudioPath:
+                  'assets/audio/little_explorer/sinhala/see_calendar.wav',
+              taText: 'நாட்காட்டியைப் பார்க்கவும்.',
+              enText: 'View the calendar.',
+            );
             Navigator.of(context).pop();
             Navigator.of(context).pop(true);
           },
@@ -168,6 +198,12 @@ class _SeedDiaryObservationScreenState
           label: _label('නැවත පැළය බලන්න', 'மீண்டும் செடியைப் பார்ப்போம்',
               'Check Again Later'),
           onTap: () {
+            SeedDiaryAudio.speak(
+              siAudioPath:
+                  'assets/audio/little_explorer/sinhala/see_plant_again.wav',
+              taText: 'மீண்டும் செடியைப் பார்ப்போம்.',
+              enText: 'Check the plant again later.',
+            );
             Navigator.of(context).pop();
             Navigator.of(context).pop(true);
           },

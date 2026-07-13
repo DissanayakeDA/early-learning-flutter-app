@@ -73,7 +73,11 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
     _demoController.addStatusListener((status) {
       if (status == AnimationStatus.completed && mounted) {
         Future.delayed(const Duration(milliseconds: 400), () {
-          if (mounted) setState(() { _showDemo = false; });
+          if (mounted) {
+            setState(() {
+              _showDemo = false;
+            });
+          }
         });
       }
     });
@@ -127,11 +131,16 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
   }
 
   Future<void> _playIntroAudio() async {
+    await _playInstructionAudio();
     final introPath = _resolveIntroPath();
     if (introPath != null) {
-      try { await _playAudioFile(introPath); } catch (_) {}
+      try {
+        await _playAudioFile(introPath);
+      } catch (_) {}
     } else if (widget.promptText != null && widget.promptText!.isNotEmpty) {
-      try { await _speakTts(widget.promptText!); } catch (_) {}
+      try {
+        await _speakTts(widget.promptText!);
+      } catch (_) {}
     }
     if (mounted) {
       setState(() {
@@ -147,14 +156,28 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
     if (_playingAudio) return;
     setState(() => _playingAudio = true);
 
+    await _playInstructionAudio();
     final introPath = _resolveIntroPath();
     if (introPath != null) {
-      try { await _playAudioFile(introPath); } catch (_) {}
+      try {
+        await _playAudioFile(introPath);
+      } catch (_) {}
     } else if (widget.promptText != null && widget.promptText!.isNotEmpty) {
-      try { await _speakTts(widget.promptText!); } catch (_) {}
+      try {
+        await _speakTts(widget.promptText!);
+      } catch (_) {}
     }
 
     if (mounted) setState(() => _playingAudio = false);
+  }
+
+  Future<void> _playInstructionAudio() async {
+    if (_isTamil || _isEnglish) return;
+    final path = widget.data['instructionAudioPath'] as String?;
+    if (path == null || path.isEmpty) return;
+    try {
+      await _playAudioFile(path);
+    } catch (_) {}
   }
 
   Future<void> _playAudioFile(String path, {int trimEndMs = 0}) async {
@@ -239,8 +262,7 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
         }
       } else {
         final label = hotspot['label'];
-        final text =
-            label is LocalizedText ? label.current : label?.toString();
+        final text = label is LocalizedText ? label.current : label?.toString();
         if (text != null && text.isNotEmpty) await _speakTts(text);
       }
     } catch (_) {}
@@ -394,8 +416,8 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
                                       child: Icon(
                                         Icons.touch_app_rounded,
                                         size: 40,
-                                        color: Colors.white.withValues(
-                                            alpha: 0.9),
+                                        color:
+                                            Colors.white.withValues(alpha: 0.9),
                                         shadows: const [
                                           Shadow(
                                             blurRadius: 12,

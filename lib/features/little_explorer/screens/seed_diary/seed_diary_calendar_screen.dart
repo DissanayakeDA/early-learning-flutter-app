@@ -49,6 +49,15 @@ class _SeedDiaryCalendarScreenState extends State<SeedDiaryCalendarScreen> {
   void initState() {
     super.initState();
     _load();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!widget.weatherMode) {
+        SeedDiaryAudio.speak(
+          siAudioPath: 'assets/audio/little_explorer/sinhala/see_calendar.wav',
+          taText: 'நாட்காட்டியைப் பார்க்கவும்.',
+          enText: 'View the calendar.',
+        );
+      }
+    });
   }
 
   Future<void> _load() async {
@@ -89,6 +98,12 @@ class _SeedDiaryCalendarScreenState extends State<SeedDiaryCalendarScreen> {
   }
 
   Future<void> _addTodayObservation() async {
+    await SeedDiaryAudio.speak(
+      siAudioPath: 'assets/audio/little_explorer/sinhala/today_note.wav',
+      taText: 'இன்றைய பதிவைச் சேர்க்கவும்.',
+      enText: "Add today's note.",
+    );
+    if (!mounted) return;
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => SeedDiaryObservationScreen(
