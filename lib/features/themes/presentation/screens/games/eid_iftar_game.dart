@@ -594,56 +594,39 @@ _speechText,
                   final bool isPlaced = _droppedItems.contains(id);
 
                   if (isPlaced) {
-                    return const SizedBox(width: 76);
+                    return const SizedBox(width: 80);
                   }
 
                   final Color itemColor = item['color'] as Color;
                   final Color glowColor = item['glowColor'] as Color;
 
                   final Widget itemCard = Container(
-                    width: 76,
-                    height: 76,
+                    width: 80,
+                    height: 80,
                     decoration: BoxDecoration(
+                      shape: BoxShape.circle,
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [
-                          itemColor.withValues(alpha: 0.30),
-                          itemColor.withValues(alpha: 0.15),
+                          itemColor.withValues(alpha: 0.25),
+                          itemColor.withValues(alpha: 0.08),
                         ],
                       ),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: glowColor, width: 2.5),
+                      border: Border.all(color: glowColor, width: 3),
                       boxShadow: [
                         BoxShadow(
-                          color: glowColor.withValues(alpha: 0.5),
-                          blurRadius: 14,
-                          spreadRadius: 2,
+                          color: glowColor.withValues(alpha: 0.35),
+                          blurRadius: 12,
+                          spreadRadius: 1,
                         ),
                       ],
                     ),
                     alignment: Alignment.center,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        id == 'dates'
-                            ? const CuteDatesPlateGraphic(size: 38)
-                            : Text(item['emoji'] as String,
-                                style: const TextStyle(fontSize: 34)),
-                        const SizedBox(height: 2),
-                        Text(
-                          item['label'] as String,
-                          style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
-                            color: glowColor,
-                          ),
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
+                    child: id == 'dates'
+                        ? const CuteDatesPlateGraphic(size: 34)
+                        : Text(item['emoji'] as String,
+                            style: const TextStyle(fontSize: 30)),
                   );
 
                   return Draggable<String>(
@@ -801,8 +784,13 @@ _speechText,
                   width: w * 0.55,
                   height: h * 0.10,
                   decoration: BoxDecoration(
-                    gradient: const RadialGradient(
-                      colors: [Color(0xFFD32F2F), Color(0xFF7F0000)],
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFF8A0F11), // Royal Crimson
+                        Color(0xFF5A0002), // Dark Wine/Velvet Maroon
+                      ],
                     ),
                     borderRadius: BorderRadius.all(
                       Radius.elliptical(w * 0.275, h * 0.05),
@@ -810,13 +798,18 @@ _speechText,
                     border: Border.all(
                       color: const Color(0xFFFFD700)
                           .withValues(alpha: _tablePattern.value),
-                      width: 3,
+                      width: 3.5,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFD32F2F).withValues(alpha: 0.4),
-                        blurRadius: 12,
+                        color: const Color(0xFFFFD700).withValues(alpha: 0.25 * _tablePattern.value),
+                        blurRadius: 15,
                         spreadRadius: 2,
+                      ),
+                      BoxShadow(
+                        color: Colors.black45,
+                        blurRadius: 6,
+                        offset: const Offset(0, 4),
                       ),
                     ],
                   ),
@@ -827,9 +820,16 @@ _speechText,
                         child: Text(
                           'කෑම මේසයට\nඇදලා දාන්න',
                           style: TextStyle(
-                            color: Colors.white70,
+                            color: Color(0xFFFFE082), // Soft Warm Gold text
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
+                            shadows: [
+                              Shadow(
+                                color: Colors.black54,
+                                offset: Offset(0, 1),
+                                blurRadius: 2,
+                              ),
+                            ],
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -926,11 +926,24 @@ _speechText,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.all(Radius.elliptical(w / 2, h / 2)),
         border: Border.all(
-          color: const Color(0xFFFFD700).withValues(alpha: 0.35),
+          color: const Color(0xFFFFD700).withValues(alpha: 0.55),
           width: 2,
-          // Dashed look is achieved via low opacity
         ),
-        color: const Color(0xFFFFD700).withValues(alpha: 0.06),
+        color: const Color(0xFFFFD700).withValues(alpha: 0.08),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFFFD700).withValues(alpha: 0.15),
+            blurRadius: 8,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: const Center(
+        child: Icon(
+          Icons.add_circle_outline_rounded,
+          color: Color(0xFFFFD700),
+          size: 16,
+        ),
       ),
     );
   }
