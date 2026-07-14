@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:math' as math;
 
-/// Owns when a [DragDropTeachingDemo] should play for one activity:
-/// automatically the first time the kid ever opens it (persisted across app
-/// runs via [SharedPreferences]), and again any time the kid drops wrong
-/// [retryThreshold] times in a row without a correct drop in between.
+import 'package:flutter/material.dart';
+
+/// Owns when a [DragDropTeachingDemo] should play for one activity: every
+/// time the kid opens it (not just the first time — the demo is a
+/// standing "how to do this" hint, not a one-off tutorial), and again any
+/// time the kid drops wrong [retryThreshold] times in a row without a
+/// correct drop in between.
 class DragDropTeachingController {
   DragDropTeachingController({
     required this.activityId,
@@ -20,14 +22,10 @@ class DragDropTeachingController {
 
   int _consecutiveFails = 0;
 
-  String get _prefsKey => 'dragdrop_demo_seen_$activityId';
-
-  /// Call once in `initState`. Triggers the demo if this activity's
-  /// first-time flag hasn't been persisted yet.
-  Future<void> init() async {
-    final prefs = await SharedPreferences.getInstance();
-    final seen = prefs.getBool(_prefsKey) ?? false;
-    if (!seen) shouldShow.value = true;
+  /// Call once in `initState`. Always triggers the demo — it's meant to be
+  /// shown every time the child arrives at this activity, not just once.
+  void init() {
+    shouldShow.value = true;
   }
 
   /// Call at every correct/wrong drop site. Wrong drops accumulate; hitting
@@ -46,10 +44,8 @@ class DragDropTeachingController {
   }
 
   /// Called by [DragDropTeachingDemo] once it finishes playing.
-  Future<void> markPlayed() async {
+  void markPlayed() {
     shouldShow.value = false;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_prefsKey, true);
   }
 
   void dispose() => shouldShow.dispose();
@@ -59,16 +55,15 @@ Rect? _rectOf(GlobalKey key) {
   final renderObject = key.currentContext?.findRenderObject();
   if (renderObject is! RenderBox || !renderObject.attached) return null;
   final topLeft = renderObject.localToGlobal(Offset.zero);
-  return Rect.fromLTWH(
-      topLeft.dx, topLeft.dy, renderObject.size.width, renderObject.size.height);
+  return Rect.fromLTWH(topLeft.dx, topLeft.dy, renderObject.size.width,
+      renderObject.size.height);
 }
 
 /// The one drag-and-drop teaching demo used across every drag-drop activity
-/// in the app: a hand "carrying" a ghost of the real item slides along a
-/// dotted diagonal path from [fromKey]'s widget to [toKey]'s widget, drops
-/// with a little bounce, then repeats once more before fading away for
-/// good — teaching the drag gesture with the *real* item and the *real*
-/// target rather than a generic illustration.
+/// in the app: a hand slides along a dotted diagonal path from [fromKey]'s
+/// widget to [toKey]'s widget, points at the destination arrow, then repeats
+/// once more before fading away — without covering the activity with a ghost
+/// copy of the draggable object.
 ///
 /// Visibility is entirely owned by [controller]: it shows itself
 /// automatically the first time a kid opens an activity, and again whenever
@@ -80,7 +75,6 @@ class DragDropTeachingDemo extends StatefulWidget {
     required this.controller,
     required this.fromKey,
     required this.toKey,
-    this.itemBuilder,
     this.handSize = 44.0,
     this.startDelay = const Duration(seconds: 1),
     this.loops = 2,
@@ -89,10 +83,6 @@ class DragDropTeachingDemo extends StatefulWidget {
   final DragDropTeachingController controller;
   final GlobalKey fromKey;
   final GlobalKey toKey;
-
-  /// Builds a small ghost of the actual item being dragged, shown riding
-  /// the path alongside the hand. When null, only the hand is shown.
-  final WidgetBuilder? itemBuilder;
 
   final double handSize;
 
@@ -164,7 +154,6 @@ class _DragDropTeachingDemoState extends State<DragDropTeachingDemo>
               to: to.center,
               progress: _ctrl.value,
               handSize: widget.handSize,
-              itemBuilder: widget.itemBuilder,
             );
           },
         ),
@@ -216,14 +205,12 @@ class _DragDemoPath extends StatelessWidget {
     required this.to,
     required this.progress,
     required this.handSize,
-    required this.itemBuilder,
   });
 
   final Offset from;
   final Offset to;
   final double progress;
   final double handSize;
-  final WidgetBuilder? itemBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -231,28 +218,23 @@ class _DragDemoPath extends StatelessWidget {
     // rather than the hand just stopping mid-slide.
     final eased = Curves.easeInOutCubic.transform(progress);
     final pos = Offset.lerp(from, to, eased)!;
-    final dropT = Curves.easeOut.transform((progress - 0.85).clamp(0.0, 0.15) / 0.15);
-    final scale = 1.0 - (dropT * 0.35);
+    final dropT =
+        Curves.easeOut.transform((progress - 0.85).clamp(0.0, 0.15) / 0.15);
     final opacity = 1.0 - dropT;
 
     return Stack(
       children: [
+        // Dotted trail + solid arrow pointing at the drop target — same
+        // "where does this go" language as the arrows elsewhere in the app
+        // (see `core/widgets/tap_hint_arrow.dart`'s `DragPathHint`).
         Positioned.fill(
           child: CustomPaint(
-            painter: _DottedPathPainter(from: from, to: to, progress: eased),
+            painter: _DragArrowPainter(from: from, to: to, progress: eased),
           ),
         ),
-        if (itemBuilder != null)
-          Positioned(
-            left: pos.dx - handSize / 2 + 4,
-            top: pos.dy - handSize / 2 - handSize * 0.55,
-            width: handSize,
-            height: handSize,
-            child: Opacity(
-              opacity: opacity,
-              child: Transform.scale(scale: scale, child: itemBuilder!(context)),
-            ),
-          ),
+        // The "sathun hadunageema" (Little Explorer animal hotspot) demo
+        // touch icon — reused here so every drag-and-drop teaching demo in
+        // the app reads as the same hint.
         Positioned(
           left: pos.dx - handSize / 2,
           top: pos.dy - handSize / 2,
@@ -260,7 +242,14 @@ class _DragDemoPath extends StatelessWidget {
           height: handSize,
           child: Opacity(
             opacity: opacity,
-            child: Text('🖐️', style: TextStyle(fontSize: handSize * 0.8)),
+            child: Icon(
+              Icons.touch_app_rounded,
+              size: handSize * 0.9,
+              color: Colors.white.withValues(alpha: 0.95),
+              shadows: const [
+                Shadow(blurRadius: 12, color: Colors.black54),
+              ],
+            ),
           ),
         ),
       ],
@@ -268,8 +257,9 @@ class _DragDemoPath extends StatelessWidget {
   }
 }
 
-class _DottedPathPainter extends CustomPainter {
-  _DottedPathPainter({required this.from, required this.to, required this.progress});
+class _DragArrowPainter extends CustomPainter {
+  _DragArrowPainter(
+      {required this.from, required this.to, required this.progress});
 
   final Offset from;
   final Offset to;
@@ -287,18 +277,49 @@ class _DottedPathPainter extends CustomPainter {
     final dotShadow = Paint()..color = Colors.black.withValues(alpha: 0.20);
     final direction = (to - from) / total;
 
+    // Dotted trail from the start up to wherever the hand currently is —
+    // it visibly "consumes" itself as the demo plays.
     for (var i = 0; i <= dotCount; i++) {
       final dot = from + direction * (dotSpacing * i);
-      // Only draw dots the hand hasn't reached yet, so the path visibly
-      // "consumes" itself as the demo plays.
       if ((dot - from).distance > (travelled - from).distance) {
         canvas.drawCircle(dot + const Offset(0, 1), 3.5, dotShadow);
         canvas.drawCircle(dot, 3.0, dotPaint);
       }
     }
+
+    // A clear arrow at the destination — always fully drawn (not tied to
+    // playback progress) so the drop target reads at a glance the moment
+    // the demo appears, not just once the hand nearly arrives.
+    final arrowPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.95)
+      ..style = PaintingStyle.fill;
+    final arrowShadowPaint = Paint()
+      ..color = Colors.black.withValues(alpha: 0.25)
+      ..style = PaintingStyle.fill;
+    const arrowLen = 16.0;
+    final angle = direction.direction;
+    final tip = to - direction * 10;
+    final p1 = tip +
+        Offset(math.cos(angle + math.pi - 0.5),
+                math.sin(angle + math.pi - 0.5)) *
+            arrowLen;
+    final p2 = tip +
+        Offset(math.cos(angle + math.pi + 0.5),
+                math.sin(angle + math.pi + 0.5)) *
+            arrowLen;
+    for (final paint in [arrowShadowPaint, arrowPaint]) {
+      final offset =
+          paint == arrowShadowPaint ? const Offset(0, 1.5) : Offset.zero;
+      final path = Path()
+        ..moveTo(tip.dx + offset.dx, tip.dy + offset.dy)
+        ..lineTo(p1.dx + offset.dx, p1.dy + offset.dy)
+        ..lineTo(p2.dx + offset.dx, p2.dy + offset.dy)
+        ..close();
+      canvas.drawPath(path, paint);
+    }
   }
 
   @override
-  bool shouldRepaint(covariant _DottedPathPainter old) =>
+  bool shouldRepaint(covariant _DragArrowPainter old) =>
       old.progress != progress || old.from != from || old.to != to;
 }

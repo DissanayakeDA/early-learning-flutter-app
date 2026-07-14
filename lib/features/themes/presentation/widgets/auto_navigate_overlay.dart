@@ -35,13 +35,23 @@ class _AutoNavigateOverlayState extends State<AutoNavigateOverlay> {
     if (ThemeSounds.isAudioPlaying.value) {
       _audioListener = () {
         if (!ThemeSounds.isAudioPlaying.value && mounted && !_navigated) {
-          _doNavigation();
+          // Unregister listener immediately so it doesn't fire again
+          if (_audioListener != null) {
+            ThemeSounds.isAudioPlaying.removeListener(_audioListener!);
+            _audioListener = null;
+          }
+          // Wait exactly 2 seconds after the voice finishes before navigating
+          Future.delayed(const Duration(seconds: 2), () {
+            if (mounted && !_navigated) {
+              _doNavigation();
+            }
+          });
         }
       };
       ThemeSounds.isAudioPlaying.addListener(_audioListener!);
 
-      // Safety fallback: auto-navigate after 12 seconds anyway if listener is not triggered
-      Future.delayed(const Duration(seconds: 12), () {
+      // Safety fallback: auto-navigate after 14 seconds anyway if listener is not triggered
+      Future.delayed(const Duration(seconds: 14), () {
         if (mounted && !_navigated) {
           _doNavigation();
         }

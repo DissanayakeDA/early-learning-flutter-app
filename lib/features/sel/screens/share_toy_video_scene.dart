@@ -34,6 +34,7 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
   @override
   void initState() {
     super.initState();
+    SelDub.isSpeaking.addListener(_onSelSpeakingChanged);
     WidgetsBinding.instance.addObserver(this);
     _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
     // Await the orientation change before initializing the video — on real
@@ -82,8 +83,13 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
 
   void _togglePause() { final controller = _controller; if (controller == null) return; if (controller.value.isPlaying) { controller.pause(); } else { controller.play(); } setState(() {}); }
 
+  void _onSelSpeakingChanged() {
+    if (mounted) setState(() {});
+  }
+
+
   @override
-  void dispose() { WidgetsBinding.instance.removeObserver(this); _controller?.removeListener(_videoListener); _controller?.dispose(); _sparkleCtrl.dispose(); SelDub.stopAll(); SystemChrome.setPreferredOrientations(_landscape); super.dispose(); }
+  void dispose() { SelDub.isSpeaking.removeListener(_onSelSpeakingChanged); WidgetsBinding.instance.removeObserver(this); _controller?.removeListener(_videoListener); _controller?.dispose(); _sparkleCtrl.dispose(); SelDub.stopAll(); SystemChrome.setPreferredOrientations(_landscape); super.dispose(); }
 
   void _onAnswerSelected(String answer) {
     if (_isCorrect) return;
@@ -107,7 +113,7 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
   Future<void> _replayQuizVoice() async { setState(() => _quizSpeaking = true); if (_isEnglish) { await SelDub.englishSpeakAndWait('Which is the happy face? Choose.'); } else if (_isTamil) { await SelDub.playTamilFeelingAndWait('select happy face.mp3'); } else { await SelDub.playFileAndWait('happy-face.wav'); } if (mounted) setState(() => _quizSpeaking = false); }
 
   /// Plays the correct-answer end voice, then shows the completion popup
-  /// 3 seconds after it finishes — no manual "next" tap required.
+  /// 0.5 seconds after it finishes — no manual "next" tap required.
   Future<void> _playEndVoiceThenFinish() async {
     if (_isTamil) {
       await SelDub.tamilVeryGood();
@@ -117,7 +123,7 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
       await SelDub.playFileAndWait('happy-face-ans.wav');
     }
     if (!mounted) return;
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     _finish();
   }
@@ -154,7 +160,7 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
         Positioned.fill(
           child: Center(
             child: IgnorePointer(
-              ignoring: _quizSpeaking,
+              ignoring: _quizSpeaking || SelDub.isSpeaking.value,
               child: Wrap(alignment: WrapAlignment.center, spacing: 32, runSpacing: 24, children: [
                 _buildAnswerCard('happy', 'assets/images/math-func/happy.jpg', const LocalizedText('සතුටුයි', ta: 'மகிழ்ச்சி', en: 'Happy').current, true),
                 _buildAnswerCard('sad', 'assets/images/math-func/sad.jpg', const LocalizedText('දුකයි', ta: 'வருத்தம்', en: 'Sad').current, false),
@@ -193,7 +199,7 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
           const SizedBox(width: 12),
         ],
         if (!_isCorrect)
-          GestureDetector(onTap: _quizSpeaking ? null : _replay, child: Container(width: 68, height: 68, decoration: BoxDecoration(color: _quizSpeaking ? Colors.white.withValues(alpha: 0.4) : Colors.white, shape: BoxShape.circle), child: Icon(Icons.replay_rounded, color: _quizSpeaking ? Colors.orange.withValues(alpha: 0.4) : Colors.orange, size: 34))),
+          GestureDetector(onTap: (_quizSpeaking || SelDub.isSpeaking.value) ? null : _replay, child: Container(width: 68, height: 68, decoration: BoxDecoration(color: (_quizSpeaking || SelDub.isSpeaking.value) ? Colors.white.withValues(alpha: 0.4) : Colors.white, shape: BoxShape.circle), child: Icon(Icons.replay_rounded, color: (_quizSpeaking || SelDub.isSpeaking.value) ? Colors.orange.withValues(alpha: 0.4) : Colors.orange, size: 34))),
       ])),
     ]));
   }

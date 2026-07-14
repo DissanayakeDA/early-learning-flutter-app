@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/localization/localized_text.dart';
 import '../../../auth/data/services/auth_service.dart';
@@ -33,13 +36,36 @@ class SeedDiaryPredictionScreen extends StatefulWidget {
       _SeedDiaryPredictionScreenState();
 }
 
-class _SeedDiaryPredictionScreenState
-    extends State<SeedDiaryPredictionScreen> {
+class _SeedDiaryPredictionScreenState extends State<SeedDiaryPredictionScreen> {
   String? _selectedKey;
   bool _saving = false;
   String? _error;
+  XFile? _plantPhoto;
 
   final _api = SeedDiaryApiService();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      SeedDiaryAudio.speak(
+        siAudioPath:
+            'assets/audio/little_explorer/sinhala/seed_diary_plant_transition.mp3',
+        taText: 'விதைக்கு தண்ணீர் கொடுத்தால் என்ன ஆகும்?',
+        enText: 'What will happen if we give water to the seed?',
+      );
+    });
+  }
+
+  Future<void> _pickPlantPhoto(ImageSource source) async {
+    try {
+      final photo =
+          await ImagePicker().pickImage(source: source, imageQuality: 80);
+      if (photo != null && mounted) setState(() => _plantPhoto = photo);
+    } catch (_) {
+      // A photo is optional; keep the prediction usable without a camera.
+    }
+  }
 
   /// The same 3 image-backed options used by the later daily-observation
   /// screen (`grew_taller` / `more_leaves` / `no_change`) — reused here so the
@@ -82,6 +108,11 @@ class _SeedDiaryPredictionScreenState
       final imageAsset =
           widget.activity.data['seedPlantedImageAsset'] as String? ??
               _seedPlantedImageFallback;
+      String? photoUrl;
+      final plantPhoto = _plantPhoto;
+      if (plantPhoto != null) {
+        photoUrl = await _api.uploadPhoto(plantPhoto.path, plantPhoto.name);
+      }
 
       final observation = SeedDiaryObservation(
         childId: childId,
@@ -92,6 +123,7 @@ class _SeedDiaryPredictionScreenState
         selectedLabelTa: 'விதை நட்டுவிட்டோம்',
         selectedLabelEn: 'Seed Planted',
         selectedImageAsset: imageAsset,
+        photoUrl: photoUrl,
         predictionKey: selectedOption['key'] as String,
         predictionLabelSi: predictionLabel.si,
         predictionLabelTa: predictionLabel.ta ?? predictionLabel.si,
@@ -113,6 +145,13 @@ class _SeedDiaryPredictionScreenState
   Future<void> _showSuccess() async {
     final activity = widget.activity;
     final color = widget.color;
+    await SeedDiaryAudio.speak(
+      siAudioPath:
+          'assets/audio/little_explorer/sinhala/very_good_plant_seeds_finished.wav',
+      taText: 'அருமை! விதை நட்டு முடிந்தது.',
+      enText: 'Great! The seed is planted.',
+    );
+    if (!mounted) return;
     await showSeedDiarySuccessDialog(
       context,
       message: _label(
@@ -123,9 +162,15 @@ class _SeedDiaryPredictionScreenState
       actions: [
         SeedDiaryPrimaryButton(
           color: color,
-          label: _label('කැලැන්ඩරය බලන්න', 'நாட்காட்டியை பார்க்கவும்',
-              'View Calendar'),
+          label: _label(
+              'කැලැන්ඩරය බලන්න', 'நாட்காட்டியை பார்க்கவும்', 'View Calendar'),
           onTap: () {
+            SeedDiaryAudio.speak(
+              siAudioPath:
+                  'assets/audio/little_explorer/sinhala/see_calendar.wav',
+              taText: 'நாட்காட்டியைப் பார்க்கவும்.',
+              enText: 'View the calendar.',
+            );
             Navigator.of(context).pop();
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
@@ -161,7 +206,7 @@ class _SeedDiaryPredictionScreenState
       ),
       body: ExplorerBackground(
         child: SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(
               children: [
@@ -182,7 +227,8 @@ class _SeedDiaryPredictionScreenState
                 Row(
                   children: _options.map((option) {
                     final key = option['key'] as String;
-                    final label = (option['label'] as LocalizedText).of(context);
+                    final label =
+                        (option['label'] as LocalizedText).of(context);
                     return Expanded(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -202,6 +248,14 @@ class _SeedDiaryPredictionScreenState
                     );
                   }).toList(),
                 ),
+                const SizedBox(height: 14),
+                _PlantPhotoPicker(
+                  color: color,
+                  photo: _plantPhoto,
+                  onCamera: () => _pickPlantPhoto(ImageSource.camera),
+                  onGallery: () => _pickPlantPhoto(ImageSource.gallery),
+                  onRemove: () => setState(() => _plantPhoto = null),
+                ),
                 if (_error != null) ...[
                   const SizedBox(height: 14),
                   Text(
@@ -210,7 +264,7 @@ class _SeedDiaryPredictionScreenState
                     style: TextStyle(color: Colors.red.shade700, fontSize: 13),
                   ),
                 ],
-                const Spacer(),
+                const SizedBox(height: 20),
                 SeedDiaryPrimaryButton(
                   color: color,
                   label: _label(
@@ -227,6 +281,65 @@ class _SeedDiaryPredictionScreenState
           ),
         ),
       ),
+    );
+  }
+}
+
+class _PlantPhotoPicker extends StatelessWidget {
+  const _PlantPhotoPicker({
+    required this.color,
+    required this.photo,
+    required this.onCamera,
+    required this.onGallery,
+    required this.onRemove,
+  });
+
+  final Color color;
+  final XFile? photo;
+  final VoidCallback onCamera;
+  final VoidCallback onGallery;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    if (photo != null) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Image.file(
+              File(photo!.path),
+              width: 70,
+              height: 70,
+              fit: BoxFit.cover,
+            ),
+          ),
+          IconButton(
+            onPressed: onRemove,
+            icon: const Icon(Icons.delete_outline_rounded),
+            color: Colors.red.shade400,
+          ),
+        ],
+      );
+    }
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        OutlinedButton.icon(
+          onPressed: onCamera,
+          icon: const Icon(Icons.camera_alt_rounded),
+          label: const Text('Camera'),
+          style: OutlinedButton.styleFrom(foregroundColor: color),
+        ),
+        const SizedBox(width: 10),
+        OutlinedButton.icon(
+          onPressed: onGallery,
+          icon: const Icon(Icons.photo_library_rounded),
+          label: const Text('Gallery'),
+          style: OutlinedButton.styleFrom(foregroundColor: color),
+        ),
+      ],
     );
   }
 }

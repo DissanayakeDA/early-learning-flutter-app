@@ -31,7 +31,7 @@ class _ShareToyHappyEndingSceneState extends State<ShareToyHappyEndingScene>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     SystemChrome.setPreferredOrientations(_landscape);
-    Future.delayed(const Duration(seconds: 3), () {
+    Future.delayed(const Duration(milliseconds: 500), () {
       if (mounted) {
         setState(() {
           _showReward = true;
