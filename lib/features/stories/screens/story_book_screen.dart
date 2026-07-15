@@ -2335,15 +2335,19 @@ class _RecordWordButtonState extends State<_RecordWordButton> {
                     size: widget.horizontal ? 24 : 30,
                   ),
                   const SizedBox(width: 10),
-                  Text(
-                    _recording
-                        ? tr(context, 'නවත්වන්න', ta: 'நிறுத்து', en: 'Stop')
-                        : tr(context, 'කියමු',
-                            ta: 'சொல்லுவோம்', en: "Let's say it"),
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize: widget.horizontal ? 15 : 18,
+                  Flexible(
+                    child: Text(
+                      _recording
+                          ? tr(context, 'නවත්වන්න', ta: 'நிறுத்து', en: 'Stop')
+                          : tr(context, 'කියමු',
+                              ta: 'சொல்லுவோம்', en: "Let's say it"),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: widget.horizontal ? 15 : 18,
+                      ),
                     ),
                   ),
                 ],
@@ -2390,12 +2394,16 @@ class _RecordWordButtonState extends State<_RecordWordButton> {
                       size: widget.horizontal ? 24 : 30,
                     ),
                     const SizedBox(width: 10),
-                    Text(
-                      tr(context, 'අහමු', ta: 'கேட்போம்', en: "Let's listen"),
-                      style: TextStyle(
-                        color: widget.accent,
-                        fontWeight: FontWeight.w800,
-                        fontSize: widget.horizontal ? 15 : 18,
+                    Flexible(
+                      child: Text(
+                        tr(context, 'අහමු', ta: 'கேட்போம்', en: "Let's listen"),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: widget.accent,
+                          fontWeight: FontWeight.w800,
+                          fontSize: widget.horizontal ? 15 : 18,
+                        ),
                       ),
                     ),
                   ],
