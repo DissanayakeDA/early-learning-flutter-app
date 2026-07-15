@@ -223,10 +223,15 @@ class _ArcChartState extends State<ArcChart>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Side-by-side when there's room; stacked on very narrow widths.
-        if (constraints.maxWidth < 320) {
+        // Stack sooner on phone widths so the legend can keep readable labels.
+        if (constraints.maxWidth < 430) {
           return Column(
-            children: [chart, const SizedBox(height: 16), legend],
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(child: chart),
+              const SizedBox(height: 16),
+              legend,
+            ],
           );
         }
         return Row(
@@ -295,7 +300,7 @@ class _LegendRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -304,7 +309,7 @@ class _LegendRow extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOut,
-            padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 8),
+            padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
             decoration: BoxDecoration(
               color: highlighted
                   ? datum.color.withValues(alpha: 0.08)
@@ -318,6 +323,7 @@ class _LegendRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
@@ -340,30 +346,59 @@ class _LegendRow extends StatelessWidget {
                       Expanded(
                         child: Text(
                           datum.label,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 12.5,
-                            fontWeight: highlighted
-                                ? FontWeight.w800
-                                : FontWeight.w600,
+                            fontWeight:
+                                highlighted ? FontWeight.w800 : FontWeight.w600,
                             color: _ink,
                           ),
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        '${_fmt(datum.value)} • ${percent.round()}%',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: _inkSoft,
-                        ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            _fmt(datum.value),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: _ink,
+                            ),
+                          ),
+                          Text(
+                            '${percent.round()}%',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: _inkSoft,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 7),
                   _MiniBar(color: datum.color, fraction: percent / 100),
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 200),
+                    child: highlighted && datum.detail != null
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 7),
+                            child: Text(
+                              datum.detail!,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                height: 1.3,
+                                fontWeight: FontWeight.w600,
+                                color: _inkSoft,
+                              ),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                 ],
               ),
             ),
@@ -386,7 +421,7 @@ class _MiniBar extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(3),
       child: SizedBox(
-        height: 5,
+        height: 6,
         child: Stack(
           children: [
             const Positioned.fill(child: ColoredBox(color: _track)),
@@ -491,10 +526,28 @@ class _ArcPainter extends CustomPainter {
         final mid = start + fullSweep / 2;
         final explode = selected ? 10.0 : 0.0;
         final c = center + Offset(math.cos(mid), math.sin(mid)) * explode;
+        final r = radius - 4;
+        // A single 100% slice sweeps a full circle. Path.arcTo with a 2π sweep
+        // collapses to an empty path in Skia (start == end point), so the pie
+        // would draw nothing — draw a plain filled disc for that case instead.
+        if (fullSweep >= 2 * math.pi - 1e-4) {
+          if (selected) {
+            canvas.drawCircle(
+              c,
+              r,
+              Paint()
+                ..color = color.withValues(alpha: 0.5)
+                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+            );
+          }
+          canvas.drawCircle(c, r, Paint()..color = color);
+          start += fullSweep;
+          continue;
+        }
         final path = Path()
           ..moveTo(c.dx, c.dy)
           ..arcTo(
-            Rect.fromCircle(center: c, radius: radius - 4),
+            Rect.fromCircle(center: c, radius: r),
             start,
             fullSweep,
             false,
@@ -660,11 +713,12 @@ class _Bar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
                       child: Text(
                         datum.label,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 13,
@@ -717,7 +771,8 @@ class _Bar extends StatelessWidget {
                             alignment: Alignment.centerLeft,
                             child: FractionallySizedBox(
                               widthFactor: v <= 0 ? 0.0001 : v,
-                              child: _BarFill(color: datum.color, selected: selected),
+                              child: _BarFill(
+                                  color: datum.color, selected: selected),
                             ),
                           ),
                         ),

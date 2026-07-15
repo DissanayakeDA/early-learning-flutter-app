@@ -4,6 +4,7 @@ import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/screens/auth_gate.dart';
 import '../auth/presentation/widgets/kid_text_field.dart';
+import 'admin_insights_screen.dart';
 import 'content_admin_screen.dart';
 
 /// Home screen for SUPER_ADMIN accounts: onboard institutes. Each institute is
@@ -91,6 +92,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     );
   }
 
+  void _openInsights() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const AdminInsightsScreen()),
+    );
+  }
+
   Future<void> _logout() async {
     await _authService.logout();
     if (!mounted) return;
@@ -133,6 +140,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             onTap: () {
               Navigator.of(context).pop();
               _addInstitute();
+            },
+          ),
+          _NavEntry(
+            icon: Icons.insights_rounded,
+            label: 'Insights',
+            onTap: () {
+              Navigator.of(context).pop();
+              _openInsights();
             },
           ),
           _NavEntry(
@@ -237,6 +252,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           title: 'New institute',
           subtitle: 'නව ආයතනය — create with its first admin',
           onTap: _addInstitute,
+        ),
+        const SizedBox(height: 12),
+        _ActionTile(
+          icon: Icons.insights_rounded,
+          color: const Color(0xFF2A78D6),
+          title: 'Insights',
+          subtitle: 'විශ්ලේෂණ — usage charts across all institutes',
+          onTap: _openInsights,
         ),
         const SizedBox(height: 12),
         _ActionTile(

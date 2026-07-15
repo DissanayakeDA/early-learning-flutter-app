@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/services/learning_progress_service.dart';
 import '../../core/audio/audio_service.dart';
 import '../../core/audio/sfx_player.dart';
 import '../../data/repositories/progress_repository.dart';
@@ -77,6 +78,19 @@ mixin ActivityCompletion<T extends StatefulWidget> on State<T> {
       stars: stars,
       accuracy: accuracy,
     );
+
+    // Sync to the teacher dashboard under the Physical / Fine-Motor domain.
+    // Every fine-motor engine screen finishes through this mixin, so this one
+    // call covers all studio activities. (The embedded letter-practice screen
+    // has its own flow and never calls finishActivity, so it stays unmapped.)
+    recordLearningCompletion(
+      source: 'fine_motor',
+      gameActivityId: activity.id,
+      domainId: LearningDomains.physicalFineMotor,
+      title: activity.titleSi,
+      score: stars,
+    );
+
     if (!mounted) return;
 
     SfxPlayer.playOnce('audio/success-sound-effect.mp3');
