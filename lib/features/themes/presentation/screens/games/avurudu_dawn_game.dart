@@ -352,6 +352,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     });
 
     if (id == 'pot') {
+      ThemeSounds.playCorrectDingEffect();
       _playAudio('audio/themes/avurudu_dawn_pot_placed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
         if (mounted) {
@@ -363,6 +364,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
         }
       });
     } else if (id == 'wood') {
+      ThemeSounds.playCorrectDingEffect();
       _playAudio('audio/themes/avurudu_dawn_wood_placed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
         if (mounted) {
@@ -458,20 +460,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
       appBar: ThemeAppBar(
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
-        actions: [
-          IconButton(
-            onPressed: () => _playAudio('audio/themes/avurudu_dawn_prompt.mp3'),
-            icon: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
-            ),
-            tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
-              shape: const CircleBorder(),
-            ),
-          ),
-        ],
+
       ),
       body: Stack(
         children: [

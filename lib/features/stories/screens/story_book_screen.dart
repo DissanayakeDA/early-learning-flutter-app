@@ -3,7 +3,8 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:audioplayers/audioplayers.dart' show AudioPlayer, DeviceFileSource;
+import 'package:audioplayers/audioplayers.dart'
+    show AudioPlayer, DeviceFileSource;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -17,7 +18,9 @@ import '../../../core/utils/english_tts.dart';
 import '../../../core/utils/tamil_tts.dart';
 import '../../../core/services/learning_progress_service.dart';
 import '../../../core/widgets/tap_hint_arrow.dart';
+import '../../../core/widgets/video_controls.dart';
 import '../../numeracy/widgets/math_bg_music.dart';
+import '../data/stories_progress.dart';
 import '../models/story_model.dart';
 import '../../../core/assets/app_assets.dart';
 import '../../../core/audio/media_focus.dart';
@@ -57,6 +60,7 @@ class _StoryBookScreenState extends State<StoryBookScreen>
   bool _goingForward = true;
   bool _audioPlaying = false;
   bool _audioFinished = false;
+
   /// Mirrors [_audioFinished] but for full-bleed video pages: true once the
   /// clip on the current page has played through to the end at least once.
   bool _videoFinished = false;
@@ -80,6 +84,23 @@ class _StoryBookScreenState extends State<StoryBookScreen>
   /// reading session — never uploaded or persisted — and are deleted once
   /// the story is finished (or the screen is closed early).
   final Map<int, String> _wordRecordings = {};
+
+  /// Indices (into `widget.story.questions`) of picture questions the child
+  /// has revealed the answer for — "next" stays disabled on a question page
+  /// until its index is in here (see `_canAdvanceOn`).
+  final Set<int> _answeredQuestions = {};
+
+  /// Word indices (matching the keys of [_wordRecordings], including the
+  /// [_kSpeakAfterMeRecordingIndex] sentinel) the child has tapped "අහමු"
+  /// (listen back) for at least once — recording alone isn't enough to
+  /// unlock "next" on that page, they must also hear it played back.
+  final Set<int> _wordPlaybackHeard = {};
+
+  /// Indices (into `widget.story.questions`) whose recorded answer clip has
+  /// started playing at least once — when a question has an answer clip,
+  /// revealing the answer alone isn't enough to unlock "next", the child
+  /// must also hear it (see `_canAdvanceOn`).
+  final Set<int> _answerAudioHeard = {};
 
   /// When the child opened this story — used to report reading time to the
   /// parent progress dashboard on completion.
@@ -136,16 +157,49 @@ class _StoryBookScreenState extends State<StoryBookScreen>
     _PageType.vocabIntroVideo,
     _PageType.recordInstructions,
     _PageType.questionIntroVideo,
+    _PageType.speakAfterMe,
+    _PageType.speakAfterMeVideo,
+  };
+
+  /// Pages narrated through the shared `_startAudio`/[_audioFinished] flow —
+  /// "next" stays disabled on these until their narration finishes playing.
+  static const _audioGatedTypes = {
+    _PageType.cover,
+    _PageType.story,
+    _PageType.question,
+    _PageType.speakAfterMeVideo,
   };
 
   /// True when tapping the right zone / "next" button will actually turn the
-  /// page for [page] right now, given the current audio/video state.
+  /// page for [page] right now, given the current audio/video state and
+  /// (on vocabulary/question/speak-after-me pages) whether the child has
+  /// done that page's activity yet.
   bool _canAdvanceOn(_BookPage page, {required bool isLast}) {
     if (isLast) return false;
-    if (page.type == _PageType.story && _hasAudioOrTts && !_audioFinished) {
+    if (_audioGatedTypes.contains(page.type) &&
+        _hasAudioOrTts &&
+        !_audioFinished) {
       return false;
     }
     if (_videoGatedTypes.contains(page.type) && !_videoFinished) return false;
+    if (page.type == _PageType.vocabWord &&
+        (!_wordRecordings.containsKey(page.index) ||
+            !_wordPlaybackHeard.contains(page.index))) {
+      return false;
+    }
+    if (page.type == _PageType.speakAfterMeVideo &&
+        (!_wordRecordings.containsKey(_kSpeakAfterMeRecordingIndex) ||
+            !_wordPlaybackHeard.contains(_kSpeakAfterMeRecordingIndex))) {
+      return false;
+    }
+    if (page.type == _PageType.question) {
+      if (!_answeredQuestions.contains(page.index)) return false;
+      final answerAudioPath = _localizedAudioPath(
+          widget.story.questions[page.index].answerAudioPath);
+      if (answerAudioPath != null && !_answerAudioHeard.contains(page.index)) {
+        return false;
+      }
+    }
     return true;
   }
 
@@ -250,7 +304,11 @@ class _StoryBookScreenState extends State<StoryBookScreen>
     if (widget.story.speakAfterMeVideoPath != null) {
       pages.add(const _BookPage(type: _PageType.speakAfterMeVideo));
     }
-    pages.add(const _BookPage(type: _PageType.parentActivity));
+    // The "ගෙදර වැඩ" (home activity) page no longer reads here — it's
+    // surfaced on the parent dashboard instead (see
+    // `features/profile/home_activities_screen.dart`) so a parent can guide
+    // it themselves rather than it being one more page for the child to tap
+    // through.
     return pages;
   }
 
@@ -279,6 +337,12 @@ class _StoryBookScreenState extends State<StoryBookScreen>
             .fold<int>(0, (sum, length) => sum + length),
       );
     }
+    if (page.type == _PageType.vocabWord) {
+      return (
+        audioPath: _sinhalaVocabularyAudioPath(page.index),
+        textLength: widget.story.vocabulary[page.index].word.of(context).length,
+      );
+    }
     if (page.type == _PageType.question) {
       final q = widget.story.questions[page.index];
       return (
@@ -290,12 +354,6 @@ class _StoryBookScreenState extends State<StoryBookScreen>
       return (
         audioPath: _localizedAudioPath(widget.story.speakAfterMeAudioPath),
         textLength: widget.story.speakAfterMe.of(context).length,
-      );
-    }
-    if (page.type == _PageType.parentActivity) {
-      return (
-        audioPath: _localizedAudioPath(widget.story.parentActivityAudioPath),
-        textLength: widget.story.parentActivity.of(context).length,
       );
     }
     return null;
@@ -317,7 +375,36 @@ class _StoryBookScreenState extends State<StoryBookScreen>
       default:
         return null;
     }
-    return path == null || path.isEmpty ? null : path;
+    if (path == null || path.isEmpty) return null;
+    if (Localizations.localeOf(context).languageCode == 'si') {
+      path = path.replaceFirst('.m4a.wav', '.wav');
+      final question = RegExp(
+        r'assets/audio/story_(\d{2})/sinhala/q_(\d{2})(?:_sin)?\.mp3$',
+      ).firstMatch(path);
+      if (question != null) {
+        path =
+            'assets/audio/stories/story_${question.group(1)}_q_${question.group(2)}.wav';
+      }
+    }
+    return path;
+  }
+
+  String? _sinhalaVocabularyAudioPath(int index) {
+    if (Localizations.localeOf(context).languageCode != 'si') return null;
+    const available = <String, Set<int>>{
+      'story_01': {1, 2, 3},
+      'story_02': {1, 2, 3, 4},
+      'story_03': {1, 2, 3},
+      'story_04': {1, 2, 3, 4},
+      'story_05': {1, 2, 3, 4},
+      'story_06': {1, 2, 3, 4},
+      'story_07': {1, 2, 3, 4},
+      'story_08': {1, 3},
+      'story_09': {1},
+    };
+    final number = index + 1;
+    if (!(available[widget.story.id]?.contains(number) ?? false)) return null;
+    return 'assets/audio/stories/${widget.story.id}_vocab_$number.wav';
   }
 
   String? _textForCurrentPage() {
@@ -337,8 +424,6 @@ class _StoryBookScreenState extends State<StoryBookScreen>
             .join(', ');
       case _PageType.speakAfterMeVideo:
         return widget.story.speakAfterMe.of(context);
-      case _PageType.parentActivity:
-        return widget.story.parentActivity.of(context);
       default:
         return null;
     }
@@ -417,8 +502,8 @@ class _StoryBookScreenState extends State<StoryBookScreen>
           } else {
             EnglishTts.speak(text, rate: EnglishTts.slowRate);
           }
-          final duration = Duration(
-              seconds: (text.length / 6).ceil().clamp(3, 30));
+          final duration =
+              Duration(seconds: (text.length / 6).ceil().clamp(3, 30));
           _audioTimer = Timer(duration, () {
             if (mounted) {
               _usingTts = false;
@@ -463,8 +548,8 @@ class _StoryBookScreenState extends State<StoryBookScreen>
   /// playback-rate change made before a source is loaded.
   Future<void> _playNarration(String assetPath, String langCode) async {
     await _audioService.playAssetAudio(assetPath);
-    await _audioService.setPlaybackRate(
-        langCode == 'si' ? _kSinhalaNarrationRate : 1.0);
+    await _audioService
+        .setPlaybackRate(langCode == 'si' ? _kSinhalaNarrationRate : 1.0);
   }
 
   void _goToPage(int index, {bool forward = true}) {
@@ -489,8 +574,7 @@ class _StoryBookScreenState extends State<StoryBookScreen>
     if (type == _PageType.cover ||
         type == _PageType.vocabWord ||
         type == _PageType.story ||
-        type == _PageType.question ||
-        type == _PageType.parentActivity) {
+        type == _PageType.question) {
       Future.delayed(const Duration(milliseconds: 300), () {
         if (mounted && _currentPage == index) _startAudio();
       });
@@ -506,6 +590,7 @@ class _StoryBookScreenState extends State<StoryBookScreen>
         title: widget.story.title.of(context),
         durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
       );
+      markStoryCompletedLocally(widget.story.id);
       _clearWordRecordings();
     }
     // Pages without narration gating (e.g. vocab words, questions) can
@@ -527,10 +612,16 @@ class _StoryBookScreenState extends State<StoryBookScreen>
   void _handleTapRight() {
     _dismissTapHint();
     final page = _pages[_currentPage];
-    if (page.type == _PageType.story && _hasAudioOrTts && !_audioFinished) {
+    if (_audioGatedTypes.contains(page.type) &&
+        _hasAudioOrTts &&
+        !_audioFinished) {
       if (!_audioPlaying) _startAudio();
       return;
     }
+    // Any other still-unmet gate (a video not yet watched through, a vocab
+    // word not yet recorded, a question not yet answered) — the tap zone
+    // does nothing; the page's own control handles that interaction.
+    if (!_canAdvanceOn(page, isLast: _currentPage == _pages.length - 1)) return;
     if (_currentPage < _pages.length - 1) {
       _recordNextTapLearned();
       _goToPage(_currentPage + 1);
@@ -542,11 +633,34 @@ class _StoryBookScreenState extends State<StoryBookScreen>
     if (_currentPage > 0) _goToPage(_currentPage - 1, forward: false);
   }
 
+  Future<void> _confirmCloseStory() async {
+    final shouldClose = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr(context, 'කතාවෙන් ඉවත් වෙන්නද?',
+            ta: 'கதையிலிருந்து வெளியேறவா?', en: 'Close the story?')),
+        content: Text(tr(context, 'ඔබට නැවත කතා පොත් පිටුවට යාමට අවශ්‍යද?',
+            ta: 'கதைப் புத்தகப் பக்கத்திற்குத் திரும்ப வேண்டுமா?',
+            en: 'Do you want to return to the story library?')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(tr(context, 'නැහැ', ta: 'இல்லை', en: 'Stay')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(tr(context, 'ඔව්', ta: 'ஆம்', en: 'Close')),
+          ),
+        ],
+      ),
+    );
+    if (shouldClose == true && mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     // Build the page list once, now that locale is available via context.
-    _pagesCache ??=
-        _buildPages(Localizations.localeOf(context).languageCode);
+    _pagesCache ??= _buildPages(Localizations.localeOf(context).languageCode);
 
     final page = _pages[_currentPage];
     final isLast = _currentPage == _pages.length - 1;
@@ -565,8 +679,8 @@ class _StoryBookScreenState extends State<StoryBookScreen>
         fit: StackFit.expand,
         children: [
           // ── Cute illustrated background ─────────────────────────
-          Image(image: AppAssets.image(
-            'assets/images/background/bg_01.jpg'),
+          Image(
+            image: AppAssets.image('assets/images/background/bg_01.jpg'),
             fit: BoxFit.cover,
           ),
           Padding(
@@ -742,8 +856,6 @@ class _StoryBookScreenState extends State<StoryBookScreen>
                                 ? _NextPageButton(
                                     key: const ValueKey('next'),
                                     pulse: _pulseController,
-                                    label: tr(context, 'ඊළඟට',
-                                        ta: 'அடுத்து', en: 'Next'),
                                   )
                                 : Container(
                                     key: const ValueKey('listening'),
@@ -787,18 +899,18 @@ class _StoryBookScreenState extends State<StoryBookScreen>
                         duration: const Duration(milliseconds: 300),
                         child: const Align(
                           alignment: Alignment.center,
-                          child: _TapHandHint(),
+                          child: AnimalTapIndicator(),
                         ),
                       ),
                     ),
                   ),
 
-                // ── Floating close button (top-right) ─────────────────
+                // ── Floating page counter (top-left) ──────────────────
                 Positioned(
                   top: floatingTop,
                   right: floatingRight,
                   child: GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
+                    onTap: _confirmCloseStory,
                     child: Container(
                       width: 38,
                       height: 38,
@@ -824,7 +936,6 @@ class _StoryBookScreenState extends State<StoryBookScreen>
                   ),
                 ),
 
-                // ── Floating page counter (top-left) ──────────────────
                 Positioned(
                   top: floatingTop,
                   left: floatingLeft,
@@ -902,6 +1013,8 @@ class _StoryBookScreenState extends State<StoryBookScreen>
             }
           });
         },
+        onPlayedRecording: () =>
+            setState(() => _wordPlaybackHeard.add(page.index)),
       );
     }
 
@@ -954,18 +1067,23 @@ class _StoryBookScreenState extends State<StoryBookScreen>
     }
 
     // Speak-after-me intro/title page: English and Tamil now have their own
-    // narrated title video, replacing the generic bunny title card. Sinhala
-    // keeps the original card (with its own intro audio) until a Sinhala
-    // video is provided.
+    // narrated title video, replacing the generic bunny title card. Falls
+    // back to the bunny/speech-bubble card for any locale without a
+    // dedicated video.
     if (page.type == _PageType.speakAfterMe) {
       const videosByLang = {
+        'si': 'assets/videos/stories/speak_after_me_sin.mp4',
         'en': 'assets/videos/stories/english_speak_after_me.mp4',
         'ta': 'assets/videos/stories/tamil_speak_after_me.mp4',
       };
       final langCode = Localizations.localeOf(context).languageCode;
       final videoPath = videosByLang[langCode];
       if (videoPath != null) {
-        return _SharedVideoPage(key: ValueKey(videoPath), videoPath: videoPath);
+        return _SharedVideoPage(
+          key: ValueKey(videoPath),
+          videoPath: videoPath,
+          onVideoEnd: _onVideoEnd,
+        );
       }
       return _SpeakAfterMeIntroSpread(
         audioService: _audioService,
@@ -982,6 +1100,7 @@ class _StoryBookScreenState extends State<StoryBookScreen>
         videoPath: widget.story.speakAfterMeVideoPath!,
         muted: isMuted,
         onPlayStateChanged: isMuted ? _onVideoPlayStateChanged : null,
+        onVideoEnd: _onVideoEnd,
         storyId: widget.story.id,
         recordingPath: _wordRecordings[_kSpeakAfterMeRecordingIndex],
         onRecordingChanged: (path) {
@@ -993,14 +1112,8 @@ class _StoryBookScreenState extends State<StoryBookScreen>
             }
           });
         },
-      );
-    }
-
-    // Home-activity page: full-bleed spread matching the other enhanced
-    // section pages, instead of the old split icon-card + text-card layout.
-    if (page.type == _PageType.parentActivity) {
-      return _ParentActivitySpread(
-        activity: widget.story.parentActivity.of(context),
+        onPlayedRecording: () => setState(
+            () => _wordPlaybackHeard.add(_kSpeakAfterMeRecordingIndex)),
       );
     }
 
@@ -1053,13 +1166,6 @@ class _StoryBookScreenState extends State<StoryBookScreen>
   Widget _buildCoverSpread() {
     final story = widget.story;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
-    final langCode = Localizations.localeOf(context).languageCode;
-    // English (always) and Tamil (title only) fall back to on-device TTS when
-    // no recorded voice-over exists; Sinhala has a real recorded title
-    // voice-over (story.titleAudioPath) instead of TTS.
-    final canSpeakTitle = langCode == 'en' ||
-        langCode == 'ta' ||
-        _localizedAudioPath(story.titleAudioPath) != null;
 
     return ColoredBox(
       color: Colors.black,
@@ -1113,47 +1219,9 @@ class _StoryBookScreenState extends State<StoryBookScreen>
                     ),
                   ),
 
-                  // Listen control — reads the title aloud via TTS. Only
-                  // shown for languages that can actually speak it.
-                  if (canSpeakTitle) ...[
-                    const SizedBox(height: 12),
-                    GestureDetector(
-                      onTap: _startAudio,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 9),
-                        decoration: BoxDecoration(
-                          color: _audioPlaying
-                              ? const Color(0xFFFF8F00)
-                              : const Color(0xFF0D8B6F),
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              _audioPlaying
-                                  ? Icons.pause_rounded
-                                  : Icons.volume_up_rounded,
-                              color: Colors.white,
-                              size: 18,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              _audioPlaying
-                                  ? tr(context, 'නතර කරන්න', ta: 'நிறுத்து', en: 'Stop')
-                                  : tr(context, 'සවන් දෙමු', ta: 'கேளுங்கள்', en: 'Listen'),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                  // The title narration auto-plays on arrival (see
+                  // `_startAudio`/`_goToPage`) — no manual Listen button here;
+                  // "next" simply waits for it to finish (`_audioFinished`).
                 ],
               ),
             ),
@@ -1219,63 +1287,10 @@ class _StoryBookScreenState extends State<StoryBookScreen>
                       ],
                     ),
                   ),
-                  const SizedBox(height: 10),
-
-                  // Controls row — audio button docked to the right corner.
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      alignment: Alignment.topCenter,
-                      children: [
-                        GestureDetector(
-                          onTap: _startAudio,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: _audioPlaying
-                                  ? const Color(0xFFFF8F00)
-                                  : const Color(0xFF0D8B6F),
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  _audioPlaying
-                                      ? Icons.pause_rounded
-                                      : Icons.volume_up_rounded,
-                                  color: Colors.white,
-                                  size: 18,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  _audioPlaying
-                                      ? tr(context, 'නතර කරන්න', ta: 'நிறுத்து', en: 'Stop')
-                                      : tr(context, 'සවන් දෙමු', ta: 'கேளுங்கள்', en: 'Listen'),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        // Bounces above the button until the child taps it
-                        // for the first time on this page.
-                        Positioned(
-                          top: -30,
-                          child: TapHintArrow(
-                            visible: !_audioPlaying && !_audioFinished,
-                            color: const Color(0xFF0D8B6F),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  // The narration auto-plays on arrival (see
+                  // `_startAudio`/`_goToPage`) — no manual Listen button
+                  // here; "next" simply waits for it to finish
+                  // (`_audioFinished`).
                 ],
               ),
             ),
@@ -1329,9 +1344,6 @@ class _StoryBookScreenState extends State<StoryBookScreen>
       case _PageType.speakAfterMeVideo:
         // Rendered as a full spread by _buildBookSpread.
         return const SizedBox.shrink();
-      case _PageType.parentActivity:
-        // Rendered as a full spread by _buildBookSpread.
-        return const SizedBox.shrink();
     }
   }
 
@@ -1366,21 +1378,24 @@ class _StoryBookScreenState extends State<StoryBookScreen>
       case _PageType.question:
         final q = widget.story.questions[page.index];
         return _QuestionPage(
+          storyId: widget.story.id,
+          questionIndex: page.index,
           question: q.question.of(context),
           answer: q.answer?.of(context),
           answerAudioPath: _localizedAudioPath(q.answerAudioPath),
           questionNumber: page.index + 1,
           total: widget.story.questions.length,
           audioPlaying: _audioPlaying,
+          audioFinished: _audioFinished,
           onPlay: _startAudio,
+          onAnswered: () => setState(() => _answeredQuestions.add(page.index)),
+          onAnswerAudioPlayed: () =>
+              setState(() => _answerAudioHeard.add(page.index)),
         );
       case _PageType.speakAfterMe:
         // Rendered as a full spread by _buildBookSpread.
         return const SizedBox.shrink();
       case _PageType.speakAfterMeVideo:
-        // Rendered as a full spread by _buildBookSpread.
-        return const SizedBox.shrink();
-      case _PageType.parentActivity:
         // Rendered as a full spread by _buildBookSpread.
         return const SizedBox.shrink();
     }
@@ -1432,8 +1447,9 @@ class _TapHandHintState extends State<_TapHandHint>
               // Hand taps down during the first half of the cycle, then
               // lifts back up; the ripple grows and fades across the whole
               // cycle so it reads as the result of the tap.
-              final tapT =
-                  t < 0.5 ? Curves.easeOut.transform(t / 0.5) : 1 - (t - 0.5) / 0.5;
+              final tapT = t < 0.5
+                  ? Curves.easeOut.transform(t / 0.5)
+                  : 1 - (t - 0.5) / 0.5;
               return Stack(
                 alignment: Alignment.center,
                 children: [
@@ -1466,88 +1482,64 @@ class _TapHandHintState extends State<_TapHandHint>
 // filled, and labelled so it reads as a clear call to action rather than a
 // generic nav chevron.
 class _NextPageButton extends StatelessWidget {
-  const _NextPageButton({super.key, required this.pulse, required this.label});
+  const _NextPageButton({super.key, required this.pulse});
 
   final Animation<double> pulse;
-  final String label;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Stack(
-          alignment: Alignment.center,
-          clipBehavior: Clip.none,
-          children: [
-            // Pulsing ring — draws the eye to the button now that tapping it
-            // will actually turn the page.
-            AnimatedBuilder(
-              animation: pulse,
-              builder: (context, child) {
-                final t = pulse.value;
-                return Container(
-                  width: 54 + 30 * t,
-                  height: 54 + 30 * t,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFFFFF59D)
-                        .withValues(alpha: (1 - t) * 0.55),
-                  ),
-                );
-              },
-            ),
-            Container(
-              width: 54,
-              height: 54,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFF26C281), Color(0xFF0D8B6F)],
+    // Same "tap me" hand hint used throughout Little Explorer and the rest
+    // of this reader, on top of this button's own pulsing ring.
+    return AnimalTapHint(
+      color: const Color(0xFF0D8B6F),
+      child: Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: [
+          // Pulsing ring — draws the eye to the button now that tapping it
+          // will actually turn the page.
+          AnimatedBuilder(
+            animation: pulse,
+            builder: (context, child) {
+              final t = pulse.value;
+              return Container(
+                width: 54 + 30 * t,
+                height: 54 + 30 * t,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color:
+                      const Color(0xFFFFF59D).withValues(alpha: (1 - t) * 0.55),
                 ),
-                border: Border.all(color: Colors.white, width: 2.5),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF0D8B6F).withValues(alpha: 0.45),
-                    blurRadius: 14,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: const Icon(
-                Icons.chevron_right_rounded,
-                color: Colors.white,
-                size: 32,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-          decoration: BoxDecoration(
-            color: const Color(0xFF0D8B6F),
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
+              );
+            },
           ),
-          child: Text(
-            label,
-            style: const TextStyle(
+          Container(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF26C281), Color(0xFF0D8B6F)],
+              ),
+              border: Border.all(color: Colors.white, width: 2.5),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF0D8B6F).withValues(alpha: 0.45),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.chevron_right_rounded,
               color: Colors.white,
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
+              size: 32,
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -1557,15 +1549,14 @@ class _NextPageButton extends StatelessWidget {
 enum _PageType {
   cover,
   story,
-  vocabIntroVideo,     // orientation-adaptive vocab intro video (replaces old SectionIconPage)
+  vocabIntroVideo, // orientation-adaptive vocab intro video (replaces old SectionIconPage)
   vocabularyVideo,
   vocabWord,
-  recordInstructions,  // record-practice instruction video, shown after vocab word cards
-  questionIntroVideo,  // question-section intro video
+  recordInstructions, // record-practice instruction video, shown after vocab word cards
+  questionIntroVideo, // question-section intro video
   question,
   speakAfterMe,
   speakAfterMeVideo,
-  parentActivity
 }
 
 class _BookPage {
@@ -1600,7 +1591,8 @@ class _FullBleedImage extends StatelessWidget {
             sigmaY: 30,
             tileMode: TileMode.decal,
           ),
-          child: Image(image: image, fit: BoxFit.cover, errorBuilder: errorBuilder),
+          child: Image(
+              image: image, fit: BoxFit.cover, errorBuilder: errorBuilder),
         ),
         Container(color: Colors.black.withValues(alpha: 0.30)),
         Image(image: image, fit: BoxFit.contain, errorBuilder: errorBuilder),
@@ -1719,57 +1711,50 @@ class _StoryTextPage extends StatelessWidget {
           const SizedBox(height: 16),
           Align(
             alignment: Alignment.centerRight,
-            child: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.topCenter,
-              children: [
-                GestureDetector(
-                  onTap: onPlay,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: audioPlaying
-                          ? const Color(0xFFFF8F00)
-                          : const Color(0xFF0D8B6F),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          audioPlaying
-                              ? Icons.pause_rounded
-                              : Icons.volume_up_rounded,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          audioPlaying
-                              ? tr(context, 'නතර කරන්න',
-                                  ta: 'நிறுத்து', en: 'Stop')
-                              : tr(context, 'සවන් දෙමු',
-                                  ta: 'கேளுங்கள்', en: 'Listen'),
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13),
-                        ),
-                      ],
-                    ),
+            // Pulses (same glow used on Little Explorer's animal hotspots)
+            // until the child taps it for the first time on this page —
+            // that's also what unlocks "next" on a story page.
+            child: AnimalTapHint(
+              active: !audioPlaying && !audioFinished,
+              color: const Color(0xFF0D8B6F),
+              borderRadius: BorderRadius.circular(24),
+              child: GestureDetector(
+                onTap: onPlay,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: audioPlaying
+                        ? const Color(0xFFFF8F00)
+                        : const Color(0xFF0D8B6F),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        audioPlaying
+                            ? Icons.pause_rounded
+                            : Icons.volume_up_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        audioPlaying
+                            ? tr(context, 'නතර කරන්න',
+                                ta: 'நிறுத்து', en: 'Stop')
+                            : tr(context, 'සවන් දෙමු',
+                                ta: 'கேளுங்கள்', en: 'Listen'),
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13),
+                      ),
+                    ],
                   ),
                 ),
-                // Bounces above the button until the child taps it for the
-                // first time on this page.
-                Positioned(
-                  top: -30,
-                  child: TapHintArrow(
-                    visible: !audioPlaying && !audioFinished,
-                    color: const Color(0xFF0D8B6F),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ],
@@ -1903,6 +1888,7 @@ class _VocabWordSpread extends StatelessWidget {
     required this.onPlay,
     required this.recordingPath,
     required this.onRecordingChanged,
+    this.onPlayedRecording,
   });
 
   final StoryVocabWord word;
@@ -1914,6 +1900,7 @@ class _VocabWordSpread extends StatelessWidget {
   final VoidCallback onPlay;
   final String? recordingPath;
   final ValueChanged<String?> onRecordingChanged;
+  final VoidCallback? onPlayedRecording;
 
   static const _accents = [
     Color(0xFFFFB300), // sunny yellow
@@ -1929,8 +1916,8 @@ class _VocabWordSpread extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image(image: AppAssets.image(
-          'assets/images/background/bg_01.jpg'),
+        Image(
+          image: AppAssets.image('assets/images/background/bg_01.jpg'),
           fit: BoxFit.cover,
         ),
         Container(color: Colors.white.withValues(alpha: 0.55)),
@@ -1951,6 +1938,7 @@ class _VocabWordSpread extends StatelessWidget {
                 onPlay: onPlay,
                 recordingPath: recordingPath,
                 onRecordingChanged: onRecordingChanged,
+                onPlayedRecording: onPlayedRecording,
               );
 
               if (isLandscape) {
@@ -2008,8 +1996,8 @@ class _VocabImageCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 30, 20, 20),
           child: Center(
             child: word.imagePath != null
-                ? Image(image: AppAssets.image(
-                    word.imagePath!),
+                ? Image(
+                    image: AppAssets.image(word.imagePath!),
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) => _placeholder(),
                   )
@@ -2027,8 +2015,9 @@ class _VocabImageCard extends StatelessWidget {
         Positioned(
           top: -16,
           left: -8,
-          child: Image(image: AppAssets.image(
-            'assets/images/animals_and_behaviors/bunny_happy_face.png'),
+          child: Image(
+            image: AppAssets.image(
+                'assets/images/animals_and_behaviors/bunny_happy_face.png'),
             width: 52,
             height: 52,
             errorBuilder: (_, __, ___) => const SizedBox.shrink(),
@@ -2055,6 +2044,7 @@ class _VocabWordCard extends StatelessWidget {
     required this.onPlay,
     required this.recordingPath,
     required this.onRecordingChanged,
+    this.onPlayedRecording,
   });
 
   final StoryVocabWord word;
@@ -2067,6 +2057,7 @@ class _VocabWordCard extends StatelessWidget {
   final VoidCallback onPlay;
   final String? recordingPath;
   final ValueChanged<String?> onRecordingChanged;
+  final VoidCallback? onPlayedRecording;
 
   @override
   Widget build(BuildContext context) {
@@ -2095,8 +2086,8 @@ class _VocabWordCard extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
                     color: accent.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(20),
@@ -2121,22 +2112,28 @@ class _VocabWordCard extends StatelessWidget {
                   const Spacer(),
                   // Listen button — reads the word aloud via TTS (English
                   // always, Tamil for the word itself since no recorded
-                  // per-word dub exists in either language).
-                  GestureDetector(
-                    onTap: onPlay,
-                    child: Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: audioPlaying ? const Color(0xFFFF8F00) : accent,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        audioPlaying
-                            ? Icons.pause_rounded
-                            : Icons.volume_up_rounded,
-                        color: Colors.white,
-                        size: 18,
+                  // per-word dub exists in either language). Pulses (same
+                  // glow as Little Explorer's animal hotspots) until tapped.
+                  AnimalTapHint(
+                    active: !audioPlaying,
+                    color: accent,
+                    child: GestureDetector(
+                      onTap: onPlay,
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color:
+                              audioPlaying ? const Color(0xFFFF8F00) : accent,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          audioPlaying
+                              ? Icons.pause_rounded
+                              : Icons.volume_up_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        ),
                       ),
                     ),
                   ),
@@ -2153,6 +2150,7 @@ class _VocabWordCard extends StatelessWidget {
                 initialPath: recordingPath,
                 accent: accent,
                 onRecordingChanged: onRecordingChanged,
+                onPlayed: onPlayedRecording,
               ),
             ),
           ),
@@ -2176,6 +2174,10 @@ class _RecordWordButton extends StatefulWidget {
     required this.initialPath,
     required this.accent,
     required this.onRecordingChanged,
+    this.onPlayed,
+    this.onPlaybackCompleted,
+    this.horizontal = false,
+    this.enabled = true,
   });
 
   final String storyId;
@@ -2183,6 +2185,14 @@ class _RecordWordButton extends StatefulWidget {
   final String? initialPath;
   final Color accent;
   final ValueChanged<String?> onRecordingChanged;
+
+  /// Called the first time the child taps "අහමු" and playback actually
+  /// starts — lets the parent `StoryBookScreen` require listening back to
+  /// the recording (not just making one) before "next" unlocks.
+  final VoidCallback? onPlayed;
+  final VoidCallback? onPlaybackCompleted;
+  final bool horizontal;
+  final bool enabled;
 
   @override
   State<_RecordWordButton> createState() => _RecordWordButtonState();
@@ -2196,13 +2206,17 @@ class _RecordWordButtonState extends State<_RecordWordButton> {
   bool _recording = false;
   bool _playing = false;
   bool _permissionDenied = false;
+  bool _playbackHintDismissed = false;
 
   @override
   void initState() {
     super.initState();
     _path = widget.initialPath;
     _playerCompleteSub = _player.onPlayerComplete.listen((_) {
-      if (mounted) setState(() => _playing = false);
+      if (mounted) {
+        setState(() => _playing = false);
+        widget.onPlaybackCompleted?.call();
+      }
     });
   }
 
@@ -2228,6 +2242,7 @@ class _RecordWordButtonState extends State<_RecordWordButton> {
       setState(() {
         _recording = false;
         _path = path ?? _path;
+        _playbackHintDismissed = false;
       });
       widget.onRecordingChanged(_path);
       return;
@@ -2267,73 +2282,47 @@ class _RecordWordButtonState extends State<_RecordWordButton> {
       if (mounted) setState(() => _playing = false);
       return;
     }
+    widget.onPlayed?.call();
     await _player.play(DeviceFileSource(path));
-    if (mounted) setState(() => _playing = true);
+    if (mounted) {
+      setState(() {
+        _playing = true;
+        _playbackHintDismissed = true;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Flex(
+      direction: widget.horizontal ? Axis.horizontal : Axis.vertical,
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // Row 1: speak (record) button.
-        GestureDetector(
-          onTap: _toggleRecord,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 16),
-            decoration: BoxDecoration(
-              color: _recording ? const Color(0xFFE53935) : widget.accent,
-              borderRadius: BorderRadius.circular(30),
-              boxShadow: [
-                BoxShadow(
-                  color: (_recording ? const Color(0xFFE53935) : widget.accent)
-                      .withValues(alpha: 0.35),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  _recording ? Icons.stop_rounded : Icons.mic_rounded,
-                  color: Colors.white,
-                  size: 30,
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  _recording
-                      ? tr(context, 'නවත්වන්න', ta: 'நிறுத்து', en: 'Stop')
-                      : tr(context, 'කියමු', ta: 'சொல்லுவோம்', en: "Let's say it"),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 18,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        // Row 2, below it: listen-back (play) button.
-        GestureDetector(
-          onTap: _path == null ? null : _togglePlay,
-          child: Opacity(
-            opacity: _path == null ? 0.35 : 1.0,
+        // Row 1: speak (record) button. Pulses (same glow as Little
+        // Explorer's animal hotspots) until the child has recorded a take —
+        // recording it is the "activity" that unlocks "next" on this page.
+        AnimalTapHint(
+          active: widget.enabled && !_recording && _path == null,
+          color: widget.accent,
+          borderRadius: BorderRadius.circular(30),
+          child: GestureDetector(
+            onTap: widget.enabled ? _toggleRecord : null,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 16),
+              padding: EdgeInsets.symmetric(
+                horizontal: widget.horizontal ? 18 : 26,
+                vertical: widget.horizontal ? 10 : 16,
+              ),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: _recording ? const Color(0xFFE53935) : widget.accent,
                 borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: widget.accent, width: 3),
                 boxShadow: [
                   BoxShadow(
-                    color: widget.accent.withValues(alpha: 0.25),
-                    blurRadius: 12,
-                    offset: const Offset(0, 5),
+                    color:
+                        (_recording ? const Color(0xFFE53935) : widget.accent)
+                            .withValues(alpha: 0.35),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
                   ),
                 ],
               ),
@@ -2341,17 +2330,24 @@ class _RecordWordButtonState extends State<_RecordWordButton> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                    color: widget.accent,
-                    size: 30,
+                    _recording ? Icons.stop_rounded : Icons.mic_rounded,
+                    color: Colors.white,
+                    size: widget.horizontal ? 24 : 30,
                   ),
                   const SizedBox(width: 10),
-                  Text(
-                    tr(context, 'අහමු', ta: 'கேட்போம்', en: "Let's listen"),
-                    style: TextStyle(
-                      color: widget.accent,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 18,
+                  Flexible(
+                    child: Text(
+                      _recording
+                          ? tr(context, 'නවත්වන්න', ta: 'நிறுத்து', en: 'Stop')
+                          : tr(context, 'කියමු',
+                              ta: 'சொல்லுவோம்', en: "Let's say it"),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: widget.horizontal ? 15 : 18,
+                      ),
                     ),
                   ),
                 ],
@@ -2359,10 +2355,69 @@ class _RecordWordButtonState extends State<_RecordWordButton> {
             ),
           ),
         ),
+        SizedBox(
+          width: widget.horizontal ? 12 : 0,
+          height: widget.horizontal ? 0 : 12,
+        ),
+        // Row 2, below it: listen-back (play) button.
+        AnimalTapHint(
+          active: widget.enabled && _path != null && !_playbackHintDismissed,
+          color: widget.accent,
+          borderRadius: BorderRadius.circular(30),
+          child: GestureDetector(
+            onTap: !widget.enabled || _path == null ? null : _togglePlay,
+            child: Opacity(
+              opacity: _path == null ? 0.35 : 1.0,
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: widget.horizontal ? 18 : 26,
+                  vertical: widget.horizontal ? 10 : 16,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: widget.accent, width: 3),
+                  boxShadow: [
+                    BoxShadow(
+                      color: widget.accent.withValues(alpha: 0.25),
+                      blurRadius: 12,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                      color: widget.accent,
+                      size: widget.horizontal ? 24 : 30,
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        tr(context, 'අහමු', ta: 'கேட்போம்', en: "Let's listen"),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: widget.accent,
+                          fontWeight: FontWeight.w800,
+                          fontSize: widget.horizontal ? 15 : 18,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
         if (_permissionDenied) ...[
           const SizedBox(height: 6),
           Text(
-            tr(context, 'මයික්‍රෆෝන් අවසරය අවශ්‍යයි', ta: 'மைக்ரோஃபோன் அனுமதி தேவை', en: 'Microphone permission needed'),
+            tr(context, 'මයික්‍රෆෝන් අවසරය අවශ්‍යයි',
+                ta: 'மைக்ரோஃபோன் அனுமதி தேவை',
+                en: 'Microphone permission needed'),
             style: const TextStyle(
               color: Color(0xFFE53935),
               fontSize: 10,
@@ -2378,31 +2433,52 @@ class _RecordWordButtonState extends State<_RecordWordButton> {
 
 class _QuestionPage extends StatefulWidget {
   const _QuestionPage({
+    required this.storyId,
+    required this.questionIndex,
     required this.question,
     required this.questionNumber,
     required this.total,
     required this.audioPlaying,
+    required this.audioFinished,
     required this.onPlay,
+    required this.onAnswered,
     this.answer,
     this.answerAudioPath,
+    this.onAnswerAudioPlayed,
   });
 
+  final String storyId;
+  final int questionIndex;
   final String question;
   final String? answer;
   final String? answerAudioPath;
   final int questionNumber;
   final int total;
   final bool audioPlaying;
+
+  /// True once the question's own narration has finished — the "පිළිතුර"
+  /// (Answer) button's tap hint waits for this before it starts pulsing.
+  final bool audioFinished;
   final VoidCallback onPlay;
+
+  /// Called the moment the child reveals the answer — lets the parent
+  /// `StoryBookScreen` unlock "next" for this question.
+  final VoidCallback onAnswered;
+
+  /// Called the moment the recorded answer clip starts playing — when an
+  /// answer clip exists, "next" waits for this too (hearing the answer, not
+  /// just tapping the button that reveals it).
+  final VoidCallback? onAnswerAudioPlayed;
 
   @override
   State<_QuestionPage> createState() => _QuestionPageState();
 }
 
-class _QuestionPageState extends State<_QuestionPage>
-    with SingleTickerProviderStateMixin {
+class _QuestionPageState extends State<_QuestionPage> {
   bool _answered = false;
   bool _answerAudioPlaying = false;
+  String? _childAnswerRecording;
+  bool _childAnswerPlayed = false;
 
   /// Own player for the "answer" clip - kept separate from the parent's
   /// narration player/timer so answering never disturbs the question-audio
@@ -2410,19 +2486,14 @@ class _QuestionPageState extends State<_QuestionPage>
   final AudioPlayer _answerPlayer = AudioPlayer();
   StreamSubscription<void>? _answerCompleteSub;
 
-  /// Drives the pulsing ring around the Answer button - active once the
-  /// question narration is done playing, inviting the child to tap it.
-  late final AnimationController _answerPulse;
-
   @override
   void initState() {
     super.initState();
-    _answerPulse = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1100),
-    )..repeat();
     _answerCompleteSub = _answerPlayer.onPlayerComplete.listen((_) {
-      if (mounted) setState(() => _answerAudioPlaying = false);
+      if (mounted) {
+        setState(() => _answerAudioPlaying = false);
+        widget.onAnswerAudioPlayed?.call();
+      }
     });
     // Mute the background music while the answer voice-over plays.
     MediaFocus.bindAudioPlayer(_answerPlayer, tag: this);
@@ -2430,14 +2501,18 @@ class _QuestionPageState extends State<_QuestionPage>
 
   @override
   void dispose() {
-    _answerPulse.dispose();
     _answerCompleteSub?.cancel();
     _answerPlayer.dispose();
+    final recording = _childAnswerRecording;
+    if (recording != null) {
+      unawaited(File(recording).delete().catchError((_) => File(recording)));
+    }
     super.dispose();
   }
 
   Future<void> _revealAnswer() async {
     setState(() => _answered = true);
+    widget.onAnswered();
     await _playAnswerAudio();
   }
 
@@ -2476,48 +2551,52 @@ class _QuestionPageState extends State<_QuestionPage>
               ),
               // Listen / Replay toggle — always visible so the child can
               // re-hear the question at any time, even after the answer
-              // is shown.
-              GestureDetector(
-                onTap: widget.onPlay,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: widget.audioPlaying
-                        ? const Color(0xFFFF8F00)
-                        : const Color(0xFFE65100),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        widget.audioPlaying
-                            ? Icons.pause_rounded
-                            : _answered
-                                ? Icons.replay_rounded
-                                : Icons.volume_up_rounded,
-                        color: Colors.white,
-                        size: 16,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        widget.audioPlaying
-                            ? tr(context, 'නතර කරන්න',
-                                ta: 'நிறுத்து', en: 'Stop')
-                            : _answered
-                                ? tr(context, 'නැවත අහමු',
-                                    ta: 'மீண்டும் கேளுங்கள்',
-                                    en: 'Listen again')
-                                : tr(context, 'සවන් දෙමු',
-                                    ta: 'கேளுங்கள்', en: 'Listen'),
-                        style: const TextStyle(
+              // is shown. Pulses (same glow used on Little Explorer's
+              // animal hotspots) until the child has listened at least once.
+              Visibility(
+                visible: false,
+                child: GestureDetector(
+                  onTap: widget.onPlay,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: widget.audioPlaying
+                          ? const Color(0xFFFF8F00)
+                          : const Color(0xFFE65100),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          widget.audioPlaying
+                              ? Icons.pause_rounded
+                              : _answered
+                                  ? Icons.replay_rounded
+                                  : Icons.volume_up_rounded,
                           color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12,
+                          size: 16,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 6),
+                        Text(
+                          widget.audioPlaying
+                              ? tr(context, 'නතර කරන්න',
+                                  ta: 'நிறுத்து', en: 'Stop')
+                              : _answered
+                                  ? tr(context, 'නැවත අහමු',
+                                      ta: 'மீண்டும் கேளுங்கள்',
+                                      en: 'Listen again')
+                                  : tr(context, 'සවන් දෙමු',
+                                      ta: 'கேளுங்கள்', en: 'Listen'),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -2529,13 +2608,43 @@ class _QuestionPageState extends State<_QuestionPage>
           // ── Question text ─────────────────────────────────────────
           Expanded(
             child: Center(
-              child: Text(
-                widget.question,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      height: 1.6,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Text(
+                      widget.question,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            height: 1.6,
+                          ),
+                      textAlign: TextAlign.center,
                     ),
-                textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(width: 12),
+                  GestureDetector(
+                    onTap: widget.audioPlaying ? null : widget.onPlay,
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: widget.audioPlaying
+                            ? const Color(0xFFFF8F00)
+                            : const Color(0xFFE65100),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        widget.audioPlaying
+                            ? Icons.pause_rounded
+                            : widget.audioFinished
+                                ? Icons.replay_rounded
+                                : Icons.volume_up_rounded,
+                        color: Colors.white,
+                        size: 22,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -2543,34 +2652,30 @@ class _QuestionPageState extends State<_QuestionPage>
           const SizedBox(height: 16),
 
           // ── Answer button / revealed answer ───────────────────
-          // Pulses once the question narration finishes playing, inviting
-          // the child to tap it and hear the recorded answer.
-          if (!_answered)
-            AnimatedBuilder(
-              animation: _answerPulse,
-              builder: (context, child) {
-                final pulseActive = !widget.audioPlaying;
-                final t = pulseActive ? _answerPulse.value : 0.0;
-                return Transform.scale(
-                  scale: 1.0 + (pulseActive ? 0.04 : 0.0) * (1 - (t - 0.5).abs() * 2),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(28),
-                      boxShadow: pulseActive
-                          ? [
-                              BoxShadow(
-                                color: const Color(0xFFE65100)
-                                    .withValues(alpha: (1 - t) * 0.5),
-                                blurRadius: 14 + 10 * t,
-                                spreadRadius: 2 + 4 * t,
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: child,
-                  ),
-                );
+          // Pulses (same glow used on Little Explorer's animal hotspots)
+          // once the question narration finishes playing, inviting the
+          // child to tap it and hear the recorded answer — this is also
+          // the "activity" that unlocks "next" on a question page.
+          if (widget.audioFinished && !_childAnswerPlayed)
+            _RecordWordButton(
+              storyId: widget.storyId,
+              wordIndex: 10000 + widget.questionIndex,
+              initialPath: null,
+              accent: const Color(0xFFE65100),
+              horizontal: true,
+              onRecordingChanged: (path) {
+                if (path != null && mounted) {
+                  setState(() => _childAnswerRecording = path);
+                }
               },
+              onPlaybackCompleted: () {
+                if (mounted) setState(() => _childAnswerPlayed = true);
+              },
+            )
+          else if (!_answered && _childAnswerPlayed)
+            AnimalTapHint(
+              color: const Color(0xFFE65100),
+              borderRadius: BorderRadius.circular(28),
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
@@ -2591,8 +2696,7 @@ class _QuestionPageState extends State<_QuestionPage>
           else
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 16, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
                 color: const Color(0xFFE8F5E9),
                 borderRadius: BorderRadius.circular(16),
@@ -2616,8 +2720,7 @@ class _QuestionPageState extends State<_QuestionPage>
                       // back to the generic "look at picture" prompt only
                       // if none was provided for this question.
                       widget.answer ??
-                          tr(context,
-                              'චිත්‍රය දෙස බලලා ඔයාගේ පිළිතුර කියන්න!',
+                          tr(context, 'චිත්‍රය දෙස බලලා ඔයාගේ පිළිතුර කියන්න!',
                               ta: 'படத்தைப் பார்த்து உன் பதிலைச் சொல்!',
                               en: 'Look at the picture and say your answer!'),
                       style: const TextStyle(
@@ -2628,7 +2731,9 @@ class _QuestionPageState extends State<_QuestionPage>
                       ),
                     ),
                   ),
-                  // Replay the recorded answer clip, if one exists.
+                  // Replay the recorded answer clip, if one exists — a
+                  // replay icon (not a speaker icon), since this control only
+                  // ever replays a clip the child has already heard once.
                   if (widget.answerAudioPath != null)
                     GestureDetector(
                       onTap: _playAnswerAudio,
@@ -2637,7 +2742,7 @@ class _QuestionPageState extends State<_QuestionPage>
                         child: Icon(
                           _answerAudioPlaying
                               ? Icons.pause_circle_rounded
-                              : Icons.volume_up_rounded,
+                              : Icons.replay_rounded,
                           color: const Color(0xFF43A047),
                           size: 22,
                         ),
@@ -2708,7 +2813,9 @@ class _SpeakAfterMeIntroSpreadState extends State<_SpeakAfterMeIntroSpread>
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image(image: AppAssets.image('assets/images/background/bg_01.jpg'), fit: BoxFit.cover),
+        Image(
+            image: AppAssets.image('assets/images/background/bg_01.jpg'),
+            fit: BoxFit.cover),
         Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -2724,12 +2831,30 @@ class _SpeakAfterMeIntroSpreadState extends State<_SpeakAfterMeIntroSpread>
         ),
 
         // Floating decorations
-        const Positioned(top: 30, left: 20, child: Text('🎵', style: TextStyle(fontSize: 28))),
-        const Positioned(top: 60, right: 30, child: Text('🌟', style: TextStyle(fontSize: 32))),
-        const Positioned(bottom: 80, left: 30, child: Text('🎶', style: TextStyle(fontSize: 26))),
-        const Positioned(bottom: 40, right: 40, child: Text('🌸', style: TextStyle(fontSize: 30))),
-        const Positioned(top: 100, left: 60, child: Text('✨', style: TextStyle(fontSize: 22))),
-        const Positioned(bottom: 120, right: 20, child: Text('🦋', style: TextStyle(fontSize: 26))),
+        const Positioned(
+            top: 30,
+            left: 20,
+            child: Text('🎵', style: TextStyle(fontSize: 28))),
+        const Positioned(
+            top: 60,
+            right: 30,
+            child: Text('🌟', style: TextStyle(fontSize: 32))),
+        const Positioned(
+            bottom: 80,
+            left: 30,
+            child: Text('🎶', style: TextStyle(fontSize: 26))),
+        const Positioned(
+            bottom: 40,
+            right: 40,
+            child: Text('🌸', style: TextStyle(fontSize: 30))),
+        const Positioned(
+            top: 100,
+            left: 60,
+            child: Text('✨', style: TextStyle(fontSize: 22))),
+        const Positioned(
+            bottom: 120,
+            right: 20,
+            child: Text('🦋', style: TextStyle(fontSize: 26))),
 
         // Main content
         Center(
@@ -2745,12 +2870,13 @@ class _SpeakAfterMeIntroSpreadState extends State<_SpeakAfterMeIntroSpread>
                     child: child,
                   );
                 },
-                child: Image(image: AppAssets.image(
-                  'assets/images/animals_and_behaviors/bunny_happy_face.png'),
+                child: Image(
+                  image: AppAssets.image(
+                      'assets/images/animals_and_behaviors/bunny_happy_face.png'),
                   width: 110,
                   height: 110,
-                  errorBuilder: (_, __, ___) => const Text('🐰',
-                      style: TextStyle(fontSize: 70)),
+                  errorBuilder: (_, __, ___) =>
+                      const Text('🐰', style: TextStyle(fontSize: 70)),
                 ),
               ),
               const SizedBox(height: 16),
@@ -2758,7 +2884,8 @@ class _SpeakAfterMeIntroSpreadState extends State<_SpeakAfterMeIntroSpread>
               // Speech bubble with title
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 32),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(28),
@@ -2777,7 +2904,8 @@ class _SpeakAfterMeIntroSpreadState extends State<_SpeakAfterMeIntroSpread>
                 child: Column(
                   children: [
                     Text(
-                      tr(context, 'මා පසුපස කියමු', ta: 'என்னைப் பின்பற்றிச் சொல்', en: 'Speak after me'),
+                      tr(context, 'මා පසුපස කියමු',
+                          ta: 'என்னைப் பின்பற்றிச் சொல்', en: 'Speak after me'),
                       style: const TextStyle(
                         color: Color(0xFF6A1B9A),
                         fontSize: 26,
@@ -2787,7 +2915,9 @@ class _SpeakAfterMeIntroSpreadState extends State<_SpeakAfterMeIntroSpread>
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      tr(context, 'ශබ්දය අහලා නැවත කියන්න', ta: 'குரலைக் கேட்டு மீண்டும் சொல்லுங்கள்', en: 'Listen and repeat'),
+                      tr(context, 'ශබ්දය අහලා නැවත කියන්න',
+                          ta: 'குரலைக் கேட்டு மீண்டும் சொல்லுங்கள்',
+                          en: 'Listen and repeat'),
                       style: TextStyle(
                         color: const Color(0xFF6A1B9A).withValues(alpha: 0.60),
                         fontSize: 13,
@@ -2800,32 +2930,38 @@ class _SpeakAfterMeIntroSpreadState extends State<_SpeakAfterMeIntroSpread>
               ),
               const SizedBox(height: 28),
 
-              // Cute play button
-              GestureDetector(
-                onTap: _playAudio,
-                child: Container(
-                  width: 68,
-                  height: 68,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFF9C27B0), Color(0xFF6A1B9A)],
-                    ),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 4),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF6A1B9A).withValues(alpha: 0.45),
-                        blurRadius: 18,
-                        offset: const Offset(0, 6),
+              // Cute play button — pulses (same glow as Little Explorer's
+              // animal hotspots) until tapped.
+              AnimalTapHint(
+                active: !_playing,
+                color: const Color(0xFF6A1B9A),
+                child: GestureDetector(
+                  onTap: _playAudio,
+                  child: Container(
+                    width: 68,
+                    height: 68,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF9C27B0), Color(0xFF6A1B9A)],
                       ),
-                    ],
-                  ),
-                  child: Icon(
-                    _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                    color: Colors.white,
-                    size: 36,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 4),
+                      boxShadow: [
+                        BoxShadow(
+                          color:
+                              const Color(0xFF6A1B9A).withValues(alpha: 0.45),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                      color: Colors.white,
+                      size: 36,
+                    ),
                   ),
                 ),
               ),
@@ -2859,6 +2995,8 @@ class _SpeakAfterMeVideoSpread extends StatefulWidget {
     required this.recordingPath,
     required this.onRecordingChanged,
     this.onPlayStateChanged,
+    this.onPlayedRecording,
+    this.onVideoEnd,
   });
 
   final String videoPath;
@@ -2867,6 +3005,8 @@ class _SpeakAfterMeVideoSpread extends StatefulWidget {
   final String? recordingPath;
   final ValueChanged<String?> onRecordingChanged;
   final ValueChanged<bool>? onPlayStateChanged;
+  final VoidCallback? onPlayedRecording;
+  final VoidCallback? onVideoEnd;
 
   @override
   State<_SpeakAfterMeVideoSpread> createState() =>
@@ -2875,6 +3015,7 @@ class _SpeakAfterMeVideoSpread extends StatefulWidget {
 
 class _SpeakAfterMeVideoSpreadState extends State<_SpeakAfterMeVideoSpread> {
   late final VideoPlayerController _controller;
+  bool _videoFinished = false;
 
   @override
   void initState() {
@@ -2887,10 +3028,23 @@ class _SpeakAfterMeVideoSpreadState extends State<_SpeakAfterMeVideoSpread> {
         _controller.play();
         widget.onPlayStateChanged?.call(true);
       });
+    _controller.addListener(_checkForVideoEnd);
+  }
+
+  void _checkForVideoEnd() {
+    final value = _controller.value;
+    if (!_videoFinished &&
+        value.duration > Duration.zero &&
+        value.position >= value.duration) {
+      if (mounted) setState(() => _videoFinished = true);
+      widget.onPlayStateChanged?.call(false);
+      widget.onVideoEnd?.call();
+    }
   }
 
   @override
   void dispose() {
+    _controller.removeListener(_checkForVideoEnd);
     _controller.dispose();
     super.dispose();
   }
@@ -2908,12 +3062,20 @@ class _SpeakAfterMeVideoSpreadState extends State<_SpeakAfterMeVideoSpread> {
     }
   }
 
+  void _replay() {
+    _controller.seekTo(Duration.zero);
+    _controller.play();
+    widget.onPlayStateChanged?.call(true);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image(image: AppAssets.image('assets/images/background/bg_01.jpg'), fit: BoxFit.cover),
+        Image(
+            image: AppAssets.image('assets/images/background/bg_01.jpg'),
+            fit: BoxFit.cover),
         Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -2965,49 +3127,63 @@ class _SpeakAfterMeVideoSpreadState extends State<_SpeakAfterMeVideoSpread> {
 
   Widget _buildVideoCard() {
     final ready = _controller.value.isInitialized;
-    return GestureDetector(
-      onTap: _togglePlay,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.black,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color(0xFFCE93D8), width: 4),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF6A1B9A).withValues(alpha: 0.20),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: AspectRatio(
-            aspectRatio: ready ? _controller.value.aspectRatio : 16 / 9,
-            child: Stack(
-              alignment: Alignment.center,
-              fit: StackFit.expand,
-              children: [
-                if (ready)
-                  VideoPlayer(_controller)
-                else
-                  const Center(
-                    child: CircularProgressIndicator(
-                      color: Color(0xFF6A1B9A),
-                    ),
-                  ),
-                if (ready && !_controller.value.isPlaying)
-                  Container(
-                    color: Colors.black26,
-                    child: const Center(
-                      child: Icon(
-                        Icons.play_circle_fill_rounded,
-                        color: Colors.white,
-                        size: 56,
+    return IgnorePointer(
+      ignoring: !_videoFinished,
+      child: GestureDetector(
+        onTap: _togglePlay,
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.black,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: const Color(0xFFCE93D8), width: 4),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF6A1B9A).withValues(alpha: 0.20),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: AspectRatio(
+              aspectRatio: ready ? _controller.value.aspectRatio : 16 / 9,
+              child: Stack(
+                alignment: Alignment.center,
+                fit: StackFit.expand,
+                children: [
+                  if (ready)
+                    VideoPlayer(_controller)
+                  else
+                    const Center(
+                      child: CircularProgressIndicator(
+                        color: Color(0xFF6A1B9A),
                       ),
                     ),
-                  ),
-              ],
+
+                  // Play/pause + replay controls — same look as the
+                  // "Feelings" (SEL) video scenes (see
+                  // calm_down_video_scene.dart), anchored to this card's own
+                  // corner since (unlike the other stories video pages) this
+                  // one sits inside a layout alongside the sentence card
+                  // rather than filling the whole screen.
+                  if (ready)
+                    ValueListenableBuilder<VideoPlayerValue>(
+                      valueListenable: _controller,
+                      builder: (context, value, child) {
+                        return Positioned(
+                          bottom: 8,
+                          right: 8,
+                          child: VideoPlayPauseReplayButtons(
+                            isPlaying: value.isPlaying,
+                            onTogglePlay: _togglePlay,
+                            onReplay: _replay,
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -3042,7 +3218,8 @@ class _SpeakAfterMeVideoSpreadState extends State<_SpeakAfterMeVideoSpread> {
             children: [
               // Label badge
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
@@ -3058,7 +3235,8 @@ class _SpeakAfterMeVideoSpreadState extends State<_SpeakAfterMeVideoSpread> {
                     const Text('🗣️', style: TextStyle(fontSize: 14)),
                     const SizedBox(width: 6),
                     Text(
-                      tr(context, 'මා පසුපස කියමු', ta: 'என்னைப் பின்பற்றிச் சொல்', en: 'Speak after me'),
+                      tr(context, 'මා පසුපස කියමු',
+                          ta: 'என்னைப் பின்பற்றிச் சொல்', en: 'Speak after me'),
                       style: const TextStyle(
                         color: Color(0xFF6A1B9A),
                         fontWeight: FontWeight.w800,
@@ -3071,21 +3249,27 @@ class _SpeakAfterMeVideoSpreadState extends State<_SpeakAfterMeVideoSpread> {
               // Record-and-listen-back, same control as the vocab word cards.
               Expanded(
                 child: Center(
-                  child: _RecordWordButton(
-                    key: ValueKey('record_speak_after_me_${widget.storyId}'),
-                    storyId: widget.storyId,
-                    wordIndex: _kSpeakAfterMeRecordingIndex,
-                    initialPath: widget.recordingPath,
-                    accent: const Color(0xFF6A1B9A),
-                    onRecordingChanged: widget.onRecordingChanged,
+                  child: AnimatedOpacity(
+                    opacity: _videoFinished ? 1 : 0.35,
+                    duration: const Duration(milliseconds: 250),
+                    child: _RecordWordButton(
+                      key: ValueKey('record_speak_after_me_${widget.storyId}'),
+                      storyId: widget.storyId,
+                      wordIndex: _kSpeakAfterMeRecordingIndex,
+                      initialPath: widget.recordingPath,
+                      accent: const Color(0xFF6A1B9A),
+                      enabled: _videoFinished,
+                      onRecordingChanged: widget.onRecordingChanged,
+                      onPlayed: widget.onPlayedRecording,
+                    ),
                   ),
                 ),
               ),
 
               // Stars
-              Row(
+              const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
+                children: [
                   Text('🌟', style: TextStyle(fontSize: 18)),
                   SizedBox(width: 4),
                   Text('⭐', style: TextStyle(fontSize: 18)),
@@ -3101,12 +3285,13 @@ class _SpeakAfterMeVideoSpreadState extends State<_SpeakAfterMeVideoSpread> {
         Positioned(
           top: -20,
           right: 8,
-          child: Image(image: AppAssets.image(
-            'assets/images/animals_and_behaviors/bunny_happy_face.png'),
+          child: Image(
+            image: AppAssets.image(
+                'assets/images/animals_and_behaviors/bunny_happy_face.png'),
             width: 48,
             height: 48,
-            errorBuilder: (_, __, ___) => const Text('🐰',
-                style: TextStyle(fontSize: 28)),
+            errorBuilder: (_, __, ___) =>
+                const Text('🐰', style: TextStyle(fontSize: 28)),
           ),
         ),
 
@@ -3115,171 +3300,6 @@ class _SpeakAfterMeVideoSpreadState extends State<_SpeakAfterMeVideoSpread> {
           bottom: 4,
           left: 8,
           child: Text('🌸', style: TextStyle(fontSize: 20)),
-        ),
-      ],
-    );
-  }
-}
-
-// ─── Home-activity spread: cute full-bleed card matching the other enhanced
-// section pages (background illustration + floating decorations + white
-// content card), instead of the old split icon-card + text-card layout.
-
-class _ParentActivitySpread extends StatelessWidget {
-  const _ParentActivitySpread({required this.activity});
-
-  final String activity;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Image(image: AppAssets.image('assets/images/background/bg_01.jpg'), fit: BoxFit.cover),
-        Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color(0xE6FFF3E0),
-                Color(0xE6FFE0B2),
-                Color(0xCCFFF8E1),
-              ],
-            ),
-          ),
-        ),
-
-        // Floating decorations
-        const Positioned(top: 26, left: 22, child: Text('🏡', style: TextStyle(fontSize: 28))),
-        const Positioned(top: 64, right: 26, child: Text('✏️', style: TextStyle(fontSize: 26))),
-        const Positioned(bottom: 90, left: 28, child: Text('📚', style: TextStyle(fontSize: 26))),
-        const Positioned(bottom: 36, right: 34, child: Text('🌟', style: TextStyle(fontSize: 28))),
-
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 16, 22, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // ── Header ────────────────────────────────────────
-                Row(
-                  children: [
-                    Container(
-                      width: 46,
-                      height: 46,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Color(0xFFFF8F00), Color(0xFFE65100)],
-                        ),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 3),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFFE65100)
-                                .withValues(alpha: 0.35),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(Icons.home_rounded,
-                          color: Colors.white, size: 24),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            tr(context, 'ගෙදර වැඩ', ta: 'வீட்டுப் பணி', en: 'Home activity'),
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFFBF360C),
-                            ),
-                          ),
-                          Text(
-                            tr(context, 'දෙමාපියන් සමඟ කරමු', ta: 'பெற்றோருடன் செய்வோம்', en: 'Do with parents'),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF8D6E63),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-
-                // ── Activity card ──────────────────────────────────
-                Expanded(
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                          color: const Color(0xFFFFCC80), width: 3),
-                      boxShadow: [
-                        BoxShadow(
-                          color:
-                              const Color(0xFFE65100).withValues(alpha: 0.15),
-                          blurRadius: 18,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: SingleChildScrollView(
-                      child: Text(
-                        activity,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          height: 2.0,
-                          color: Color(0xFF4E342E),
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-
-                // ── Completion badge ───────────────────────────────
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFF8F00).withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                        color: const Color(0xFFFF8F00).withValues(alpha: 0.35)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.star_rounded,
-                          color: Color(0xFFFF8F00), size: 20),
-                      const SizedBox(width: 8),
-                      Text(
-                        tr(context, 'ඉතා හොඳ! ඔබ කතාව නිමා කළා.', ta: 'மிக நல்லது! நீ கதையை முடித்தாய்.', en: 'Very good! You finished the story.'),
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFFE65100),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
       ],
     );
@@ -3345,6 +3365,16 @@ class _StoryVideoSpreadState extends State<_StoryVideoSpread> {
     super.dispose();
   }
 
+  void _togglePlay() {
+    if (_controller.value.isPlaying) {
+      _controller.pause();
+      widget.onPlayStateChanged?.call(false);
+    } else {
+      _controller.play();
+      widget.onPlayStateChanged?.call(true);
+    }
+  }
+
   void _replay() {
     _controller.seekTo(Duration.zero);
     _controller.play();
@@ -3378,46 +3408,24 @@ class _StoryVideoSpreadState extends State<_StoryVideoSpread> {
             },
           ),
 
-          // Replay control — bottom-right corner, clear of the right-edge
-          // page-advance tap zone so it doesn't also turn the page. Always
-          // visible once the player is ready (also keeps that corner
-          // covered while the clip is still playing); disabled/dimmed
-          // until it ends.
+          // Play/pause + replay controls — same look/position as the
+          // "Feelings" (SEL) video scenes (see calm_down_video_scene.dart):
+          // bottom-right corner, clear of the right-edge page-advance tap
+          // zone so it doesn't also turn the page.
           ValueListenableBuilder<VideoPlayerValue>(
             valueListenable: _controller,
             builder: (context, value, child) {
               if (!value.isInitialized) return const SizedBox.shrink();
-              final ended =
-                  value.duration > Duration.zero && value.position >= value.duration;
+              final ended = value.duration > Duration.zero &&
+                  value.position >= value.duration;
               return Positioned(
-                bottom: 36,
-                right: 68,
-                child: GestureDetector(
-                  onTap: ended ? _replay : null,
-                  child: AnimatedOpacity(
-                    opacity: ended ? 1.0 : 0.35,
-                    duration: const Duration(milliseconds: 200),
-                    child: Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.25),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Icon(
-                        Icons.replay_rounded,
-                        color: widget.color,
-                        size: 26,
-                      ),
-                    ),
-                  ),
+                bottom: 8,
+                right: 40,
+                child: VideoPlayPauseReplayButtons(
+                  isPlaying: value.isPlaying,
+                  showPlayPause: !ended,
+                  onTogglePlay: _togglePlay,
+                  onReplay: _replay,
                 ),
               );
             },
@@ -3479,6 +3487,18 @@ class _SharedVideoPageState extends State<_SharedVideoPage> {
     super.dispose();
   }
 
+  void _togglePlay() {
+    if (_controller.value.isPlaying) {
+      _controller.pause();
+    } else {
+      if (_controller.value.position >= _controller.value.duration) {
+        _controller.seekTo(Duration.zero);
+      }
+      _controller.play();
+    }
+    setState(() {});
+  }
+
   void _replay() {
     _controller.seekTo(Duration.zero);
     _controller.play();
@@ -3511,13 +3531,12 @@ class _SharedVideoPageState extends State<_SharedVideoPage> {
               child: CircularProgressIndicator(color: Colors.white),
             ),
 
-          // Replay control — bottom-right corner, clear of the right-edge
-          // page-advance tap zone so it doesn't also turn the page. Always
-          // visible once the player is ready (also keeps that corner
-          // covered while the clip is still playing); disabled/dimmed
-          // until it ends. Wrapped in its own ValueListenableBuilder since
-          // this widget's build() doesn't otherwise rebuild as playback
-          // position changes.
+          // Play/pause + replay controls — same look/position as the
+          // "Feelings" (SEL) video scenes (see calm_down_video_scene.dart):
+          // bottom-right corner, clear of the right-edge page-advance tap
+          // zone so it doesn't also turn the page. Wrapped in its own
+          // ValueListenableBuilder since this widget's build() doesn't
+          // otherwise rebuild as playback position changes.
           if (ready)
             ValueListenableBuilder<VideoPlayerValue>(
               valueListenable: _controller,
@@ -3525,34 +3544,13 @@ class _SharedVideoPageState extends State<_SharedVideoPage> {
                 final ended = value.duration > Duration.zero &&
                     value.position >= value.duration;
                 return Positioned(
-                  bottom: 36,
-                  right: 68,
-                  child: GestureDetector(
-                    onTap: ended ? _replay : null,
-                    child: AnimatedOpacity(
-                      opacity: ended ? 1.0 : 0.35,
-                      duration: const Duration(milliseconds: 200),
-                      child: Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.25),
-                              blurRadius: 10,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.replay_rounded,
-                          color: Color(0xFF0D8B6F),
-                          size: 26,
-                        ),
-                      ),
-                    ),
+                  bottom: 8,
+                  right: 40,
+                  child: VideoPlayPauseReplayButtons(
+                    isPlaying: value.isPlaying,
+                    showPlayPause: !ended,
+                    onTogglePlay: _togglePlay,
+                    onReplay: _replay,
                   ),
                 );
               },

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/localization/localized_text.dart';
 import '../../data/seed_diary_observation_model.dart';
-import 'seed_diary_ui_kit.dart';
+import 'seed_diary_observation_card.dart';
 
 /// Horizontal-scroll strip of "Day N → status" chips built from the fetched
 /// (oldest-first) observation list — sits below the calendar grid.
@@ -24,7 +24,7 @@ class SeedDiaryTimelineWidget extends StatelessWidget {
     final lang = AppLanguageScope.code;
 
     return SizedBox(
-      height: 128,
+      height: 150,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -40,7 +40,8 @@ class SeedDiaryTimelineWidget extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: color.withValues(alpha: 0.2), width: 2),
+                border:
+                    Border.all(color: color.withValues(alpha: 0.2), width: 2),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.05),
@@ -69,8 +70,8 @@ class SeedDiaryTimelineWidget extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  SeedDiaryImage(
-                    assetPath: observation.selectedImageAsset,
+                  SeedDiaryObservationImage(
+                    observation: observation,
                     width: 52,
                     height: 52,
                     borderRadius: 14,

@@ -51,8 +51,8 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
 
       final filename = path.split('/').last;
       final Set<String> physicalThemeSounds = {
+        'avurudu_prep_walls_painted.mp3',
         'avurudu_prep_door_painted.mp3',
-        'avurudu_prep_roof_painted.mp3',
       };
       
       final bool isPhysical = physicalThemeSounds.contains(filename);
@@ -455,6 +455,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       if (itemId == 'vase') _vasePlaced = true;
       if (itemId == 'flowers') _flowersPlaced = true;
     });
+    ThemeSounds.playCorrectDingEffect();
     if (_leftChairPlaced && _rightChairPlaced && _vasePlaced && _flowersPlaced) {
       _playAudio('audio/themes/avurudu_prep_paint_start.mp3');
       Future.delayed(const Duration(seconds: 7), () {
@@ -464,7 +465,6 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
             _paintStep = 1;
             _selectedColor = null;
           });
-          _playAudio('audio/themes/avurudu_prep_roof_painted.mp3');
         }
       });
     } else {
@@ -671,24 +671,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       appBar: ThemeAppBar(
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
-        actions: [
-          IconButton(
-            onPressed: _isNarrating
-                ? null
-                : () => _playLockedAudio(
-                      'audio/themes/avurudu_prep_prompt.mp4',
-                    ),
-            icon: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
-            ),
-            tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
-              shape: const CircleBorder(),
-            ),
-          ),
-        ],
+
       ),
       body: Stack(
         children: [
@@ -1328,13 +1311,13 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                             } else if (_stage == 3) {
                               if (_paintStep == 1) {
                                 _playAudio(
-                                    'audio/themes/avurudu_prep_roof_painted.mp3');
+                                    'audio/themes/avurudu_prep_paint_start.mp3');
                               } else if (_paintStep == 2) {
                                 _playAudio(
-                                    'audio/themes/avurudu_prep_walls_painted.mp3');
+                                    'audio/themes/avurudu_prep_door_painted.mp3');
                               } else if (_paintStep == 3) {
                                 _playAudio(
-                                    'audio/themes/avurudu_prep_door_painted.mp3');
+                                    'audio/themes/avurudu_prep_walls_painted.mp3');
                               } else if (_paintStep == 4) {
                                 _playAudio(
                                     'audio/themes/avurudu_prep_window_prompt.mp3');
@@ -1549,6 +1532,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                         null &&
                                                     color ==
                                                         correctColorForStep) {
+                                                  ThemeSounds.playCorrectDingEffect();
                                                   setState(() {
                                                     _selectedColor = color;
                                                   });
@@ -1603,11 +1587,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                 duration: const Duration(
                                                     milliseconds: 200),
                                                 child: Opacity(
-                                                  opacity: isUsed
-                                                      ? 0.35
-                                                      : (isNextHint
-                                                          ? 1.0
-                                                          : 0.5),
+                                                  opacity: 1.0,
                                                   child: Container(
                                                     padding: const EdgeInsets
                                                         .symmetric(
@@ -1623,11 +1603,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                                   .withValues(
                                                                       alpha:
                                                                           0.2)
-                                                              : (isUsed
-                                                                  ? Colors.grey
-                                                                      .shade200
-                                                                  : Colors
-                                                                      .white),
+                                                              : Colors.white,
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               16),
@@ -1674,9 +1650,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                       decoration: BoxDecoration(
                                                         color: isWrong
                                                             ? Colors.redAccent
-                                                            : isUsed
-                                                                ? Colors.grey
-                                                                : color,
+                                                            : color,
                                                         shape: BoxShape.circle,
                                                         border: Border.all(
                                                             color: Colors.white,

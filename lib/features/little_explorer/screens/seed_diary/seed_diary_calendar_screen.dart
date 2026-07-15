@@ -23,11 +23,13 @@ class SeedDiaryCalendarScreen extends StatefulWidget {
   const SeedDiaryCalendarScreen({
     required this.activity,
     required this.color,
+    this.weatherMode = false,
     super.key,
   });
 
   final ExplorerActivity activity;
   final Color color;
+  final bool weatherMode;
 
   @override
   State<SeedDiaryCalendarScreen> createState() =>
@@ -40,12 +42,22 @@ class _SeedDiaryCalendarScreenState extends State<SeedDiaryCalendarScreen> {
   bool _loading = true;
   String? _error;
   String? _childId;
-  DateTime _displayedMonth = DateTime(DateTime.now().year, DateTime.now().month);
+  DateTime _displayedMonth =
+      DateTime(DateTime.now().year, DateTime.now().month);
 
   @override
   void initState() {
     super.initState();
     _load();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!widget.weatherMode) {
+        SeedDiaryAudio.speak(
+          siAudioPath: 'assets/audio/little_explorer/sinhala/see_calendar.wav',
+          taText: 'நாட்காட்டியைப் பார்க்கவும்.',
+          enText: 'View the calendar.',
+        );
+      }
+    });
   }
 
   Future<void> _load() async {
@@ -86,6 +98,12 @@ class _SeedDiaryCalendarScreenState extends State<SeedDiaryCalendarScreen> {
   }
 
   Future<void> _addTodayObservation() async {
+    await SeedDiaryAudio.speak(
+      siAudioPath: 'assets/audio/little_explorer/sinhala/today_note.wav',
+      taText: 'இன்றைய பதிவைச் சேர்க்கவும்.',
+      enText: "Add today's note.",
+    );
+    if (!mounted) return;
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => SeedDiaryObservationScreen(
@@ -135,7 +153,9 @@ class _SeedDiaryCalendarScreenState extends State<SeedDiaryCalendarScreen> {
           decoration: '📅',
         ),
       ),
-      floatingActionButton: (!_loading && !_hasTodayEntry)
+      floatingActionButton: (!widget.weatherMode &&
+              !_loading &&
+              !_hasTodayEntry)
           ? FloatingActionButton.extended(
               backgroundColor: color,
               onPressed: _addTodayObservation,
@@ -174,7 +194,8 @@ class _SeedDiaryCalendarScreenState extends State<SeedDiaryCalendarScreen> {
                           const SizedBox(height: 24),
                           if (_observations.isNotEmpty) ...[
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
                               child: Text(
                                 _timelineTitle(),
                                 style: const TextStyle(
@@ -213,11 +234,11 @@ class _SeedDiaryCalendarScreenState extends State<SeedDiaryCalendarScreen> {
   String _timelineTitle() {
     switch (AppLanguageScope.code) {
       case 'ta':
-        return 'வளர்ச்சி பயணம்';
+        return widget.weatherMode ? 'வானிலை வரலாறு' : 'வளர்ச்சி பயணம்';
       case 'en':
-        return 'Growth Timeline';
+        return widget.weatherMode ? 'Weather History' : 'Growth Timeline';
       default:
-        return 'වර්ධන ගමන';
+        return widget.weatherMode ? 'කාලගුණ ඉතිහාසය' : 'වර්ධන ගමන';
     }
   }
 }
@@ -236,8 +257,18 @@ class _MonthHeader extends StatelessWidget {
   final VoidCallback onNext;
 
   static const _monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ];
 
   @override
@@ -245,19 +276,22 @@ class _MonthHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        _RoundIconButton(icon: Icons.chevron_left_rounded, color: color, onTap: onPrev),
+        _RoundIconButton(
+            icon: Icons.chevron_left_rounded, color: color, onTap: onPrev),
         Text(
           '${_monthNames[month.month - 1]} ${month.year}',
           style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
         ),
-        _RoundIconButton(icon: Icons.chevron_right_rounded, color: color, onTap: onNext),
+        _RoundIconButton(
+            icon: Icons.chevron_right_rounded, color: color, onTap: onNext),
       ],
     );
   }
 }
 
 class _RoundIconButton extends StatelessWidget {
-  const _RoundIconButton({required this.icon, required this.color, required this.onTap});
+  const _RoundIconButton(
+      {required this.icon, required this.color, required this.onTap});
 
   final IconData icon;
   final Color color;
@@ -353,14 +387,12 @@ class _MonthGrid extends StatelessWidget {
                         ? color.withValues(alpha: 0.1)
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(12),
-                    border: isToday
-                        ? Border.all(color: color, width: 2)
-                        : null,
+                    border: isToday ? Border.all(color: color, width: 2) : null,
                   ),
                   alignment: Alignment.center,
                   child: observation != null
-                      ? SeedDiaryImage(
-                          assetPath: observation.selectedImageAsset,
+                      ? SeedDiaryObservationImage(
+                          observation: observation,
                           width: 30,
                           height: 30,
                           borderRadius: 8,
@@ -369,7 +401,8 @@ class _MonthGrid extends StatelessWidget {
                           '$day',
                           style: TextStyle(
                             fontSize: 12,
-                            fontWeight: isToday ? FontWeight.w900 : FontWeight.w600,
+                            fontWeight:
+                                isToday ? FontWeight.w900 : FontWeight.w600,
                             color: isToday ? color : Colors.grey.shade700,
                           ),
                         ),
@@ -384,7 +417,8 @@ class _MonthGrid extends StatelessWidget {
 }
 
 class _ErrorState extends StatelessWidget {
-  const _ErrorState({required this.message, required this.onRetry, required this.color});
+  const _ErrorState(
+      {required this.message, required this.onRetry, required this.color});
 
   final String message;
   final VoidCallback onRetry;
@@ -400,7 +434,8 @@ class _ErrorState extends StatelessWidget {
           children: [
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            SeedDiaryPrimaryButton(color: color, label: 'Retry', onTap: onRetry),
+            SeedDiaryPrimaryButton(
+                color: color, label: 'Retry', onTap: onRetry),
           ],
         ),
       ),

@@ -22,6 +22,12 @@ class SelDub {
   static final AudioPlayer _player = AudioPlayer()
     ..setReleaseMode(ReleaseMode.stop)
     ..setVolume(1.5);
+  static final AudioPlayer _sfxPlayer = AudioPlayer()
+    ..setReleaseMode(ReleaseMode.stop)
+    ..setVolume(1.5);
+
+  static bool _playedWrongVoice = false;
+  static void resetWrongVoice() => _playedWrongVoice = false;
 
   // Track what file last played so replay works.
   static String? _lastQuizFile;
@@ -105,8 +111,10 @@ class SelDub {
   static Future<void> playFile(String fileName) =>
       (_isTamil || _isEnglish) ? Future.value() : _play(fileName);
 
-  static Future<void> playFileAndWait(String fileName) =>
-      (_isTamil || _isEnglish) ? Future.value() : _playAndWait(fileName);
+  static Future<void> playFileAndWait(String fileName) {
+    resetWrongVoice();
+    return (_isTamil || _isEnglish) ? Future.value() : _playAndWait(fileName);
+  }
 
   /// Replay the answer-prompt clip (called when speaker icon is tapped).
   static Future<void> replayAnsAudio() async {
@@ -132,36 +140,83 @@ class SelDub {
   /// No-op kept for back-compat.
   static Future<void> playLoopFile(String fileName) => Future.value();
 
-  static Future<void> oneMoreTime() =>
-      _isEnglish
-          ? EnglishTts.speak("Let's try again!")
-          : _isTamil
-              ? _playTamil('activities/try-again.mp3')
-              : _play('one-more-time.wav');
+  static Future<void> oneMoreTime() async {
+    if (_playedWrongVoice) {
+      try {
+        await _sfxPlayer.play(AppAssets.audioSource('audio/wrong.mp3'));
+      } catch (_) {}
+      return;
+    }
+    _playedWrongVoice = true;
+    if (_isEnglish) {
+      isSpeaking.value = true;
+      try {
+        await EnglishTts.speakAndWait("Let's try again!");
+      } finally {
+        isSpeaking.value = false;
+      }
+    } else if (_isTamil) {
+      await _playTamil('activities/try-again.mp3');
+    } else {
+      await _play('one-more-time.wav');
+    }
+  }
 
   static Future<void> playTamilFeeling(String fileName) =>
       _playTamil('feelings/$fileName');
 
-  static Future<void> playTamilFeelingAndWait(String fileName) =>
-      _playAndWaitTamil('feelings/$fileName');
+  static Future<void> playTamilFeelingAndWait(String fileName) {
+    resetWrongVoice();
+    return _playAndWaitTamil('feelings/$fileName');
+  }
 
   static Future<void> tamilGoodContinue() =>
       _playTamil('activities/good-continue.mp3');
 
-  static Future<void> tamilVeryGood() =>
-      _isEnglish
-          ? EnglishTts.speak('Very good!')
-          : _playTamil('activities/very-good.mp3');
+  static Future<void> tamilVeryGood() async {
+    if (_isEnglish) {
+      isSpeaking.value = true;
+      try {
+        await EnglishTts.speakAndWait('Very good!');
+      } finally {
+        isSpeaking.value = false;
+      }
+      return;
+    }
+    await _playAndWaitTamil('activities/very-good.mp3');
+  }
 
-  static Future<void> tamilLessonComplete() =>
-      _isEnglish
-          ? EnglishTts.speak('Wonderful! You completed the activity!')
-          : _playTamil('activities/lesson-complete.mp3');
+  static Future<void> tamilLessonComplete() async {
+    if (_isEnglish) {
+      isSpeaking.value = true;
+      try {
+        await EnglishTts.speakAndWait('Wonderful! You completed the activity!');
+      } finally {
+        isSpeaking.value = false;
+      }
+      return;
+    }
+    await _playAndWaitTamil('activities/lesson-complete.mp3');
+  }
 
   /// English TTS: speak text and return immediately.
-  static Future<void> englishSpeak(String text) => EnglishTts.speak(text);
+  static Future<void> englishSpeak(String text) async {
+    isSpeaking.value = true;
+    try {
+      await EnglishTts.speak(text);
+    } finally {
+      isSpeaking.value = false;
+    }
+  }
 
   /// English TTS: speak text and wait until finished.
-  static Future<void> englishSpeakAndWait(String text) =>
-      EnglishTts.speakAndWait(text);
+  static Future<void> englishSpeakAndWait(String text) async {
+    resetWrongVoice();
+    isSpeaking.value = true;
+    try {
+      await EnglishTts.speakAndWait(text);
+    } finally {
+      isSpeaking.value = false;
+    }
+  }
 }

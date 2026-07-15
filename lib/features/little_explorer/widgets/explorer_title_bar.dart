@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 class ExplorerBackButton extends StatefulWidget {
-  const ExplorerBackButton({required this.color, super.key});
+  const ExplorerBackButton({required this.color, this.onTap, super.key});
 
   final Color color;
+  final VoidCallback? onTap;
 
   @override
   State<ExplorerBackButton> createState() => _ExplorerBackButtonState();
@@ -19,7 +20,7 @@ class _ExplorerBackButtonState extends State<ExplorerBackButton> {
         onTapDown: (_) => setState(() => _pressed = true),
         onTapUp: (_) => setState(() => _pressed = false),
         onTapCancel: () => setState(() => _pressed = false),
-        onTap: () => Navigator.of(context).maybePop(),
+        onTap: widget.onTap ?? () => Navigator.of(context).maybePop(),
         child: AnimatedScale(
           scale: _pressed ? 0.88 : 1.0,
           duration: const Duration(milliseconds: 120),

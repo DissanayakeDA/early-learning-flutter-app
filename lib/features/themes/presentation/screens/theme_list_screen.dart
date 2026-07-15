@@ -197,10 +197,10 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
     final isTamil = currentLanguage.languageCode == AppLanguage.tamil.code;
     final isEnglish = currentLanguage.languageCode == AppLanguage.english.code;
     final title = isEnglish
-        ? widget.module.title
-        : isTamil && widget.module.tamilTitle != null
-            ? widget.module.tamilTitle!
-            : widget.module.sinhalaTitle;
+      ? widget.module.title
+      : isTamil && widget.module.tamilTitle != null
+        ? widget.module.tamilTitle!
+        : widget.module.sinhalaTitle;
 
     final index = themesData.indexOf(widget.module);
     final isLocked = index > 0 &&

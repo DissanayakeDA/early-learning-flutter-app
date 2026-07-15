@@ -261,6 +261,15 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
     super.dispose();
   }
 
+  Future<void> _playWrongSound() async {
+    try {
+      await _audioPlayer.stop();
+      await _audioPlayer.play(AppAssets.audioSource('audio/wrong.mp3'));
+    } catch (e) {
+      debugPrint("Error playing wrong sound: $e");
+    }
+  }
+
   void _handleItemTap(Map<String, dynamic> item, BuildContext itemContext) {
     if (_stage == 2 || _foundSkyItems.length == _totalSkyItems || _activeFlight != null) return;
 
@@ -310,7 +319,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
         _showError = true;
         _lastErrorItem = item['label'];
       });
-      _playAudio('audio/themes/avurudu_moon_wrong.mp3');
+      _playWrongSound();
       Future.delayed(const Duration(milliseconds: 1500), () {
         if (mounted) {
           setState(() {
@@ -344,6 +353,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
         }
       });
     } else {
+      ThemeSounds.playCorrectDingEffect();
       if (item['name'] == 'තරු') {
         _playAudio('audio/themes/avurudu_moon_choose_moon.mp3');
       } else if (item['name'] == 'හඳ') {
@@ -445,20 +455,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
       appBar: ThemeAppBar(
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
-        actions: [
-          IconButton(
-            onPressed: () => _playAudio('audio/themes/avurudu_moon_prompt.mp3'),
-            icon: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
-            ),
-            tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
-              shape: const CircleBorder(),
-            ),
-          ),
-        ],
+
       ),
       body: Stack(
         children: [
@@ -910,12 +907,12 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                                   _foundSkyItems.contains(item['name']);
                               final isCurrentTarget =
                                   !isFound && item['name'] == _currentSkyTarget;
-
                               return Builder(
                                 builder: (innerContext) {
                                   final bool isBlocked = _isNarrating && !isCurrentTarget && !isFound;
+                                  final bool isIgnoring = isFound || isBlocked;
                                   return IgnorePointer(
-                                    ignoring: isBlocked,
+                                    ignoring: isIgnoring,
                                     child: Opacity(
                                       opacity: isBlocked ? 0.35 : 1.0,
                                       child: GestureDetector(

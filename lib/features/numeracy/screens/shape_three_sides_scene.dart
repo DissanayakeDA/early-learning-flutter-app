@@ -226,7 +226,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
     while (MathDub.isSpeaking.value) {
       await Future.delayed(const Duration(milliseconds: 100));
     }
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 500));
     if (mounted) {
       _showCompletionPopup();
     }
@@ -393,7 +393,10 @@ class _SceneObjectTile extends StatelessWidget {
               if (showHint)
                 Positioned(
                   top: -36,
-                  child: BlackTapHintArrow(visible: showHint),
+                  child: TapHintArrow(
+                    visible: showHint,
+                    color: Colors.white,
+                  ),
                 ),
             ],
           ),

@@ -5,6 +5,7 @@ import '../../../../core/assets/app_assets.dart';
 import '../../../../core/localization/localized_text.dart';
 import '../../../../core/utils/english_tts.dart';
 import '../../../../core/utils/tamil_tts.dart';
+import '../../../../core/widgets/tap_hint_arrow.dart';
 
 /// Small shared building blocks for the "My Seed Diary" screens
 /// (`screens/seed_diary/*`, `widgets/seed_diary/*`). Kept intentionally
@@ -108,8 +109,7 @@ class SeedDiaryPrimaryButton extends StatefulWidget {
   final bool loading;
 
   @override
-  State<SeedDiaryPrimaryButton> createState() =>
-      _SeedDiaryPrimaryButtonState();
+  State<SeedDiaryPrimaryButton> createState() => _SeedDiaryPrimaryButtonState();
 }
 
 class _SeedDiaryPrimaryButtonState extends State<SeedDiaryPrimaryButton> {
@@ -118,55 +118,60 @@ class _SeedDiaryPrimaryButtonState extends State<SeedDiaryPrimaryButton> {
   @override
   Widget build(BuildContext context) {
     final active = widget.enabled && !widget.loading;
-    return GestureDetector(
-      onTapDown: active ? (_) => setState(() => _pressed = true) : null,
-      onTapUp: active ? (_) => setState(() => _pressed = false) : null,
-      onTapCancel: active ? () => setState(() => _pressed = false) : null,
-      onTap: active ? widget.onTap : null,
-      child: AnimatedScale(
-        scale: _pressed ? 0.96 : 1.0,
-        duration: const Duration(milliseconds: 110),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: active
-                  ? [widget.color.withValues(alpha: 0.9), widget.color]
-                  : [Colors.grey.shade300, Colors.grey.shade400],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
+    return AnimalTapHint(
+      active: active,
+      color: widget.color,
+      borderRadius: BorderRadius.circular(24),
+      child: GestureDetector(
+        onTapDown: active ? (_) => setState(() => _pressed = true) : null,
+        onTapUp: active ? (_) => setState(() => _pressed = false) : null,
+        onTapCancel: active ? () => setState(() => _pressed = false) : null,
+        onTap: active ? widget.onTap : null,
+        child: AnimatedScale(
+          scale: _pressed ? 0.96 : 1.0,
+          duration: const Duration(milliseconds: 110),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: active
+                    ? [widget.color.withValues(alpha: 0.9), widget.color]
+                    : [Colors.grey.shade300, Colors.grey.shade400],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: active
+                  ? [
+                      BoxShadow(
+                        color: widget.color.withValues(alpha: 0.35),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6),
+                      ),
+                    ]
+                  : null,
             ),
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: active
-                ? [
-                    BoxShadow(
-                      color: widget.color.withValues(alpha: 0.35),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
+            child: widget.loading
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: Colors.white,
                     ),
-                  ]
-                : null,
+                  )
+                : Text(
+                    widget.label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
           ),
-          child: widget.loading
-              ? const SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: Colors.white,
-                  ),
-                )
-              : Text(
-                  widget.label,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
         ),
       ),
     );

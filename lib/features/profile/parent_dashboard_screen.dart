@@ -7,6 +7,7 @@ import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/screens/auth_gate.dart';
 import 'add_child_screen.dart';
 import 'child_progress_screen.dart';
+import 'home_activities_screen.dart';
 import '../chat/data/services/chat_service.dart';
 import '../chat/presentation/screens/notifications_screen.dart';
 import '../screen_time/presentation/screen_time_settings_screen.dart';
@@ -116,6 +117,14 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
     );
   }
 
+  /// Opens the story home-activity guide, so the parent can see what each
+  /// story's home activity is and do it with their child.
+  void _openHomeActivities() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const HomeActivitiesScreen()),
+    );
+  }
+
   Future<void> _addChild() async {
     if (_busy) return;
     final l = AppLocalizations.of(context)!;
@@ -215,6 +224,10 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
         onScreenTime: () {
           Navigator.of(context).pop();
           _openScreenTime();
+        },
+        onHomeActivities: () {
+          Navigator.of(context).pop();
+          _openHomeActivities();
         },
         onChat: () {
           Navigator.of(context).pop();
@@ -417,6 +430,14 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
           subtitle: tr(context, 'දිනකට සෙල්ලම් කාලය සීමා කරන්න', ta: 'தினசரி விளையாட்டு நேரத்தை வரம்பிடவும்', en: 'Limit daily screen time'),
           onTap: _openScreenTime,
         ),
+        const SizedBox(height: 12),
+        _ActionTile(
+          icon: Icons.home_rounded,
+          color: _T.accent,
+          title: tr(context, 'ගෙදර වැඩ', ta: 'வீட்டுப் பணிகள்', en: 'Home Activities'),
+          subtitle: tr(context, 'කතාවලට අදාළ ගෙදර වැඩ බලන්න', ta: 'கதைகளுக்கான வீட்டுப் பணிகளைப் பாருங்கள்', en: "See each story's home activity"),
+          onTap: _openHomeActivities,
+        ),
         const SizedBox(height: 22),
         _SectionLabel(label: l.children),
         const SizedBox(height: 10),
@@ -471,6 +492,7 @@ class _SideNav extends StatelessWidget {
     required this.onSwitchChild,
     required this.onProgress,
     required this.onScreenTime,
+    required this.onHomeActivities,
     required this.onChat,
     required this.onLogout,
   });
@@ -481,6 +503,7 @@ class _SideNav extends StatelessWidget {
   final VoidCallback onSwitchChild;
   final VoidCallback onProgress;
   final VoidCallback onScreenTime;
+  final VoidCallback onHomeActivities;
   final VoidCallback onChat;
   final VoidCallback onLogout;
 
@@ -563,6 +586,11 @@ class _SideNav extends StatelessWidget {
             icon: Icons.timelapse_rounded,
             label: tr(context, 'තිර කාලය', ta: 'திரை நேரம்', en: 'Screen Time'),
             onTap: onScreenTime,
+          ),
+          _NavItem(
+            icon: Icons.home_rounded,
+            label: tr(context, 'ගෙදර වැඩ', ta: 'வீட்டுப் பணிகள்', en: 'Home Activities'),
+            onTap: onHomeActivities,
           ),
           _NavItem(
             icon: Icons.chat_bubble_rounded,
