@@ -165,6 +165,13 @@ class AppLocalizationsSi extends AppLocalizations {
   String get tileFineMotorSubtitle => 'ඇඟිලි • ඉරි • රටා';
 
   @override
+  String get tileToysLandTitle => 'සෙල්ලම් බඩු ලෝකය';
+
+  @override
+  String get toysLandUnavailable =>
+      'සෙල්ලම් බඩු ලෝකය ලබා ගත හැක්කේ Android උපාංගවල පමණි.';
+
+  @override
   String get dashboard => 'පුවරුව';
 
   @override

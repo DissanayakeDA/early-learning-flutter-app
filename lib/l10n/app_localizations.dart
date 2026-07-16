@@ -402,6 +402,18 @@ abstract class AppLocalizations {
   /// **'Fingers • Lines • Patterns'**
   String get tileFineMotorSubtitle;
 
+  /// No description provided for @tileToysLandTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Toys Land'**
+  String get tileToysLandTitle;
+
+  /// No description provided for @toysLandUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Toys Land is only available on Android devices.'**
+  String get toysLandUnavailable;
+
   /// No description provided for @dashboard.
   ///
   /// In en, this message translates to:

@@ -461,8 +461,7 @@ class _EvidenceForm extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(16),
                   child: Image.file(File(photo!.path),
-                      width: 190, height: 190, fit: BoxFit.cover),
-                ),
+                      width: 190, height: 190, fit: BoxFit.cover),                ),
                 Positioned(
                   top: 4,
                   right: 4,
