@@ -33,7 +33,8 @@ android {
         applicationId = "com.smartbuds.kidslearning"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // Unity (Toys Land) requires at least API 25.
+        minSdk = maxOf(25, flutter.minSdkVersion)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
@@ -59,8 +60,21 @@ android {
             }
         }
     }
+
+    packaging {
+        jniLibs {
+            // Unity's exported template extracts native libs at install time;
+            // keep the same packaging for its .so files in the final APK.
+            useLegacyPackaging = true
+        }
+    }
 }
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Unity 3D game (Toys Land) — module included from <repo root>/3d-game/unityLibrary.
+    implementation(project(":unityLibrary"))
 }

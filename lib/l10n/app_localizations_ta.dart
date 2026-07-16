@@ -165,6 +165,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get tileFineMotorSubtitle => 'விரல்கள் • கோடுகள் • வடிவங்கள்';
 
   @override
+  String get tileToysLandTitle => 'பொம்மைகள் உலகம்';
+
+  @override
+  String get toysLandUnavailable =>
+      'பொம்மைகள் உலகம் Android சாதனங்களில் மட்டுமே கிடைக்கும்.';
+
+  @override
   String get dashboard => 'டாஷ்போர்டு';
 
   @override

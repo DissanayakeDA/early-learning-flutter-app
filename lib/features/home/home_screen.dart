@@ -27,6 +27,7 @@ import '../../app/router/activity_router_screen.dart';
 import '../../shared/models/activity_runtime_type.dart';
 import '../../core/utils/title_audio.dart';
 import '../../core/assets/app_assets.dart';
+import '../../core/platform/unity_launcher.dart';
 
 
 /// The child's launch pad. Unlike the rest of the app (which is landscape), the
@@ -178,6 +179,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     });
   }
 
+  /// Opens the embedded Unity 3D "Toys Land" game. It runs as a full-screen
+  /// native activity (Android only), so there is no Flutter route to push —
+  /// the child comes back here with the system back button.
+  Future<void> _openToysLand() async {
+    final launched = await UnityLauncher.launchToysLand();
+    if (!launched && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.toysLandUnavailable),
+        ),
+      );
+    }
+  }
+
   void _toggleMenu() {
     HapticFeedback.selectionClick();
     setState(() => _menuOpen = !_menuOpen);
@@ -286,6 +301,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           ),
                           landscape: false,
                         ),
+                        onToysLand: _openToysLand,
                       ),
                     ),
                   ),
@@ -606,6 +622,7 @@ class _ActivityGrid extends StatelessWidget {
     required this.onLittleExplorer,
     required this.onPreReading,
     required this.onFineMotor,
+    required this.onToysLand,
   });
 
   final VoidCallback onStories;
@@ -617,6 +634,7 @@ class _ActivityGrid extends StatelessWidget {
   final VoidCallback onLittleExplorer;
   final VoidCallback onPreReading;
   final VoidCallback onFineMotor;
+  final VoidCallback onToysLand;
 
   @override
   Widget build(BuildContext context) {
@@ -721,6 +739,16 @@ class _ActivityGrid extends StatelessWidget {
         delayMs: 1080,
         onTap: onFineMotor,
         imageAsset: 'assets/images/icons/home_page/Icon9.png',
+      ),
+      // Unity 3D game — opens as a full-screen native activity (Android only).
+      _ActivityTile(
+        emoji: '🧸',
+        title: l.tileToysLandTitle,
+        subtitle: '',
+        colors: const [Color(0xFFFFA94D), Color(0xFFE8590C)],
+        phase: 5.0,
+        delayMs: 1200,
+        onTap: onToysLand,
       ),
     ];
 
