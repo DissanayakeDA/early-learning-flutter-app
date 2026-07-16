@@ -64,6 +64,8 @@
   "tilePreReadingSubtitle": "Sounds • Pictures • Stories",
   "tileFineMotorTitle": "Fine Motor",
   "tileFineMotorSubtitle": "Fingers • Lines • Patterns",
+  "tileToysLandTitle": "Toys Land",
+  "toysLandUnavailable": "Toys Land is only available on Android devices.",
 
   "dashboard": "Dashboard",
   "refresh": "Refresh",

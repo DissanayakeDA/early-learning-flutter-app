@@ -24,3 +24,8 @@ plugins {
 }
 
 include(":app")
+
+// Unity 3D game (Toys Land): exported Android library at <repo root>/3d-game.
+// Referenced in place so a fresh Unity export drops in without copying files.
+include(":unityLibrary")
+project(":unityLibrary").projectDir = file("../../3d-game/unityLibrary")

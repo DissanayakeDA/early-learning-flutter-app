@@ -43,5 +43,7 @@
   "tilePreReadingTitle": "Pre-Reading",
   "tilePreReadingSubtitle": "Sounds • Pictures • Stories",
   "tileFineMotorTitle": "Fine Motor",
-  "tileFineMotorSubtitle": "Fingers • Lines • Patterns"
+  "tileFineMotorSubtitle": "Fingers • Lines • Patterns",
+  "tileToysLandTitle": "Dunia Mainan",
+  "toysLandUnavailable": "Dunia Mainan hanya tersedia di perangkat Android."
 }

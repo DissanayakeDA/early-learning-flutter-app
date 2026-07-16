@@ -164,6 +164,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get tileFineMotorSubtitle => 'Fingers • Lines • Patterns';
 
   @override
+  String get tileToysLandTitle => 'Dunia Mainan';
+
+  @override
+  String get toysLandUnavailable =>
+      'Dunia Mainan hanya tersedia di perangkat Android.';
+
+  @override
   String get dashboard => 'Dashboard';
 
   @override

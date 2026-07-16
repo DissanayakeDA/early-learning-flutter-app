@@ -164,6 +164,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tileFineMotorSubtitle => 'Fingers • Lines • Patterns';
 
   @override
+  String get tileToysLandTitle => 'Toys Land';
+
+  @override
+  String get toysLandUnavailable =>
+      'Toys Land is only available on Android devices.';
+
+  @override
   String get dashboard => 'Dashboard';
 
   @override
