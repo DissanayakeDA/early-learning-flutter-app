@@ -171,6 +171,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Toys Land is only available on Android devices.';
 
   @override
+  String get tileArtWorldTitle => 'Art World';
+
+  @override
+  String get tileArZooTitle => 'AR Zoo';
+
+  @override
+  String get tileFestiveTitle => 'Festive';
+
+  @override
+  String get webExperienceUnavailable =>
+      'Could not open this activity. Please try again.';
+
+  @override
   String get dashboard => 'Dashboard';
 
   @override

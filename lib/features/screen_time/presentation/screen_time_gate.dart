@@ -73,8 +73,10 @@ class _ScreenTimeGateState extends ConsumerState<ScreenTimeGate>
   @override
   Widget build(BuildContext context) {
     // Only rebuild when the lock flips, not on every counted second.
-    final locked =
-        ref.watch(screenTimeControllerProvider.select((s) => s.locked));
+    // `hasPin` is a hard safety net: without a PIN the overlay would be a dead
+    // end, so a lock may never be shown unless one exists to unlock it.
+    final locked = ref.watch(
+        screenTimeControllerProvider.select((s) => s.locked && s.hasPin));
     return Stack(
       textDirection: TextDirection.ltr,
       fit: StackFit.expand,

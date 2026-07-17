@@ -25,10 +25,13 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
   }
 
   bool _isModuleLocked(int index) {
-    if (index == 0) return false;
-    final previous = _modules[index - 1];
-    if (previous.activities.isEmpty) return false;
-    return previous.activities.any((a) => !a.isCompleted);
+    // All modules unlocked for now. Restore the progression check below to
+    // re-enable sequential unlocking.
+    return false;
+    // if (index == 0) return false;
+    // final previous = _modules[index - 1];
+    // if (previous.activities.isEmpty) return false;
+    // return previous.activities.any((a) => !a.isCompleted);
   }
 
   bool _isActiveModule(int index) {

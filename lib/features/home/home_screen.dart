@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../auth/data/models/auth_models.dart';
 import '../../core/content/content_flag_service.dart';
@@ -21,6 +22,7 @@ import '../numeracy/screens/numeracy_age_selection_screen.dart';
 import '../profile/profile_screen.dart';
 import '../settings/settings_screen.dart';
 import '../stories/screens/story_library_screen.dart';
+import '../ar_zoo/ar_zoo_screen.dart';
 import '../sel/screens/feelings_home_screen.dart';
 import 'adventure_menu_screen.dart';
 import '../../app/router/activity_router_screen.dart';
@@ -193,6 +195,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
+  /// Opens one of the web-based AR/art experiences in the device browser.
+  /// WebAR needs full camera access, so the external browser is used rather
+  /// than an embedded WebView.
+  Future<void> _openWebExperience(String url) async {
+    final launched = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!launched && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content:
+              Text(AppLocalizations.of(context)!.webExperienceUnavailable),
+        ),
+      );
+    }
+  }
+
   void _toggleMenu() {
     HapticFeedback.selectionClick();
     setState(() => _menuOpen = !_menuOpen);
@@ -302,6 +322,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           landscape: false,
                         ),
                         onToysLand: _openToysLand,
+                        onArtWorld: () => _openWebExperience(
+                            'https://leafy-pie-9d3b31.netlify.app/'),
+                        onArZoo: () => _open(
+                          const ArZooScreen(),
+                          landscape: false,
+                        ),
+                        onFestive: () => _openWebExperience(
+                            'https://ar-poson.netlify.app/lantern2'),
                       ),
                     ),
                   ),
@@ -623,6 +651,9 @@ class _ActivityGrid extends StatelessWidget {
     required this.onPreReading,
     required this.onFineMotor,
     required this.onToysLand,
+    required this.onArtWorld,
+    required this.onArZoo,
+    required this.onFestive,
   });
 
   final VoidCallback onStories;
@@ -635,6 +666,9 @@ class _ActivityGrid extends StatelessWidget {
   final VoidCallback onPreReading;
   final VoidCallback onFineMotor;
   final VoidCallback onToysLand;
+  final VoidCallback onArtWorld;
+  final VoidCallback onArZoo;
+  final VoidCallback onFestive;
 
   @override
   Widget build(BuildContext context) {
@@ -745,10 +779,42 @@ class _ActivityGrid extends StatelessWidget {
         emoji: '🧸',
         title: l.tileToysLandTitle,
         subtitle: '',
-        colors: const [Color(0xFFFFA94D), Color(0xFFE8590C)],
+        colors: const [Color(0xFFFFC078), Color(0xFFE8590C)],
         phase: 5.0,
         delayMs: 1200,
         onTap: onToysLand,
+        imageAsset: 'assets/images/3D Game.png',
+      ),
+      // Web-based AR/art experiences — open in the device browser.
+      _ActivityTile(
+        emoji: '🎨',
+        title: l.tileArtWorldTitle,
+        subtitle: '',
+        colors: const [Color(0xFFF783AC), Color(0xFFC2255C)],
+        phase: 5.5,
+        delayMs: 1320,
+        onTap: onArtWorld,
+        imageAsset: 'assets/images/art-world.jpeg',
+      ),
+      _ActivityTile(
+        emoji: '🦁',
+        title: l.tileArZooTitle,
+        subtitle: '',
+        colors: const [Color(0xFF69DB7C), Color(0xFF2B8A3E)],
+        phase: 6.0,
+        delayMs: 1440,
+        onTap: onArZoo,
+        imageAsset: 'assets/images/AR Safari.png',
+      ),
+      _ActivityTile(
+        emoji: '🏮',
+        title: l.tileFestiveTitle,
+        subtitle: '',
+        colors: const [Color(0xFFFFD43B), Color(0xFFF08C00)],
+        phase: 6.5,
+        delayMs: 1560,
+        onTap: onFestive,
+        imageAsset: 'assets/images/Lantern.png',
       ),
     ];
 

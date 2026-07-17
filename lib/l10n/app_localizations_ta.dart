@@ -172,6 +172,19 @@ class AppLocalizationsTa extends AppLocalizations {
       'பொம்மைகள் உலகம் Android சாதனங்களில் மட்டுமே கிடைக்கும்.';
 
   @override
+  String get tileArtWorldTitle => 'கலை உலகம்';
+
+  @override
+  String get tileArZooTitle => 'AR விலங்கியல் பூங்கா';
+
+  @override
+  String get tileFestiveTitle => 'விழா';
+
+  @override
+  String get webExperienceUnavailable =>
+      'இந்த செயல்பாட்டைத் திறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
   String get dashboard => 'டாஷ்போர்டு';
 
   @override
