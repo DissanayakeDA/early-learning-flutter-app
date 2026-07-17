@@ -1,5 +1,6 @@
 import 'package:early_learning_flutter_app/features/admin/admin_insights_screen.dart';
 import 'package:early_learning_flutter_app/features/admin/data/admin_analytics_service.dart';
+import 'package:early_learning_flutter_app/features/auth/data/models/auth_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,11 +13,17 @@ class _FakeAnalyticsService extends AdminAnalyticsService {
   Future<AdminOverview> fetchOverview() async => overview;
 }
 
-const _sample = AdminOverview(
+class _ThrowingAnalyticsService extends AdminAnalyticsService {
+  @override
+  Future<AdminOverview> fetchOverview() async =>
+      throw const AuthException('Could not reach the server.');
+}
+
+final _sample = AdminOverview(
   institutes: 4,
   users: 1830,
   children: 1620,
-  usersByRole: [
+  usersByRole: const [
     CountSlice(label: 'PARENT', count: 1500),
     CountSlice(label: 'TEACHER', count: 280),
     CountSlice(label: 'INSTITUTE_ADMIN', count: 45),
@@ -25,7 +32,7 @@ const _sample = AdminOverview(
   activeChildren: 1430,
   inactiveChildren: 190,
   activeWindowDays: 30,
-  featureUsage: [
+  featureUsage: const [
     FeatureUsage(source: 'stories', plays: 414, timeSeconds: 90000),
     FeatureUsage(source: 'good_habits', plays: 360, timeSeconds: 71000),
     FeatureUsage(source: 'little_explorer', plays: 353, timeSeconds: 66000),
@@ -33,7 +40,7 @@ const _sample = AdminOverview(
     FeatureUsage(source: 'fine_motor', plays: 349, timeSeconds: 52000),
     FeatureUsage(source: 'letter_practice', plays: 120, timeSeconds: 30000),
   ],
-  topActivities: [
+  topActivities: const [
     TopActivities(source: 'stories', items: [
       CountSlice(label: 'The Clever Hare', count: 62),
       CountSlice(label: 'Under the Mango Tree', count: 54),
@@ -44,10 +51,29 @@ const _sample = AdminOverview(
       CountSlice(label: 'Wash Your Hands', count: 49),
     ]),
   ],
+  completionsByDay: [
+    DayCounts(date: DateTime(2026, 7, 10), counts: const [
+      CountSlice(label: 'stories', count: 12),
+      CountSlice(label: 'math', count: 8),
+    ]),
+    DayCounts(date: DateTime(2026, 7, 12), counts: const [
+      CountSlice(label: 'stories', count: 20),
+      CountSlice(label: 'good_habits', count: 5),
+    ]),
+    DayCounts(date: DateTime(2026, 7, 14), counts: const [
+      CountSlice(label: 'sel', count: 9),
+    ]),
+  ],
+  childrenByAge: const [
+    AgeCount(age: 3, count: 420),
+    AgeCount(age: 4, count: 610),
+    AgeCount(age: 5, count: 540),
+    AgeCount(age: null, count: 50),
+  ],
 );
 
 void main() {
-  testWidgets('insights screen renders donuts, bars and stat tiles',
+  testWidgets('insights screen renders bars, dots, donut, meter and tiles',
       (tester) async {
     // Tall viewport so the lazy ListView builds every chart card.
     tester.view.physicalSize = const Size(1200, 2400);
@@ -63,17 +89,38 @@ void main() {
     expect(find.text('Institutes'), findsOneWidget);
     expect(find.text('Total plays'), findsOneWidget);
 
-    // Donut cards with prettified labels.
+    // One card per form: trend, feature bars, session dot plot, role donut,
+    // meter, age columns.
+    expect(find.text('Daily activity'), findsOneWidget);
     expect(find.text('Most used features'), findsOneWidget);
+    expect(find.text('Avg session length'), findsOneWidget);
     expect(find.text('Users by role'), findsOneWidget);
     expect(find.text('Account status'), findsOneWidget);
-    expect(find.text('Stories'), findsOneWidget);
-    expect(find.text('Institute Admins'), findsOneWidget);
-    expect(find.text('Active'), findsOneWidget);
+    expect(find.text('Children by age'), findsOneWidget);
 
-    // Sixth feature folds into "Other".
-    expect(find.text('Other'), findsOneWidget);
-    expect(find.text('Letter Practice'), findsNothing);
+    // Every feature appears in the bar chart, the dot plot, and (for sources
+    // with completions) the trend legend — no folding into "Other".
+    expect(find.text('Stories'), findsNWidgets(3));
+    expect(find.text('Letter Practice'), findsNWidgets(2));
+    expect(find.text('Other'), findsNothing);
+    expect(find.text('Institute Admins'), findsOneWidget);
+
+    // Trend legend carries sources absent from featureUsage (math, sel).
+    expect(find.text('Math'), findsOneWidget);
+    expect(find.text('SEL'), findsOneWidget);
+
+    // Age columns: value on the cap, ordered bucket labels, null bucket last.
+    expect(find.text('4 yrs'), findsOneWidget);
+    expect(find.text('610'), findsOneWidget);
+    expect(find.text('Not set'), findsOneWidget);
+
+    // Dot plot carries direct duration values: 90000s / 414 plays ≈ 3.6 min.
+    expect(find.text('3.6 min'), findsOneWidget);
+
+    // Active-rate meter: 1430 of 1620 children ≈ 88%, with legend rows.
+    expect(find.text('88%'), findsOneWidget);
+    expect(find.text('Active'), findsOneWidget);
+    expect(find.text('Inactive'), findsOneWidget);
 
     // Top-activity bar cards with direct value labels.
     expect(find.text('Top Stories'), findsOneWidget);
@@ -82,7 +129,12 @@ void main() {
     expect(find.text('62'), findsOneWidget);
   });
 
-  testWidgets('insights screen copes with an empty platform', (tester) async {
+  testWidgets('empty platform falls back to bannered sample data',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
     const empty = AdminOverview(
       institutes: 0,
       users: 0,
@@ -99,6 +151,33 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('No usage recorded yet'), findsOneWidget);
+    // The demo dataset renders, always with the sample banner.
+    expect(find.textContaining('Sample data'), findsOneWidget);
+    expect(find.text('Daily activity'), findsOneWidget);
+    expect(find.text('Most used features'), findsOneWidget);
+    expect(find.text('Children by age'), findsOneWidget);
+  });
+
+  testWidgets('error view offers a bannered sample-data preview',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(MaterialApp(
+      home: AdminInsightsScreen(service: _ThrowingAnalyticsService()),
+    ));
+    await tester.pumpAndSettle();
+
+    // The error stays honest and first-class…
+    expect(find.textContaining('Could not reach'), findsOneWidget);
+
+    // …but the charts are previewable behind an explicit opt-in.
+    await tester.tap(find.text('View sample data'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Sample data'), findsOneWidget);
+    expect(find.text('Institutes'), findsOneWidget);
+    expect(find.text('Daily activity'), findsOneWidget);
   });
 }
