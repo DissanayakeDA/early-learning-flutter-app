@@ -414,6 +414,30 @@ abstract class AppLocalizations {
   /// **'Toys Land is only available on Android devices.'**
   String get toysLandUnavailable;
 
+  /// No description provided for @tileArtWorldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Art World'**
+  String get tileArtWorldTitle;
+
+  /// No description provided for @tileArZooTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AR Zoo'**
+  String get tileArZooTitle;
+
+  /// No description provided for @tileFestiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Festive'**
+  String get tileFestiveTitle;
+
+  /// No description provided for @webExperienceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this activity. Please try again.'**
+  String get webExperienceUnavailable;
+
   /// No description provided for @dashboard.
   ///
   /// In en, this message translates to:

@@ -115,6 +115,15 @@ class AuthService {
     await prefs.remove(_tokenKey);
     await prefs.remove(_userKey);
     await prefs.remove(_activeChildKey);
+    // Screen-time settings (parent PIN, per-child limits and meters) belong to
+    // the account that set them. Left behind, the next sign-in inherits a PIN
+    // it never created and gets locked out on the first limit hit.
+    for (final key in prefs
+        .getKeys()
+        .where((k) => k.startsWith('screentime.'))
+        .toList()) {
+      await prefs.remove(key);
+    }
   }
 
   // ── Endpoints ────────────────────────────────────────────────────────────
@@ -289,7 +298,12 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    if (email.trim() == _demoEmail && password == _demoPassword) return true;
+    if (email.trim() == _demoEmail && password == _demoPassword) {
+      // Only the demo session itself may use the demo credentials — accepted
+      // unconditionally they'd be a published master key for every family's
+      // screen-time lock.
+      return await readToken() == _demoToken;
+    }
     try {
       await _post('/auth/login', {'email': email.trim(), 'password': password});
       return true;

@@ -19,6 +19,27 @@ class LockOverlay extends ConsumerStatefulWidget {
   ConsumerState<LockOverlay> createState() => _LockOverlayState();
 }
 
+/// Swallows the Android back button while the lock overlay is on screen.
+///
+/// [BackButtonListener] cannot be used for this: it requires a [Router]
+/// ancestor, and this app is a plain [MaterialApp] with a [Navigator] only —
+/// mounting one throws "Router operation requested with a context that does
+/// not include a Router" and replaces the lock UI with an error screen.
+///
+/// Must be registered in main() BEFORE runApp so it sits ahead of the
+/// [WidgetsApp] observer in the binding's observer list: back events reach it
+/// first, so while locked they are consumed before the navigator beneath the
+/// overlay can pop the child's current screen.
+class ScreenTimeBackBlocker with WidgetsBindingObserver {
+  ScreenTimeBackBlocker._();
+  static final ScreenTimeBackBlocker instance = ScreenTimeBackBlocker._();
+
+  bool _lockShown = false;
+
+  @override
+  Future<bool> didPopRoute() async => _lockShown;
+}
+
 enum _Mode { locked, forgot, newPin }
 
 const _ink = Color(0xFF0D5C49);
@@ -47,6 +68,7 @@ class _LockOverlayState extends ConsumerState<LockOverlay> {
   @override
   void initState() {
     super.initState();
+    ScreenTimeBackBlocker.instance._lockShown = true;
     final cached =
         ref.read(sharedPreferencesProvider).getString(AuthService.accountEmailPrefsKey);
     if (cached != null) _emailCtrl.text = cached;
@@ -54,6 +76,7 @@ class _LockOverlayState extends ConsumerState<LockOverlay> {
 
   @override
   void dispose() {
+    ScreenTimeBackBlocker.instance._lockShown = false;
     _emailCtrl.dispose();
     _passwordCtrl.dispose();
     super.dispose();
@@ -160,21 +183,18 @@ class _LockOverlayState extends ConsumerState<LockOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    // Consume the Android back button so it can't pop the activity hidden
-    // beneath this overlay while the app is locked.
-    return BackButtonListener(
-      onBackButtonPressed: () async => true,
-      child: Material(
-        color: const Color(0xFFFFF3D6),
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-              child: switch (_mode) {
-                _Mode.forgot => _buildForgot(),
-                _ => _buildPinView(),
-              },
-            ),
+    // The Android back button is consumed by [ScreenTimeBackBlocker] while
+    // this overlay is mounted, so it can't pop the activity hidden beneath.
+    return Material(
+      color: const Color(0xFFFFF3D6),
+      child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+            child: switch (_mode) {
+              _Mode.forgot => _buildForgot(),
+              _ => _buildPinView(),
+            },
           ),
         ),
       ),

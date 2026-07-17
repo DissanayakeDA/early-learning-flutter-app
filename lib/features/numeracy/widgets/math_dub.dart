@@ -286,10 +286,11 @@ class MathDub {
       : _isTamil ? _playTamil('very-good.mp3') : _play('flower-end.wav');
 
   /// Plays once counting is finished (all items tapped), before the child
-  /// picks an answer — same clip regardless of language, shared by the
-  /// flower and mango counting games.
+  /// picks an answer — shared by the flower and mango counting games.
+  /// Sinhala and Tamil share the same recorded clip; English uses TTS.
   static Future<void> countContinue() =>
-      _playFullPathAndWait('images/new/count-continue.mp4');
+      _isEnglish ? _tts('Great counting! Now tap the right number!')
+      : _playFullPathAndWait('images/new/count-continue.mp4');
 
   static Future<void> birdFeedIntro() {
     isQuizSpeaking.value = true;

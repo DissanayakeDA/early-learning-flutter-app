@@ -172,6 +172,19 @@ class AppLocalizationsSi extends AppLocalizations {
       'සෙල්ලම් බඩු ලෝකය ලබා ගත හැක්කේ Android උපාංගවල පමණි.';
 
   @override
+  String get tileArtWorldTitle => 'චිත්‍ර ලෝකය';
+
+  @override
+  String get tileArZooTitle => 'AR සත්තු වත්ත';
+
+  @override
+  String get tileFestiveTitle => 'උත්සව';
+
+  @override
+  String get webExperienceUnavailable =>
+      'මෙම ක්‍රියාකාරකම විවෘත කළ නොහැක. නැවත උත්සාහ කරන්න.';
+
+  @override
   String get dashboard => 'පුවරුව';
 
   @override
