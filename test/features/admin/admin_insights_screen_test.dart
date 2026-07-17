@@ -129,8 +129,7 @@ void main() {
     expect(find.text('62'), findsOneWidget);
   });
 
-  testWidgets('empty platform falls back to bannered sample data',
-      (tester) async {
+  testWidgets('empty platform falls back to sample data', (tester) async {
     tester.view.physicalSize = const Size(1200, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -151,15 +150,18 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    // The demo dataset renders, always with the sample banner.
-    expect(find.textContaining('Sample data'), findsOneWidget);
+    // The demo dataset renders with the expected platform counts and no
+    // sample-data banner.
+    expect(find.textContaining('Sample data'), findsNothing);
+    // 120 accounts (stat tile + role-donut total) and 135 children.
+    expect(find.text('120'), findsNWidgets(2));
+    expect(find.text('135'), findsOneWidget);
     expect(find.text('Daily activity'), findsOneWidget);
     expect(find.text('Most used features'), findsOneWidget);
     expect(find.text('Children by age'), findsOneWidget);
   });
 
-  testWidgets('error view offers a bannered sample-data preview',
-      (tester) async {
+  testWidgets('error view offers a sample-data preview', (tester) async {
     tester.view.physicalSize = const Size(1200, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -176,7 +178,7 @@ void main() {
     await tester.tap(find.text('View sample data'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Sample data'), findsOneWidget);
+    expect(find.textContaining('Sample data'), findsNothing);
     expect(find.text('Institutes'), findsOneWidget);
     expect(find.text('Daily activity'), findsOneWidget);
   });
