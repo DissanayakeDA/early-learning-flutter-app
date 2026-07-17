@@ -10,6 +10,7 @@ import '../auth/presentation/widgets/auth_card.dart';
 import '../auth/presentation/widgets/kid_button.dart';
 import '../chat/presentation/screens/chat_list_screen.dart';
 import '../teacher_dashboard/presentation/screens/student_analysis_screen.dart';
+import '../teacher_tasks/presentation/screens/teacher_tasks_screen.dart';
 import 'teacher_roster_screen.dart';
 import '../chat/data/services/chat_service.dart';
 import 'package:image_picker/image_picker.dart';
@@ -125,6 +126,14 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
     );
   }
 
+  void _openTasks() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => TeacherTasksScreen(authService: _authService),
+      ),
+    );
+  }
+
   Future<void> _logout() async {
     await _authService.logout();
     if (!mounted) return;
@@ -177,6 +186,10 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
         onAnalysis: () {
           Navigator.of(context).pop();
           _openAnalysis();
+        },
+        onTasks: () {
+          Navigator.of(context).pop();
+          _openTasks();
         },
         onRoster: () {
           Navigator.of(context).pop();
@@ -326,6 +339,14 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
         ),
         const SizedBox(height: 12),
         _ActionTile(
+          icon: Icons.checklist_rounded,
+          color: _T.primary,
+          title: tr(context, 'මගේ කාර්යයන්', ta: 'எனது பணிகள்', en: 'My tasks'),
+          subtitle: tr(context, 'සතිය, මාසය හෝ වසර අනුව බලන්න', ta: 'வாரம், மாதம் அல்லது ஆண்டு வாரியாகப் பார்க்கவும்', en: 'To-do list by week, month or year'),
+          onTap: _openTasks,
+        ),
+        const SizedBox(height: 12),
+        _ActionTile(
           icon: Icons.groups_2_rounded,
           color: _T.primary,
           title: tr(context, 'සිසු ලැයිස්තුව', ta: 'மாணவர் பட்டியல்', en: 'Student roster'),
@@ -397,6 +418,7 @@ class _SideNav extends StatelessWidget {
     required this.teacher,
     required this.onDashboard,
     required this.onAnalysis,
+    required this.onTasks,
     required this.onRoster,
     required this.onEditCapacity,
     required this.onLogout,
@@ -405,6 +427,7 @@ class _SideNav extends StatelessWidget {
   final Teacher? teacher;
   final VoidCallback onDashboard;
   final VoidCallback onAnalysis;
+  final VoidCallback onTasks;
   final VoidCallback onRoster;
   final VoidCallback onEditCapacity;
   final VoidCallback onLogout;
@@ -478,6 +501,11 @@ class _SideNav extends StatelessWidget {
             icon: Icons.insights_rounded,
             label: 'Student analysis',
             onTap: onAnalysis,
+          ),
+          _NavItem(
+            icon: Icons.checklist_rounded,
+            label: 'My tasks',
+            onTap: onTasks,
           ),
           _NavItem(
             icon: Icons.groups_2_rounded,

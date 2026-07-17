@@ -20,6 +20,8 @@ class AdminOverview {
     required this.activeWindowDays,
     required this.featureUsage,
     required this.topActivities,
+    this.completionsByDay = const [],
+    this.childrenByAge = const [],
   });
 
   final int institutes;
@@ -31,6 +33,13 @@ class AdminOverview {
   final int activeWindowDays;
   final List<FeatureUsage> featureUsage;
   final List<TopActivities> topActivities;
+
+  /// Daily activity-completion counts per feature source (the trend chart).
+  /// Sparse — days with no completions are absent; empty on older backends.
+  final List<DayCounts> completionsByDay;
+
+  /// Children grouped by age; null age = profiles without an age set.
+  final List<AgeCount> childrenByAge;
 
   factory AdminOverview.fromJson(Map<String, dynamic> json) {
     final totals = json['totals'] as Map<String, dynamic>? ?? const {};
@@ -57,8 +66,49 @@ class AdminOverview {
         for (final e in json['topActivities'] as List<dynamic>? ?? const [])
           TopActivities.fromJson(e as Map<String, dynamic>),
       ],
+      completionsByDay: [
+        for (final e in json['completionsByDay'] as List<dynamic>? ?? const [])
+          DayCounts.fromJson(e as Map<String, dynamic>),
+      ],
+      childrenByAge: [
+        for (final e in json['childrenByAge'] as List<dynamic>? ?? const [])
+          AgeCount(
+            age: ((e as Map<String, dynamic>)['age'] as num?)?.toInt(),
+            count: (e['count'] as num?)?.toInt() ?? 0,
+          ),
+      ],
     );
   }
+}
+
+/// One day of the completion trend: per-source counts for a calendar date.
+class DayCounts {
+  const DayCounts({required this.date, required this.counts});
+
+  final DateTime date;
+
+  /// Per-source completion counts; [CountSlice.label] holds the source key.
+  final List<CountSlice> counts;
+
+  factory DayCounts.fromJson(Map<String, dynamic> json) => DayCounts(
+        date: DateTime.tryParse(json['date'] as String? ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
+        counts: [
+          for (final e in json['counts'] as List<dynamic>? ?? const [])
+            CountSlice(
+              label: (e as Map<String, dynamic>)['source'] as String? ?? '?',
+              count: (e['count'] as num?)?.toInt() ?? 0,
+            ),
+        ],
+      );
+}
+
+/// One age bucket of the children distribution; null age = not set.
+class AgeCount {
+  const AgeCount({required this.age, required this.count});
+
+  final int? age;
+  final int count;
 }
 
 /// One labelled count — a donut slice.
