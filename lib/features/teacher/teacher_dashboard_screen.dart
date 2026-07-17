@@ -391,7 +391,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
         _ActionTile(
           icon: Icons.groups_2_rounded,
           color: _T.primary,
-          title: tr(context, 'සිසු ලැයිස්තුව', ta: 'மாணவர் பட்டியல்', en: 'Student roster'),
+          title: tr(context, 'සිසු ලැයිස්තුව', ta: 'மாணவர் பட்டியல்', en: 'Student list'),
           subtitle: tr(context, 'ඔබේ පන්ති ලැයිස්තුව බලන්න', ta: 'உங்கள் வகுப்புப் பட்டியலைப் பார்க்கவும்', en: 'View your class list'),
           onTap: _openRoster,
         ),
@@ -569,7 +569,7 @@ class _SideNav extends StatelessWidget {
                 ),
                 _NavItem(
                   icon: Icons.groups_2_rounded,
-                  label: 'Student roster',
+                  label: 'Student list',
                   onTap: onRoster,
                 ),
                 _NavItem(

@@ -158,7 +158,7 @@ class _InstituteAdminDashboardScreenState
           ),
           _NavEntry(
             icon: Icons.groups_2_rounded,
-            label: 'Student roster',
+            label: 'Student list',
             onTap: () {
               Navigator.of(context).pop();
               _openRoster();
@@ -307,7 +307,7 @@ class _InstituteAdminDashboardScreenState
         _ActionTile(
           icon: Icons.groups_2_rounded,
           color: _T.primary,
-          title: 'Student roster',
+          title: 'Student list',
           subtitle: 'සිසු ලැයිස්තුව — upload & view enrolment',
           onTap: _openRoster,
         ),
