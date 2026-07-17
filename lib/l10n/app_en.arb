@@ -66,6 +66,10 @@
   "tileFineMotorSubtitle": "Fingers • Lines • Patterns",
   "tileToysLandTitle": "Toys Land",
   "toysLandUnavailable": "Toys Land is only available on Android devices.",
+  "tileArtWorldTitle": "Art World",
+  "tileArZooTitle": "AR Zoo",
+  "tileFestiveTitle": "Festive",
+  "webExperienceUnavailable": "Could not open this activity. Please try again.",
 
   "dashboard": "Dashboard",
   "refresh": "Refresh",

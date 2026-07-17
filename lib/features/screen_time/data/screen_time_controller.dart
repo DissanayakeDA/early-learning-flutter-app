@@ -101,6 +101,10 @@ class ScreenTimeController extends StateNotifier<ScreenTimeState> {
 
   static const _pinHashKey = 'screentime.pinHash';
 
+  /// Email of the account that created the PIN. A stored PIN whose owner does
+  /// not match the signed-in account is stale (see [_dropForeignPin]).
+  static const _pinOwnerKey = 'screentime.pinOwner';
+
   String _enabledKey(String id) => 'screentime.enabled.$id';
   String _limitKey(String id) => 'screentime.limit.$id';
   String _usedKey(String id) => 'screentime.used.$id';
@@ -148,6 +152,8 @@ class ScreenTimeController extends StateNotifier<ScreenTimeState> {
 
   Future<void> setPin(String pin) async {
     await _prefs.setString(_pinHashKey, _hash(pin));
+    await _prefs.setString(_pinOwnerKey,
+        _prefs.getString(AuthService.accountEmailPrefsKey) ?? '');
     state = state.copyWith(hasPin: true, locked: _computeLocked(hasPin: true));
   }
 
@@ -158,8 +164,28 @@ class ScreenTimeController extends StateNotifier<ScreenTimeState> {
 
   Future<void> clearPin() async {
     await _prefs.remove(_pinHashKey);
+    await _prefs.remove(_pinOwnerKey);
     // No PIN ⇒ never locked.
     state = state.copyWith(hasPin: false, locked: false);
+  }
+
+  /// A PIN is only valid for the account that created it. One left behind by
+  /// an earlier session — a different account, or set before owner tagging
+  /// existed — would lock this family behind a PIN they never set, so it is
+  /// dropped together with every screen-time setting it governed.
+  void _dropForeignPin() {
+    if (!hasPin) return;
+    final owner = _prefs.getString(_pinOwnerKey);
+    final account = _prefs.getString(AuthService.accountEmailPrefsKey) ?? '';
+    if (owner == account) return;
+    for (final key in _prefs
+        .getKeys()
+        .where((k) =>
+            k.startsWith('screentime.') &&
+            k != AuthService.accountEmailPrefsKey)
+        .toList()) {
+      _prefs.remove(key);
+    }
   }
 
   // ── Active-child tracking & metering ───────────────────────────────────────
@@ -167,6 +193,7 @@ class ScreenTimeController extends StateNotifier<ScreenTimeState> {
   /// Re-reads the active child from prefs, rolls the daily counter over at
   /// midnight, and recomputes the lock. Call on startup and on app resume.
   void syncActiveChild() {
+    _dropForeignPin();
     final childId = _prefs.getString(AuthService.activeChildIdPrefsKey);
     if (childId == null) {
       state = ScreenTimeState.empty.copyWith(hasPin: hasPin);

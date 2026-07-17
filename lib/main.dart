@@ -11,6 +11,8 @@ import 'core/services/storage_service.dart';
 import 'core/content/content_flag_service.dart';
 import 'core/localization/language_controller.dart';
 import 'core/config/api_config.dart';
+import 'features/screen_time/presentation/lock_overlay.dart'
+    show ScreenTimeBackBlocker;
 import 'features/screen_time/presentation/screen_time_gate.dart';
 import 'features/theme_map/screens/theme_map_screen.dart';
 
@@ -28,6 +30,10 @@ final storageServiceProvider = Provider<StorageService>((ref) {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Registered before runApp so it precedes the WidgetsApp observer and can
+  // consume the Android back button while the screen-time lock is showing.
+  WidgetsBinding.instance.addObserver(ScreenTimeBackBlocker.instance);
 
   // Allow all AudioPlayer instances to play simultaneously without stealing
   // focus from each other (background music + voice-overs + game sounds).

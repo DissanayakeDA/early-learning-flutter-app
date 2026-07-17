@@ -171,6 +171,19 @@ class AppLocalizationsId extends AppLocalizations {
       'Dunia Mainan hanya tersedia di perangkat Android.';
 
   @override
+  String get tileArtWorldTitle => 'Dunia Seni';
+
+  @override
+  String get tileArZooTitle => 'Kebun Binatang AR';
+
+  @override
+  String get tileFestiveTitle => 'Festival';
+
+  @override
+  String get webExperienceUnavailable =>
+      'Tidak dapat membuka aktivitas ini. Silakan coba lagi.';
+
+  @override
   String get dashboard => 'Dashboard';
 
   @override
