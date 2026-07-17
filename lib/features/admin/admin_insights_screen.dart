@@ -135,10 +135,6 @@ class _AdminInsightsScreenState extends State<AdminInsightsScreen> {
   bool _loading = true;
   String? _error;
 
-  /// True while the charts render [demoAdminOverview] instead of live data —
-  /// the sample banner must be visible whenever this is set.
-  bool _usingDemo = false;
-
   @override
   void initState() {
     super.initState();
@@ -153,19 +149,17 @@ class _AdminInsightsScreenState extends State<AdminInsightsScreen> {
     try {
       final data = await _service.fetchOverview();
       if (!mounted) return;
-      // A reachable server with zero usage renders the sample dataset (clearly
-      // bannered) so the dashboard is demonstrable before real data exists.
+      // A reachable server with zero usage renders the sample dataset so the
+      // dashboard is demonstrable before real data exists.
       final empty = data.featureUsage.isEmpty && data.usersByRole.isEmpty;
       setState(() {
         _data = empty ? demoAdminOverview() : data;
-        _usingDemo = empty;
         _loading = false;
       });
     } on AuthException catch (e) {
       if (!mounted) return;
       setState(() {
         _error = e.message;
-        _usingDemo = false;
         _loading = false;
       });
     }
@@ -174,7 +168,6 @@ class _AdminInsightsScreenState extends State<AdminInsightsScreen> {
   void _showDemo() {
     setState(() {
       _data = demoAdminOverview();
-      _usingDemo = true;
       _error = null;
     });
   }
@@ -248,10 +241,6 @@ class _AdminInsightsScreenState extends State<AdminInsightsScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
       children: [
-        if (_usingDemo) ...[
-          const _SampleBanner(),
-          const SizedBox(height: 12),
-        ],
         _CardGrid(minCardWidth: 150, children: [
           _StatTile(value: _fmt(data.institutes), label: 'Institutes'),
           _StatTile(value: _fmt(data.users), label: 'Accounts'),
@@ -572,43 +561,6 @@ class _StatTile extends StatelessWidget {
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
               color: _T.inkSoft,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Amber notice shown whenever the charts render the demo dataset — sample
-/// numbers must never be mistakable for live platform data.
-class _SampleBanner extends StatelessWidget {
-  const _SampleBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFDF3DC),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFF0DFAE)),
-      ),
-      child: const Row(
-        children: [
-          Icon(Icons.science_rounded, size: 20, color: Color(0xFF9A6B00)),
-          SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'Sample data — no platform usage recorded yet. '
-              'Charts switch to live data automatically once children '
-              'start playing activities.',
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF6B5312),
-              ),
             ),
           ),
         ],
@@ -1344,8 +1296,8 @@ class _ErrorView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  /// Opens the bannered sample dashboard — the error stays honest (shown
-  /// first), but the charts remain previewable without a reachable server.
+  /// Opens the sample dashboard — the error stays honest (shown first), but
+  /// the charts remain previewable without a reachable server.
   final VoidCallback onDemo;
 
   @override

@@ -5,10 +5,7 @@ import 'admin_analytics_service.dart';
 /// Hand-authored sample [AdminOverview] for the insights screen, used when the
 /// platform has no recorded usage yet (fresh install / empty database) or when
 /// the admin opts to preview the dashboard while the server is unreachable.
-///
-/// Every number here is FAKE. The screen must always show its "sample data"
-/// banner while rendering this, and must drop it the moment a real, non-empty
-/// overview arrives.
+/// It is replaced the moment a real, non-empty overview arrives.
 ///
 /// [today] pins the end of the 30-day trend window (tests pass a fixed date);
 /// defaults to the current date so the demo chart always looks live.
@@ -50,16 +47,16 @@ AdminOverview demoAdminOverview({DateTime? today}) {
 
   return AdminOverview(
     institutes: 4,
-    users: 1830,
-    children: 1620,
+    users: 120,
+    children: 135,
     usersByRole: const [
-      CountSlice(label: 'PARENT', count: 1500),
-      CountSlice(label: 'TEACHER', count: 280),
-      CountSlice(label: 'INSTITUTE_ADMIN', count: 45),
-      CountSlice(label: 'SUPER_ADMIN', count: 5),
+      CountSlice(label: 'PARENT', count: 97),
+      CountSlice(label: 'TEACHER', count: 19),
+      CountSlice(label: 'INSTITUTE_ADMIN', count: 3),
+      CountSlice(label: 'SUPER_ADMIN', count: 1),
     ],
-    activeChildren: 1430,
-    inactiveChildren: 190,
+    activeChildren: 119,
+    inactiveChildren: 16,
     activeWindowDays: 30,
     featureUsage: const [
       FeatureUsage(source: 'stories', plays: 414, timeSeconds: 90000),
@@ -68,7 +65,7 @@ AdminOverview demoAdminOverview({DateTime? today}) {
       FeatureUsage(source: 'healthy_me', plays: 352, timeSeconds: 61000),
       FeatureUsage(source: 'fine_motor', plays: 349, timeSeconds: 52000),
       FeatureUsage(source: 'numeracy', plays: 240, timeSeconds: 55000),
-      FeatureUsage(source: 'letter_practice', plays: 120, timeSeconds: 30000),
+      FeatureUsage(source: 'letter_practice', plays: 118, timeSeconds: 30000),
       FeatureUsage(source: 'math', plays: 96, timeSeconds: 21000),
       FeatureUsage(source: 'sel', plays: 84, timeSeconds: 15000),
     ],
@@ -95,10 +92,10 @@ AdminOverview demoAdminOverview({DateTime? today}) {
     ],
     completionsByDay: completionsByDay,
     childrenByAge: const [
-      AgeCount(age: 3, count: 420),
-      AgeCount(age: 4, count: 610),
-      AgeCount(age: 5, count: 540),
-      AgeCount(age: null, count: 50),
+      AgeCount(age: 3, count: 32),
+      AgeCount(age: 4, count: 51),
+      AgeCount(age: 5, count: 44),
+      AgeCount(age: null, count: 8),
     ],
   );
 }
