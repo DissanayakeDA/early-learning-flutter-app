@@ -8,8 +8,11 @@ import '../auth/presentation/screens/auth_gate.dart';
 import '../auth/presentation/widgets/auth_background.dart';
 import '../auth/presentation/widgets/auth_card.dart';
 import '../auth/presentation/widgets/kid_button.dart';
+import '../attendance/presentation/screens/attendance_marking_screen.dart';
+import '../attendance/presentation/screens/student_insights_screen.dart';
 import '../chat/presentation/screens/chat_list_screen.dart';
 import '../teacher_dashboard/presentation/screens/student_analysis_screen.dart';
+import '../teacher_tasks/presentation/screens/teacher_tasks_screen.dart';
 import 'teacher_roster_screen.dart';
 import '../chat/data/services/chat_service.dart';
 import 'package:image_picker/image_picker.dart';
@@ -125,6 +128,30 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
     );
   }
 
+  void _openTasks() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => TeacherTasksScreen(authService: _authService),
+      ),
+    );
+  }
+
+  void _openAttendance() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AttendanceMarkingScreen(authService: _authService),
+      ),
+    );
+  }
+
+  void _openInsights() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => StudentInsightsScreen(authService: _authService),
+      ),
+    );
+  }
+
   Future<void> _logout() async {
     await _authService.logout();
     if (!mounted) return;
@@ -174,9 +201,21 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
       drawer: _SideNav(
         teacher: _teacher,
         onDashboard: () => Navigator.of(context).pop(),
+        onAttendance: () {
+          Navigator.of(context).pop();
+          _openAttendance();
+        },
+        onInsights: () {
+          Navigator.of(context).pop();
+          _openInsights();
+        },
         onAnalysis: () {
           Navigator.of(context).pop();
           _openAnalysis();
+        },
+        onTasks: () {
+          Navigator.of(context).pop();
+          _openTasks();
         },
         onRoster: () {
           Navigator.of(context).pop();
@@ -318,6 +357,22 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
         _SectionLabel(label: 'Quick actions', sinhala: 'ක්‍රියා', tamil: 'விரைவுச் செயல்கள்'),
         const SizedBox(height: 10),
         _ActionTile(
+          icon: Icons.fact_check_rounded,
+          color: _T.primary,
+          title: tr(context, 'පැමිණීම සලකුණු කරන්න', ta: 'வருகையைக் குறிக்கவும்', en: 'Mark attendance'),
+          subtitle: tr(context, 'අද දින පන්ති ලේඛනය', ta: 'இன்றைய வகுப்புப் பதிவேடு', en: "Today's class register"),
+          onTap: _openAttendance,
+        ),
+        const SizedBox(height: 12),
+        _ActionTile(
+          icon: Icons.query_stats_rounded,
+          color: _T.primary,
+          title: tr(context, 'සිසු තීක්ෂ්ණතා', ta: 'மாணவர் நுண்ணறிவு', en: 'Student insights'),
+          subtitle: tr(context, 'පැමිණීම් හා ක්‍රියාකාරකම් ප්‍රස්තාර', ta: 'வருகை மற்றும் செயல்பாட்டு வரைபடங்கள்', en: 'Attendance & activity graphs'),
+          onTap: _openInsights,
+        ),
+        const SizedBox(height: 12),
+        _ActionTile(
           icon: Icons.insights_rounded,
           color: _T.primary,
           title: tr(context, 'සිසු විශ්ලේෂණය', ta: 'மாணவர் பகுப்பாய்வு', en: 'Student analysis'),
@@ -326,9 +381,17 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
         ),
         const SizedBox(height: 12),
         _ActionTile(
+          icon: Icons.checklist_rounded,
+          color: _T.primary,
+          title: tr(context, 'මගේ කාර්යයන්', ta: 'எனது பணிகள்', en: 'My tasks'),
+          subtitle: tr(context, 'සතිය, මාසය හෝ වසර අනුව බලන්න', ta: 'வாரம், மாதம் அல்லது ஆண்டு வாரியாகப் பார்க்கவும்', en: 'To-do list by week, month or year'),
+          onTap: _openTasks,
+        ),
+        const SizedBox(height: 12),
+        _ActionTile(
           icon: Icons.groups_2_rounded,
           color: _T.primary,
-          title: tr(context, 'සිසු ලැයිස්තුව', ta: 'மாணவர் பட்டியல்', en: 'Student roster'),
+          title: tr(context, 'සිසු ලැයිස්තුව', ta: 'மாணவர் பட்டியல்', en: 'Student list'),
           subtitle: tr(context, 'ඔබේ පන්ති ලැයිස්තුව බලන්න', ta: 'உங்கள் வகுப்புப் பட்டியலைப் பார்க்கவும்', en: 'View your class list'),
           onTap: _openRoster,
         ),
@@ -396,7 +459,10 @@ class _SideNav extends StatelessWidget {
   const _SideNav({
     required this.teacher,
     required this.onDashboard,
+    required this.onAttendance,
+    required this.onInsights,
     required this.onAnalysis,
+    required this.onTasks,
     required this.onRoster,
     required this.onEditCapacity,
     required this.onLogout,
@@ -404,7 +470,10 @@ class _SideNav extends StatelessWidget {
 
   final Teacher? teacher;
   final VoidCallback onDashboard;
+  final VoidCallback onAttendance;
+  final VoidCallback onInsights;
   final VoidCallback onAnalysis;
+  final VoidCallback onTasks;
   final VoidCallback onRoster;
   final VoidCallback onEditCapacity;
   final VoidCallback onLogout;
@@ -468,28 +537,49 @@ class _SideNav extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          _NavItem(
-            icon: Icons.dashboard_rounded,
-            label: 'Dashboard',
-            selected: true,
-            onTap: onDashboard,
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                _NavItem(
+                  icon: Icons.dashboard_rounded,
+                  label: 'Dashboard',
+                  selected: true,
+                  onTap: onDashboard,
+                ),
+                _NavItem(
+                  icon: Icons.fact_check_rounded,
+                  label: 'Attendance',
+                  onTap: onAttendance,
+                ),
+                _NavItem(
+                  icon: Icons.query_stats_rounded,
+                  label: 'Student insights',
+                  onTap: onInsights,
+                ),
+                _NavItem(
+                  icon: Icons.insights_rounded,
+                  label: 'Student analysis',
+                  onTap: onAnalysis,
+                ),
+                _NavItem(
+                  icon: Icons.checklist_rounded,
+                  label: 'My tasks',
+                  onTap: onTasks,
+                ),
+                _NavItem(
+                  icon: Icons.groups_2_rounded,
+                  label: 'Student list',
+                  onTap: onRoster,
+                ),
+                _NavItem(
+                  icon: Icons.tune_rounded,
+                  label: 'Edit capacity',
+                  onTap: onEditCapacity,
+                ),
+              ],
+            ),
           ),
-          _NavItem(
-            icon: Icons.insights_rounded,
-            label: 'Student analysis',
-            onTap: onAnalysis,
-          ),
-          _NavItem(
-            icon: Icons.groups_2_rounded,
-            label: 'Student roster',
-            onTap: onRoster,
-          ),
-          _NavItem(
-            icon: Icons.tune_rounded,
-            label: 'Edit capacity',
-            onTap: onEditCapacity,
-          ),
-          const Spacer(),
           const Divider(height: 1, color: _T.line),
           _NavItem(
             icon: Icons.logout_rounded,

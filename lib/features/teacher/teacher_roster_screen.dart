@@ -94,7 +94,7 @@ class _TeacherRosterScreenState extends State<TeacherRosterScreen> {
         filename: file.name,
       );
       if (!mounted) return;
-      _snack('Roster updated • $count students imported');
+      _snack('Student list updated • $count students imported');
       await _load();
     } on AuthException catch (e) {
       _snack(e.message, error: true);
@@ -117,8 +117,8 @@ class _TeacherRosterScreenState extends State<TeacherRosterScreen> {
 
     try {
       final path = await FilePicker.saveFile(
-        dialogTitle: 'Save roster template',
-        fileName: 'student_roster_template.csv',
+        dialogTitle: 'Save student list template',
+        fileName: 'student_list_template.csv',
         type: FileType.custom,
         allowedExtensions: const ['csv'],
         bytes: bytes,
@@ -161,7 +161,7 @@ class _TeacherRosterScreenState extends State<TeacherRosterScreen> {
         scrolledUnderElevation: 1,
         surfaceTintColor: _T.surface,
         title: const Text(
-          'Student roster',
+          'Student list',
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
         ),
         actions: [
@@ -282,7 +282,7 @@ class _TeacherRosterScreenState extends State<TeacherRosterScreen> {
             const SizedBox(height: 12),
             Text(
               widget.readOnly
-                  ? 'No students on the roster yet.\nYour institute admin uploads it.'
+                  ? 'No students on the list yet.\nYour institute admin uploads it.'
                   : 'No students yet.\nUpload a spreadsheet to get started.',
               textAlign: TextAlign.center,
               style: const TextStyle(color: _T.inkSoft, fontSize: 13.5),
@@ -299,7 +299,7 @@ class _TeacherRosterScreenState extends State<TeacherRosterScreen> {
           child: Row(
             children: [
               const Text(
-                'On the roster',
+                'On the list',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
@@ -372,7 +372,7 @@ class _Header extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Student roster',
+                  'Student list',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.85),
                     fontSize: 13,
@@ -413,7 +413,7 @@ class _HelpCard extends StatelessWidget {
                   color: Color(0xFFB36A00), size: 20),
               const SizedBox(width: 8),
               Text(
-                readOnly ? 'About this roster' : 'Spreadsheet columns',
+                readOnly ? 'About this list' : 'Spreadsheet columns',
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   color: Color(0xFFB36A00),
@@ -424,13 +424,13 @@ class _HelpCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             readOnly
-                ? 'This roster is uploaded by your institute admin. Parents '
+                ? 'This student list is uploaded by your institute admin. Parents '
                     'verify their child with the student ID shown beside each '
                     'name.'
                 : 'student name, student ID, parent name, parent phone number, '
                     'email.\n'
                     'Tip: download the template below, fill it in, then upload '
-                    'it. Re-uploading replaces the whole roster. Parents verify '
+                    'it. Re-uploading replaces the whole list. Parents verify '
                     'their child with the student ID you assign here.',
             style: TextStyle(
               fontSize: 12.5,
