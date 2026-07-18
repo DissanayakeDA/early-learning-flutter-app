@@ -323,7 +323,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                         onToysLand: _openToysLand,
                         onArtWorld: () => _openWebExperience(
-                            'https://leafy-pie-9d3b31.netlify.app/'),
+                            'https://candid-basbousa-77b97e.netlify.app/'),
                         onArZoo: () => _open(
                           const ArZooScreen(),
                           landscape: false,
