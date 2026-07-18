@@ -176,7 +176,7 @@ class _MenuCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 220,
+        height: 236,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: colors,
@@ -208,7 +208,7 @@ class _MenuCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
               child: Row(
                 children: [
                   Expanded(
