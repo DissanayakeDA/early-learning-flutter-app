@@ -3164,6 +3164,9 @@ class _SteamChallengeState extends State<_SteamChallenge> {
   int _pageIndex = 0;
   late final List<_SteamPage> _pages;
 
+  /// Indices of puppet cards the child has already opened, so they keep a ⭐.
+  final Set<int> _seenPuppets = <int>{};
+
   @override
   void initState() {
     super.initState();
@@ -3194,6 +3197,17 @@ class _SteamChallengeState extends State<_SteamChallenge> {
         siAudioPath: step['siAudioPath'] as String?,
       ));
     }
+    // Optional gallery of hand-shadow puppets to copy (shadow puppet activity).
+    final puppets = widget.data['puppets'];
+    if (puppets is List && puppets.isNotEmpty) {
+      pages.add(_SteamPage(
+        type: 'puppets',
+        title: _Ui.puppetsTitle,
+        icon: '🖐️',
+        items: List<Map<String, dynamic>>.from(puppets),
+        siAudioPath: widget.data['puppetsSiAudio'] as String?,
+      ));
+    }
     final share = widget.data['share'];
     pages.add(_SteamPage(
       type: 'share',
@@ -3212,6 +3226,11 @@ class _SteamChallengeState extends State<_SteamChallenge> {
     final page = _pages[_pageIndex];
     if (page.type == 'materials') {
       _playMaterialsSequence(page);
+      return;
+    }
+    if (page.type == 'puppets') {
+      _ExplorerAudio.speak(_Ui.puppetsHint.current,
+          siAudioPath: page.siAudioPath);
       return;
     }
     _ExplorerAudio.speak(page.text, siAudioPath: page.siAudioPath);
@@ -3383,6 +3402,8 @@ class _SteamChallengeState extends State<_SteamChallenge> {
         return _buildMaterialsPage(page);
       case 'step':
         return _buildStepPage(page);
+      case 'puppets':
+        return _buildPuppetsPage(page);
       case 'share':
         return _buildSharePage(page);
       default:
@@ -3581,6 +3602,112 @@ class _SteamChallengeState extends State<_SteamChallenge> {
     );
   }
 
+  // ── Hand-shadow puppet gallery ─────────────────────────────────────────────
+  // A grid of "here's the hand shape, here's the shadow it makes" cards. Tapping
+  // one opens it big with the how-to line read aloud; cards already opened keep
+  // a ⭐ so a child can see which ones they've tried.
+
+  Widget _buildPuppetsPage(_SteamPage page) {
+    final items = page.items!;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth > 600;
+        return Container(
+          padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.white, widget.color.withValues(alpha: 0.06)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: widget.color.withValues(alpha: 0.15)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 12,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              Text(
+                '${page.icon ?? '🖐️'} ${_Ui.puppetsTitle.of(context)}',
+                textAlign: TextAlign.center,
+                style:
+                    const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                _Ui.puppetsHint.of(context),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: _darken(widget.color, 0.15),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: GridView.builder(
+                  padding: EdgeInsets.zero,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: isWide ? 3 : 2,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: isWide ? 1.15 : 1.0,
+                  ),
+                  itemCount: items.length,
+                  itemBuilder: (context, index) {
+                    final item = items[index];
+                    return _PuppetCard(
+                      name: _asText(item['name']),
+                      animalAsset: item['animalAsset'] as String?,
+                      imageAsset: item['imageAsset'] as String?,
+                      color: widget.color,
+                      seen: _seenPuppets.contains(index),
+                      onTap: () => _openPuppet(index, item),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _openPuppet(int index, Map<String, dynamic> item) async {
+    setState(() => _seenPuppets.add(index));
+    final name = _asText(item['name']);
+    final tip = _asText(item['tip']);
+    _ExplorerAudio.speak(
+      [name, tip].where((t) => t.isNotEmpty).join('. '),
+      siAudioPath: item['siAudioPath'] as String?,
+    );
+    await showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.62),
+      builder: (_) => _PuppetHowToDialog(
+        name: name,
+        tip: tip,
+        animalAsset: item['animalAsset'] as String?,
+        imageAsset: item['imageAsset'] as String?,
+        color: widget.color,
+        onReplay: () => _ExplorerAudio.speak(
+          [name, tip].where((t) => t.isNotEmpty).join('. '),
+          siAudioPath: item['siAudioPath'] as String?,
+        ),
+      ),
+    );
+    await _ExplorerAudio.stopAll();
+  }
+
+  String _asText(dynamic value) =>
+      value == null ? '' : (value is String ? value : value.current as String);
+
   Widget _buildSharePage(_SteamPage page) {
     return Center(
       child: Container(
@@ -3658,6 +3785,243 @@ class _SteamPage {
   final String? text;
   final String? imageAsset;
   final String? siAudioPath;
+}
+
+/// One hand-shadow puppet in the gallery grid: the photo of the hands and the
+/// shadow they cast, with the animal's name underneath.
+class _PuppetCard extends StatelessWidget {
+  const _PuppetCard({
+    required this.name,
+    required this.animalAsset,
+    required this.imageAsset,
+    required this.color,
+    required this.seen,
+    required this.onTap,
+  });
+
+  final String name;
+
+  /// Small picture of the animal itself (not the shadow), shown beside the
+  /// name so a child knows what the shadow is meant to be.
+  final String? animalAsset;
+  final String? imageAsset;
+  final Color color;
+  final bool seen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: seen ? color : color.withValues(alpha: 0.22),
+            width: seen ? 3 : 2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: color.withValues(alpha: 0.12),
+              blurRadius: 9,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: imageAsset == null
+                          ? Container(
+                              color: color.withValues(alpha: 0.1),
+                              child: Icon(Icons.back_hand_rounded,
+                                  color: color, size: 44),
+                            )
+                          : Image(
+                              image: AppAssets.image(imageAsset!),
+                              fit: BoxFit.cover,
+                            ),
+                    ),
+                  ),
+                  if (seen)
+                    Positioned(
+                      top: 5,
+                      right: 5,
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.92),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Text('⭐',
+                            style: TextStyle(fontSize: 14, height: 1)),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 7),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (animalAsset != null)
+                  Image(
+                    image: AppAssets.image(animalAsset!),
+                    width: 24,
+                    height: 24,
+                    fit: BoxFit.contain,
+                  ),
+                if (animalAsset != null) const SizedBox(width: 5),
+                Flexible(
+                  child: Text(
+                    name,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Full-size view of one puppet: the hand photo big enough to copy, plus the
+/// one-line how-to (also read aloud) and a replay button.
+class _PuppetHowToDialog extends StatelessWidget {
+  const _PuppetHowToDialog({
+    required this.name,
+    required this.tip,
+    required this.animalAsset,
+    required this.imageAsset,
+    required this.color,
+    required this.onReplay,
+  });
+
+  final String name;
+  final String tip;
+  final String? animalAsset;
+  final String? imageAsset;
+  final Color color;
+  final VoidCallback onReplay;
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+      child: SingleChildScrollView(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 440),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.white, color.withValues(alpha: 0.1)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: color.withValues(alpha: 0.35), width: 3),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: imageAsset == null
+                        ? Container(
+                            height: 160,
+                            color: color.withValues(alpha: 0.1),
+                            child: Icon(Icons.back_hand_rounded,
+                                color: color, size: 64),
+                          )
+                        : Image(
+                            image: AppAssets.image(imageAsset!),
+                            width: double.infinity,
+                            fit: BoxFit.contain,
+                          ),
+                  ),
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: GestureDetector(
+                      onTap: onReplay,
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(Icons.volume_up_rounded,
+                            color: color, size: 22),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (animalAsset != null)
+                    Image(
+                      image: AppAssets.image(animalAsset!),
+                      width: 40,
+                      height: 40,
+                      fit: BoxFit.contain,
+                    ),
+                  if (animalAsset != null) const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      name,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                tip,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 16),
+              _PrimaryButton(
+                color: color,
+                label: _Ui.ok.of(context),
+                enabled: true,
+                onTap: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _EcoMission extends StatefulWidget {
@@ -4774,6 +5138,13 @@ class _Ui {
       LocalizedText('පාවෙයි', ta: 'மிதக்கும்', en: 'Floats');
   static const sinkLabel = LocalizedText('ගිලෙයි', ta: 'மூழ்கும்', en: 'Sinks');
   static const prev = LocalizedText('ආපසු', ta: 'பின்', en: 'Back');
+  static const puppetsTitle = LocalizedText('සෙවන රූකඩ හදමු',
+      ta: 'நிழல் பொம்மைகள் செய்வோம்', en: 'Let\'s make shadow puppets');
+  static const puppetsHint = LocalizedText(
+    'රූකඩයක් තට්ටු කරලා හදන හැටි බලමු!',
+    ta: 'ஒரு பொம்மையை தட்டி எப்படி செய்வது என்று பார்ப்போம்!',
+    en: 'Tap a puppet to see how to make it!',
+  );
 
   static String stepLabel(int step, int total, BuildContext ctx) {
     final lang = Localizations.localeOf(ctx).languageCode;

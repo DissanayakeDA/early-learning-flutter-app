@@ -109,6 +109,7 @@ flutter:
     - assets/images/little_explorer/floating_sinking/
     - assets/images/little_explorer/light_shadow/day_night/
     - assets/images/little_explorer/light_shadow/shadow_puppet/
+    - assets/images/little_explorer/light_shadow/shadow_puppet/puppets/
     - assets/images/little_explorer/man_made/
     - assets/images/little_explorer/nature_detective/plant_needs/
     - assets/images/little_explorer/nature_detective/wild_or_domestic/
@@ -138,5 +139,6 @@ flutter:
     - assets/lottie/
     - assets/placeholders/
     - assets/videos/popups/sinhala/
+    - assets/videos/steam/
     - assets/videos/stories/
     - assets/videos/storybook/handwash_dirty_hands_storybook/

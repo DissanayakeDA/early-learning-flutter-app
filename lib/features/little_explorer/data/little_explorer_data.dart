@@ -354,16 +354,14 @@ final List<ExplorerZone> littleExplorerZones = [
               'options': [
                 {
                   'label': _t('හොඳයි', ta: 'நல்லது', en: 'Good'),
-                  'imageAsset':
-                      'assets/images/little_explorer/nature_detective/plant_needs/ac_2_want.png',
+                  'imageAsset': 'assets/images/little_explorer/steam/right.png',
                   'correct': true,
                   'siAudioPath': _siAudio('want.wav'),
                   'taAudioPath': _taAudio('43'),
                 },
                 {
                   'label': _t('ඕනෑ නෑ', ta: 'தேவையில்லை', en: 'Not needed'),
-                  'imageAsset':
-                      'assets/images/little_explorer/nature_detective/plant_needs/ac_2_don\'t_want.png',
+                  'imageAsset': 'assets/images/little_explorer/steam/wrong.png',
                   'correct': false,
                   'siAudioPath': _siAudio('not_need.wav'),
                   'taAudioPath': _taAudio('44'),
@@ -382,8 +380,7 @@ final List<ExplorerZone> littleExplorerZones = [
               'id': 'needs',
               'name': _t('පැළයට උදව් කරයි',
                   ta: 'செடிக்கு உதவும்', en: 'Helps the plant'),
-              'iconAsset':
-                  'assets/images/little_explorer/nature_detective/plant_needs/ac_2_want.png',
+              'iconAsset': 'assets/images/little_explorer/steam/right.png',
               'siAudioPath': _siAudio(
                   'nature_detective/plant_needs/plant_needs_category1.mp3'),
               'taAudioPath': _taAudio('45'),
@@ -391,8 +388,7 @@ final List<ExplorerZone> littleExplorerZones = [
             {
               'id': 'not_needs',
               'name': _t('ඕනෑ නැහැ', ta: 'தேவையில்லை', en: 'Not needed'),
-              'iconAsset':
-                  'assets/images/little_explorer/nature_detective/plant_needs/ac_2_don\'t_want.png',
+              'iconAsset': 'assets/images/little_explorer/steam/wrong.png',
               'siAudioPath': _siAudio(
                   'nature_detective/plant_needs/plant_needs_category2.mp3'),
               'taAudioPath': _taAudio('46'),
@@ -1681,6 +1677,67 @@ final List<ExplorerZone> littleExplorerZones = [
               'taAudioPath': _taAudio('158'),
             },
           ],
+          // Hand-shadow gallery: each card shows the hands and the shadow they
+          // make, so a child can copy the hand shape with an adult. Sinhala
+          // clips aren't recorded yet, so `si` shows the text silently while
+          // ta/en are narrated by TTS; drop a `siAudioPath` in when recorded.
+          'puppets': [
+            {
+              'name': _t('බල්ලා', ta: 'நாய்', en: 'Dog'),
+              'animalAsset': 'assets/images/little_explorer/steam/dog.png',
+              'tip': _t(
+                'අත් දෙක එකට තියන්න. මාපටැඟිලි දෙක උඩට - ඒවා බල්ලාගේ කන්!',
+                ta: 'இரண்டு கைகளையும் சேர்த்து வையுங்கள். கட்டைவிரல்களை மேலே தூக்குங்கள் — அவைதான் நாயின் காதுகள்!',
+                en: 'Put both hands together. Lift your two thumbs up — those are the dog\'s ears!',
+              ),
+              'imageAsset':
+                  'assets/images/little_explorer/light_shadow/shadow_puppet/puppets/dog_puppet.jpg',
+            },
+            {
+              'name': _t('කුරුල්ලා', ta: 'பறவை', en: 'Bird'),
+              'animalAsset': 'assets/images/little_explorer/steam/bird.png',
+              'tip': _t(
+                'මැණික්කටු දෙක හරස් කරන්න. දැන් අත් දෙක පියාපත් වගේ සෙමින් සලන්න!',
+                ta: 'மணிக்கட்டுகளை குறுக்காக வையுங்கள். இப்போது இரண்டு கைகளையும் இறக்கைகள் போல மெதுவாக அசையுங்கள்!',
+                en: 'Cross your wrists. Now wave both hands slowly like wings!',
+              ),
+              'imageAsset':
+                  'assets/images/little_explorer/light_shadow/shadow_puppet/puppets/bird_puppet.jpg',
+            },
+            {
+              'name': _t('ජිරාෆ්', ta: 'ஒட்டகச்சிவிங்கி', en: 'Giraffe'),
+              'animalAsset': 'assets/images/little_explorer/steam/giraffe.png',
+              'tip': _t(
+                'අත උඩට දිගු කරන්න. ඇඟිලි එකට තිබ්බාම දිග බෙල්ලක්, මාපටැඟිල්ල උඩට කනක්!',
+                ta: 'கையை மேலே நீட்டுங்கள். விரல்களை சேர்த்து வைத்தால் நீளமான கழுத்து, கட்டைவிரல் மேலே ஒரு காது!',
+                en: 'Stretch your arm up. Keep your fingers together for a long neck and your thumb up for an ear!',
+              ),
+              'imageAsset':
+                  'assets/images/little_explorer/light_shadow/shadow_puppet/puppets/giraff_puppet.jpg',
+            },
+            {
+              'name': _t('අලියා', ta: 'யானை', en: 'Elephant'),
+              'animalAsset': 'assets/images/little_explorer/steam/elephant.png',
+              'tip': _t(
+                'අත ඉදිරියට දිගු කරන්න. ඇඟිලි දෙක පහළට එල්ලෙන්න තිබ්බාම දිග හොඬක්!',
+                ta: 'கையை முன்னே நீட்டுங்கள். இரண்டு விரல்களை கீழே தொங்கவிட்டால் நீளமான தும்பிக்கை!',
+                en: 'Stretch your arm out in front. Let two fingers hang down for a long trunk!',
+              ),
+              'imageAsset':
+                  'assets/images/little_explorer/light_shadow/shadow_puppet/puppets/elephant_puppet.jpg',
+            },
+            {
+              'name': _t('ගොළුබෙල්ලා', ta: 'நத்தை', en: 'Snail'),
+              'animalAsset': 'assets/images/little_explorer/steam/snail.png',
+              'tip': _t(
+                'එක අතක් මිට මොළවලා කටුව හදන්න. අනෙක් අතේ ඇඟිලි දෙක උඩට - ඒවා අං!',
+                ta: 'ஒரு கையை முஷ்டியாக மூடுங்கள் — அதுதான் ஓடு. மற்ற கையின் இரண்டு விரல்களை மேலே காட்டுங்கள் — அவைதான் கொம்புகள்!',
+                en: 'Make a fist for the shell. Hold up two fingers on your other hand — those are the horns!',
+              ),
+              'imageAsset':
+                  'assets/images/little_explorer/light_shadow/shadow_puppet/puppets/snail_puppet.jpg',
+            },
+          ],
           'share': {
             'text': _t('මගේ සෙවන රූකඩය ගැන මම කියනවා.',
                 ta: 'என் நிழல் பொம்மை பற்றி நான் சொல்கிறேன்.',
@@ -2584,6 +2641,392 @@ final List<ExplorerZone> littleExplorerZones = [
                 en: 'I\'ll count the pieces I used to build my bridge.'),
             'siAudioPath': _siAudio('build_bridge_share.mp3'),
             'imageAsset': 'assets/images/little_explorer/steam/share.png',
+          },
+        },
+      ),
+
+      // ── 9.2 Build the tallest tower ─────────────────────────────────────
+      // Video-led challenges: the 10-second clip shows the whole activity, and
+      // the pages after it are picture-first (photo per step, emoji per
+      // material, emoji answer options) with only a very short line of text —
+      // 3-6 year olds follow the pictures and the narration, not the words.
+      // Sinhala voice-over clips are not recorded yet, so no `siAudioPath`
+      // keys here; see LITTLE_EXPLORER_DUBBING_SCRIPT.md for the lines to
+      // record and the filenames to drop in.
+      ExplorerActivity(
+        id: 'tallest_tower',
+        title: _t('උසම කුළුණ හදමු',
+            ta: 'உயரமான கோபுரம் கட்டுவோம்', en: 'Build the Tallest Tower'),
+        tileLabel: _t('කුළුණ', ta: 'கோபுரம்', en: 'Tower'),
+        description: _t('බ්ලොක් වලින් උස කුළුණක් හදමු.',
+            ta: 'பிளாக்குகளால் உயரமான கோபுரம் கட்டுவோம்.',
+            en: 'Let\'s build a tall tower with blocks.'),
+        iconAsset: 'assets/images/little_explorer/steam/tower_icon.jpg',
+        type: ExplorerActivityType.steamChallenge,
+        prompt: _t('කොච්චර උසට හදන්න පුළුවන්ද බලමු!',
+            ta: 'எவ்வளவு உயரமாக கட்ட முடியும் என்று பார்ப்போம்!',
+            en: 'Let\'s see how tall we can build!'),
+        learningArea: 'Environmental Exploration',
+        subArea: 'Inquiring Mind',
+        evidenceTypes: ['photo_evidence', 'measurement', 'teacher_observation'],
+        requiresAdult: false,
+        videoPaths: ['assets/videos/steam/build_the_tallest_tower.mp4'],
+        videoNarrationScripts: {
+          'ta': [
+            'பிளாக்குகள், குழாய்கள், கோப்பைகள்! எவ்வளவு உயரமான கோபுரம் கட்ட முடியும்? பெரியவை கீழே, சிறியவை மேலே. ஆடுகிறது... ஆனால் விழவில்லை! பலே!',
+          ],
+          'en': [
+            'Blocks, tubes and cups! How tall can we build? Big ones at the bottom, small ones on top. It wobbles… but it stays up! Hooray!',
+          ],
+        },
+        data: {
+          'completionSiAudio': _siAudio('ui_strings/challenge_complete.mp3'),
+          'videoQuestions': [
+            {
+              'question': _t('ලොකු බ්ලොක් තියන්නේ කොහෙද?',
+                  ta: 'பெரிய பிளாக்குகளை எங்கே வைப்பது?',
+                  en: 'Where do the big blocks go?'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/steam/tower_step_2.jpg',
+              'options': [
+                {
+                  'label': _t('යටින්', ta: 'கீழே', en: 'At the bottom'),
+                  'imageAsset': 'assets/images/little_explorer/steam/below.png',
+                  'correct': true,
+                },
+                {
+                  'label': _t('උඩින්', ta: 'மேலே', en: 'On top'),
+                  'imageAsset': 'assets/images/little_explorer/steam/up.png',
+                  'correct': false,
+                },
+              ],
+            },
+            {
+              'question': _t('කුළුණ වැටුණොත් අපි...',
+                  ta: 'கோபுரம் விழுந்தால் நாம்...',
+                  en: 'If the tower falls, we...'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/steam/failed_block.png',
+              'options': [
+                {
+                  'label': _t('නැවත හදමු',
+                      ta: 'மீண்டும் கட்டுவோம்', en: 'Build again'),
+                  'imageAsset':
+                      'assets/images/little_explorer/steam/rebuild.jpg',
+                  'correct': true,
+                },
+                {
+                  'label': _t('නවත්වමු', ta: 'நிறுத்துவோம்', en: 'Give up'),
+                  'imageAsset':
+                      'assets/images/little_explorer/steam/stop_build.jpg',
+                  'correct': false,
+                },
+              ],
+            },
+          ],
+          'materials': [
+            {
+              'text': _t('බ්ලොක්', ta: 'பிளாக்குகள்', en: 'Blocks'),
+              'imageAsset': 'assets/images/little_explorer/steam/blocks.png',
+            },
+            {
+              'text':
+                  _t('කඩදාසි රෝල්', ta: 'காகிதக் குழாய்கள்', en: 'Paper tubes'),
+              'imageAsset': 'assets/images/little_explorer/steam/tubes.jpg',
+            },
+            {
+              'text': _t('කෝප්ප', ta: 'கோப்பைகள்', en: 'Cups'),
+              'imageAsset': 'assets/images/little_explorer/steam/cups.jpg',
+            },
+          ],
+          'steps': [
+            {
+              'text': _t('හදන දේවල් එකතු කරන්න.',
+                  ta: 'பொருட்களை சேகரியுங்கள்.',
+                  en: 'Gather your building things.'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/tower_step_1.jpg',
+            },
+            {
+              'text': _t('ලොකු බ්ලොක් යටින් තියන්න.',
+                  ta: 'பெரிய பிளாக்குகளை கீழே வையுங்கள்.',
+                  en: 'Put the big blocks at the bottom.'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/tower_step_2.jpg',
+            },
+            {
+              'text': _t('එකක් උඩ එකක් තියන්න.',
+                  ta: 'ஒன்றின் மேல் ஒன்றாக வையுங்கள்.',
+                  en: 'Stack one on top of another.'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/tower_step_3.jpg',
+            },
+            {
+              'text': _t('වැටුණොත් නැවත හදන්න!',
+                  ta: 'விழுந்தால் மீண்டும் கட்டுங்கள்!',
+                  en: 'If it falls, build it again!'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/tower_step_4.jpg',
+            },
+          ],
+          'share': {
+            'text': _t('මගේ කුළුණේ කෑලි ගණන් කරමි.',
+                ta: 'என் கோபுரத்தின் துண்டுகளை எண்ணுவேன்.',
+                en: 'I\'ll count the pieces in my tower.'),
+            'imageAsset': 'assets/images/little_explorer/steam/tower_share.jpg',
+          },
+        },
+      ),
+
+      // ── 9.3 Colour mixing lab ───────────────────────────────────────────
+      ExplorerActivity(
+        id: 'colour_mixing',
+        title: _t('පාට මිශ්‍ර කරමු',
+            ta: 'வண்ணங்களை கலப்போம்', en: 'Colour Mixing Lab'),
+        tileLabel: _t('පාට', ta: 'வண்ணம்', en: 'Colours'),
+        description: _t('පාට දෙකක් මිශ්‍ර කරලා අලුත් පාටක් හදමු.',
+            ta: 'இரண்டு வண்ணங்களை கலந்து புதிய வண்ணம் செய்வோம்.',
+            en: 'Let\'s mix two colours and make a new one.'),
+        iconAsset: 'assets/images/little_explorer/steam/colour_icon.jpg',
+        type: ExplorerActivityType.steamChallenge,
+        prompt: _t('කහ සහ නිල් මිශ්‍ර කළොත් මොකද වෙන්නේ?',
+            ta: 'மஞ்சளும் நீலமும் கலந்தால் என்ன ஆகும்?',
+            en: 'What happens if we mix yellow and blue?'),
+        learningArea: 'Environmental Exploration',
+        subArea: 'Inquiring Mind',
+        evidenceTypes: [
+          'photo_evidence',
+          'creative_expression',
+          'teacher_observation'
+        ],
+        requiresAdult: true,
+        videoPaths: ['assets/videos/steam/colour_mixing_lab.mp4'],
+        videoNarrationScripts: {
+          'ta': [
+            'புதிய வண்ணம் ஒன்று செய்ய முடியுமா? முதலில் கொஞ்சம் மஞ்சள். பிறகு கொஞ்சம் நீலம். இப்போது நன்றாக கலப்போம். பாருங்கள்! பச்சை!',
+          ],
+          'en': [
+            'Can we make a new colour? First a little yellow. Then a little blue. Now let\'s mix and mix. Look! Green!',
+          ],
+        },
+        data: {
+          'completionSiAudio': _siAudio('ui_strings/challenge_complete.mp3'),
+          'videoQuestions': [
+            {
+              'question': _t('කහ සහ නිල් මිශ්‍ර කළොත්?',
+                  ta: 'மஞ்சளும் நீலமும் கலந்தால்?',
+                  en: 'Yellow mixed with blue makes?'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/steam/colour_step_2.jpg',
+              'options': [
+                {
+                  'label': _t('කොළ', ta: 'பச்சை', en: 'Green'),
+                  'imageAsset': 'assets/images/little_explorer/steam/green.png',
+                  'correct': true,
+                },
+                {
+                  'label': _t('රතු', ta: 'சிவப்பு', en: 'Red'),
+                  'imageAsset': 'assets/images/little_explorer/steam/red.png',
+                  'correct': false,
+                },
+              ],
+            },
+            {
+              'question': _t('පාට කලවම් කරන්නේ මොකෙන්ද?',
+                  ta: 'வண்ணங்களை எதனால் கலப்பது?',
+                  en: 'What do we mix the paint with?'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/steam/colour_step_3.jpg',
+              'options': [
+                {
+                  'label': _t('බුරුසුවෙන්', ta: 'தூரிகையால்', en: 'A brush'),
+                  'imageAsset': 'assets/images/little_explorer/steam/brush.png',
+                  'correct': true,
+                },
+                {
+                  'label': _t('අතින්', ta: 'கையால்', en: 'Our hands'),
+                  'imageAsset': 'assets/images/little_explorer/steam/hand.png',
+                  'correct': false,
+                },
+              ],
+            },
+          ],
+          'materials': [
+            {
+              'text': _t('කහ පාට', ta: 'மஞ்சள் வண்ணம்', en: 'Yellow paint'),
+              'imageAsset': 'assets/images/little_explorer/steam/yellow.png',
+            },
+            {
+              'text': _t('නිල් පාට', ta: 'நீல வண்ணம்', en: 'Blue paint'),
+              'imageAsset': 'assets/images/little_explorer/steam/blue.png',
+            },
+            {
+              'text': _t('බුරුසුව', ta: 'தூரிகை', en: 'A brush'),
+              'imageAsset': 'assets/images/little_explorer/steam/brush.png',
+            },
+            {
+              'text': _t('තැටියක්', ta: 'ஒரு தட்டு', en: 'A plate'),
+              'imageAsset': 'assets/images/little_explorer/steam/plate.png',
+            },
+          ],
+          'steps': [
+            {
+              'text': _t('කහ පාට ටිකක් දාන්න.',
+                  ta: 'கொஞ்சம் மஞ்சள் வையுங்கள்.',
+                  en: 'Put a little yellow paint.'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/colour_step_1.jpg',
+            },
+            {
+              'text': _t('නිල් පාට ටිකක් දාන්න.',
+                  ta: 'கொஞ்சம் நீலம் வையுங்கள்.',
+                  en: 'Put a little blue paint.'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/colour_step_2.jpg',
+            },
+            {
+              'text': _t('බුරුසුවෙන් කලවම් කරන්න.',
+                  ta: 'தூரிகையால் கலக்குங்கள்.', en: 'Mix it with the brush.'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/colour_step_3.jpg',
+            },
+            {
+              'text': _t('බලන්න! අලුත් පාටක්!',
+                  ta: 'பாருங்கள்! புதிய வண்ணம்!', en: 'Look! A new colour!'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/colour_step_4.jpg',
+            },
+          ],
+          'share': {
+            'text': _t('මම හැදූ අලුත් පාට කියන්නම්.',
+                ta: 'நான் செய்த புதிய வண்ணத்தை சொல்வேன்.',
+                en: 'I\'ll tell the new colour I made.'),
+            'imageAsset':
+                'assets/images/little_explorer/steam/colour_share.jpg',
+          },
+        },
+      ),
+
+      // ── 9.4 Ramp race ───────────────────────────────────────────────────
+      ExplorerActivity(
+        id: 'ramp_race',
+        title: _t('බෑවුම් රේස් එක', ta: 'சரிவு பந்தயம்', en: 'Ramp Race'),
+        tileLabel: _t('රේස්', ta: 'பந்தயம்', en: 'Race'),
+        description: _t('පොත් සහ කාඩ්බෝඩ් වලින් බෑවුමක් හදලා කාර් යවමු.',
+            ta: 'புத்தகங்களும் அட்டையும் கொண்டு சரிவு செய்து கார் விடுவோம்.',
+            en: 'Let\'s make a ramp with books and cardboard and race cars.'),
+        iconAsset: 'assets/images/little_explorer/steam/ramp_icon.jpg',
+        type: ExplorerActivityType.steamChallenge,
+        prompt: _t('කාර් එක බෑවුමෙන් පහළට යවමු!',
+            ta: 'காரை சரிவில் கீழே விடுவோம்!',
+            en: 'Let\'s send the car down the ramp!'),
+        learningArea: 'Environmental Exploration',
+        subArea: 'Inquiring Mind',
+        evidenceTypes: ['photo_evidence', 'measurement', 'teacher_observation'],
+        requiresAdult: false,
+        videoPaths: ['assets/videos/steam/ramp_race.mp4'],
+        videoNarrationScripts: {
+          'ta': [
+            'புத்தகங்களின் மேல் அட்டையை சாய்த்து வைப்போம் — ஒரு சரிவு! இப்போது காரை மேலே இருந்து விடுவோம். ஓடுகிறது! சரிவு உயரமானால் கார் வேகமாக ஓடும்!',
+          ],
+          'en': [
+            'Let\'s lean the cardboard on some books — a ramp! Now let the car go from the top. It rolls! The higher the ramp, the faster the car!',
+          ],
+        },
+        data: {
+          'completionSiAudio': _siAudio('ui_strings/challenge_complete.mp3'),
+          'videoQuestions': [
+            {
+              'question': _t('කාර් එක යන්නේ කොහාටද?',
+                  ta: 'கார் எங்கே செல்கிறது?',
+                  en: 'Which way does the car go?'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/steam/ramp_step_3.jpg',
+              'options': [
+                {
+                  'label': _t('පහළට', ta: 'கீழே', en: 'Down'),
+                  'imageAsset': 'assets/images/little_explorer/steam/below.png',
+                  'correct': true,
+                },
+                {
+                  'label': _t('උඩට', ta: 'மேலே', en: 'Up'),
+                  'imageAsset': 'assets/images/little_explorer/steam/up.png',
+                  'correct': false,
+                },
+              ],
+            },
+            {
+              'question': _t('බෑවුම උස වැඩි වුණොත් කාර් එක...',
+                  ta: 'சரிவு உயரமானால் கார்...',
+                  en: 'If the ramp is higher, the car...'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/steam/ramp_step_4.jpg',
+              'options': [
+                {
+                  'label':
+                      _t('වේගෙන් යයි', ta: 'வேகமாக ஓடும்', en: 'Goes faster'),
+                  'imageAsset':
+                      'assets/images/little_explorer/steam/faster.png',
+                  'correct': true,
+                },
+                {
+                  'label': _t('නවතී', ta: 'நின்றுவிடும்', en: 'Stops'),
+                  'imageAsset': 'assets/images/little_explorer/steam/stop.png',
+                  'correct': false,
+                },
+              ],
+            },
+          ],
+          'materials': [
+            {
+              'text': _t('පොත්', ta: 'புத்தகங்கள்', en: 'Books'),
+              'imageAsset': 'assets/images/little_explorer/steam/books.png',
+            },
+            {
+              'text': _t('කාඩ්බෝඩ්', ta: 'அட்டை', en: 'Cardboard'),
+              'imageAsset': 'assets/images/little_explorer/steam/cardboard.png',
+            },
+            {
+              'text':
+                  _t('සෙල්ලම් කාර්', ta: 'விளையாட்டு கார்கள்', en: 'Toy cars'),
+              'imageAsset': 'assets/images/little_explorer/steam/toy.png',
+            },
+          ],
+          'steps': [
+            {
+              'text': _t('පොත් ටිකක් ගොඩ ගසන්න.',
+                  ta: 'சில புத்தகங்களை அடுக்குங்கள்.',
+                  en: 'Stack up some books.'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/ramp_step_1.jpg',
+            },
+            {
+              'text': _t('කාඩ්බෝඩ් එක හේත්තු කරන්න.',
+                  ta: 'அட்டையை சாய்த்து வையுங்கள்.',
+                  en: 'Lean the cardboard on them.'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/ramp_step_2.jpg',
+            },
+            {
+              'text': _t('කාර් එක උඩින් අත් අරින්න.',
+                  ta: 'காரை மேலிருந்து விடுங்கள்.',
+                  en: 'Let the car go from the top.'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/ramp_step_3.jpg',
+            },
+            {
+              'text': _t('උස වැඩි කරලා නැවත බලන්න.',
+                  ta: 'இன்னும் உயரமாக்கி மீண்டும் பாருங்கள்.',
+                  en: 'Make it higher and try again.'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/ramp_step_4.jpg',
+            },
+          ],
+          'share': {
+            'text': _t('වේගෙන් ගියේ මොන කාර් එකද කියන්නම්.',
+                ta: 'எந்த கார் வேகமாக ஓடியது என்று சொல்வேன்.',
+                en: 'I\'ll tell which car went faster.'),
+            'imageAsset': 'assets/images/little_explorer/steam/ramp_share.jpg',
           },
         },
       ),

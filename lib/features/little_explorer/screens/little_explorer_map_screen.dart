@@ -20,15 +20,12 @@ const _kMapTitle = LocalizedText(
   en: 'Little Explorer',
 );
 
-/// These zones are visible as coming-soon content, but cannot be opened yet.
-/// Keeping the ids here makes the lock independent of their position in the
-/// grid, so reordering the map cannot accidentally unlock one of them.
-const _kLockedZoneIds = {
-  'made_world',
-  'community_helpers',
-  'eco_hero',
-  'steam_lab',
-};
+/// Zones that are visible as coming-soon content but cannot be opened yet —
+/// they show a padlock and ignore taps. Every zone is playable right now, so
+/// this is empty; add an id back here to hold a zone back again. Keeping the
+/// lock keyed by id makes it independent of tile position, so reordering the
+/// map can never accidentally unlock one of them.
+const _kLockedZoneIds = <String>{};
 
 /// Child-facing map order. Keep the source data order untouched because
 /// progress is keyed by stable zone/activity ids, not by tile position.

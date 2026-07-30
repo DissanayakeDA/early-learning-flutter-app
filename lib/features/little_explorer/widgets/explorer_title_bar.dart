@@ -63,6 +63,72 @@ class _ExplorerBackButtonState extends State<ExplorerBackButton> {
   }
 }
 
+/// Twin of [ExplorerBackButton] for the opposite corner: leaves a multi-screen
+/// activity in one tap instead of pressing back through every step.
+class ExplorerCloseButton extends StatefulWidget {
+  const ExplorerCloseButton(
+      {required this.color, required this.onTap, super.key});
+
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  State<ExplorerCloseButton> createState() => _ExplorerCloseButtonState();
+}
+
+class _ExplorerCloseButtonState extends State<ExplorerCloseButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTapCancel: () => setState(() => _pressed = false),
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          scale: _pressed ? 0.88 : 1.0,
+          duration: const Duration(milliseconds: 120),
+          curve: Curves.easeOut,
+          child: Container(
+            width: 44,
+            height: 44,
+            margin: const EdgeInsets.only(right: 12),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  _lighten(widget.color, 0.1),
+                  widget.color,
+                ],
+              ),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.5),
+                width: 2.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: widget.color.withValues(alpha: 0.45),
+                  blurRadius: 12,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.close_rounded,
+              color: Colors.white,
+              size: 22,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class ExplorerTitlePill extends StatefulWidget {
   const ExplorerTitlePill({
     required this.text,

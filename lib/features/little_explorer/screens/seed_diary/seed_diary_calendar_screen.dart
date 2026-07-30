@@ -106,6 +106,7 @@ class _SeedDiaryCalendarScreenState extends State<SeedDiaryCalendarScreen> {
     if (!mounted) return;
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
+        settings: kSeedDiaryRouteSettings,
         builder: (_) => SeedDiaryObservationScreen(
           activity: widget.activity,
           color: widget.color,
