@@ -364,6 +364,22 @@ row below is `[NEEDS RECORDING]`.*
 | `shadow_puppet_step_4` | ඔයාගේ සෙවන රූකඩයට නමක් දෙන්න. | Give your shadow puppet a name. | Step 4/4 | Playful, inviting |
 | `shadow_puppet_share` | මගේ සෙවන රූකඩය ගැන මම කියනවා. | I'll tell you about my shadow puppet. | Share/reflection line | Proud, cheerful |
 
+**Puppet gallery page** (after step 4) — a grid of hand-shadow photos; the child
+taps one and hears its name and how to make it. Each row below is one clip
+covering the animal name *and* its how-to line, in that order.
+
+| ID | Sinhala (record this) | English meaning | When it plays | Say it like |
+|----|------------------------|-----------------|---------------|-------------|
+| `shadow_puppet_puppets_hint` [NEEDS RECORDING] | රූකඩයක් තට්ටු කරලා හදන හැටි බලමු! | Let's tap a puppet and see how to make it! | Puppet gallery page opens | Inviting, playful |
+| `shadow_puppet_dog` [NEEDS RECORDING] | බල්ලා. අත් දෙක එකට තියන්න. මාපටැඟිලි දෙක උඩට - ඒවා බල්ලාගේ කන්! | Dog. Put both hands together. Two thumbs up — those are the dog's ears! | Child taps the dog card | Playful, guiding |
+| `shadow_puppet_bird` [NEEDS RECORDING] | කුරුල්ලා. මැණික්කටු දෙක හරස් කරන්න. දැන් අත් දෙක පියාපත් වගේ සෙමින් සලන්න! | Bird. Cross your wrists. Now wave both hands slowly like wings! | Child taps the bird card | Playful, guiding |
+| `shadow_puppet_giraffe` [NEEDS RECORDING] | ජිරාෆ්. අත උඩට දිගු කරන්න. ඇඟිලි එකට තිබ්බාම දිග බෙල්ලක්, මාපටැඟිල්ල උඩට කනක්! | Giraffe. Stretch your arm up. Fingers together make a long neck, thumb up makes an ear! | Child taps the giraffe card | Playful, guiding |
+| `shadow_puppet_elephant` [NEEDS RECORDING] | අලියා. අත ඉදිරියට දිගු කරන්න. ඇඟිලි දෙක පහළට එල්ලෙන්න තිබ්බාම දිග හොඬක්! | Elephant. Stretch your arm out in front. Two fingers hanging down make a long trunk! | Child taps the elephant card | Playful, guiding |
+| `shadow_puppet_snail` [NEEDS RECORDING] | ගොළුබෙල්ලා. එක අතක් මිට මොළවලා කටුව හදන්න. අනෙක් අතේ ඇඟිලි දෙක උඩට - ඒවා අං! | Snail. Make a fist for the shell. Two fingers up on the other hand — those are the horns! | Child taps the snail card | Playful, guiding |
+
+> Wire these in as `'puppetsSiAudio'` (the hint) and a `'siAudioPath'` on each
+> entry of the `'puppets'` list in `little_explorer_data.dart`.
+
 > `shadow_puppet_material_ins.mp3` (materials-intro audio) and
 > `ui_strings/challenge_complete.mp3` (generic STEAM completion cheer, shared
 > with the Build a Bridge challenge below) exist in the code with no literal
@@ -520,6 +536,101 @@ row below is `[NEEDS RECORDING]`.*
 | `build_bridge_step_4` | වැටුණොත් තවත් ශක්තිමත් කරලා නැවත බලන්න. | If it falls, make it stronger and try again. | Step 4/4 | Encouraging, resilient |
 | `build_bridge_share` | මගේ පාලම හදන්න භාවිත කළ කෑලි ගණන් කරමි. | I'll count how many pieces I used to build my bridge. | Share/reflection line | Proud, cheerful |
 
+### Activity 10.2 — උසම කුළුණ හදමු (Build the Tallest Tower) — `tallest_tower`
+
+Video-led challenge (`assets/videos/steam/build_the_tallest_tower.mp4`, 10 s).
+**Nothing in this activity is recorded yet** — every line below is new. The
+video's own soundtrack is music with English on-screen wording, so a Sinhala
+narration clip for the video itself is also needed.
+
+| ID | Sinhala (record this) | English meaning | When it plays | Say it like |
+|----|------------------------|-----------------|---------------|-------------|
+| `tallest_tower_video` [NEEDS RECORDING] | බ්ලොක්, රෝල්, කෝප්ප! කොච්චර උසට හදන්න පුළුවන්ද? ලොකු ඒවා යටින්, පොඩි ඒවා උඩින්. හෙල්ලෙනවා... ඒත් වැටුණේ නෑ! නියමයි! | Blocks, tubes and cups! How tall can we build? Big ones at the bottom, small ones on top. It wobbles… but it didn't fall! Wonderful! | Over the 10-second intro video | Excited, wondering |
+| `tallest_tower_title` [NEEDS RECORDING] | උසම කුළුණ හදමු | Let's build the tallest tower | Activity title | Playful, energetic |
+| `tallest_tower_description` [NEEDS RECORDING] | බ්ලොක් වලින් උස කුළුණක් හදමු. | Let's build a tall tower with blocks. | Activity description | Inviting |
+| `tallest_tower_prompt` [NEEDS RECORDING] | කොච්චර උසට හදන්න පුළුවන්ද බලමු! | Let's see how tall we can build! | Prompt, start of activity | Playful, curious |
+| `tallest_tower_quiz_q1` [NEEDS RECORDING] | ලොකු බ්ලොක් තියන්නේ කොහෙද? | Where do the big blocks go? | Video quiz, question 1 | Curious |
+| `tallest_tower_quiz_q1_bottom` [NEEDS RECORDING] | යටින් | At the bottom | Q1 option (correct) | Clear, cheerful |
+| `tallest_tower_quiz_q1_top` [NEEDS RECORDING] | උඩින් | On top | Q1 option (incorrect) | Clear |
+| `tallest_tower_quiz_q2` [NEEDS RECORDING] | කුළුණ වැටුණොත් අපි... | If the tower falls, we... | Video quiz, question 2 | Curious |
+| `tallest_tower_quiz_q2_again` [NEEDS RECORDING] | නැවත හදමු | Build it again | Q2 option (correct) | Encouraging |
+| `tallest_tower_quiz_q2_stop` [NEEDS RECORDING] | නවත්වමු | Give up | Q2 option (incorrect) | Clear |
+| `tallest_tower_material_blocks` [NEEDS RECORDING] | බ්ලොක් | Blocks | Materials list | Simple, friendly |
+| `tallest_tower_material_tubes` [NEEDS RECORDING] | කඩදාසි රෝල් | Paper tubes | Materials list | Simple, friendly |
+| `tallest_tower_material_cups` [NEEDS RECORDING] | කෝප්ප | Cups | Materials list | Simple, friendly |
+| `tallest_tower_step_1` [NEEDS RECORDING] | හදන දේවල් එකතු කරන්න. | Gather the things you'll build with. | Step 1/4 | Clear, inviting |
+| `tallest_tower_step_2` [NEEDS RECORDING] | ලොකු බ්ලොක් යටින් තියන්න. | Put the big blocks at the bottom. | Step 2/4 | Clear, guiding |
+| `tallest_tower_step_3` [NEEDS RECORDING] | එකක් උඩ එකක් තියන්න. | Stack one on top of another. | Step 3/4 | Gentle, careful |
+| `tallest_tower_step_4` [NEEDS RECORDING] | වැටුණොත් නැවත හදන්න! | If it falls, build it again! | Step 4/4 | Encouraging, resilient |
+| `tallest_tower_share` [NEEDS RECORDING] | මගේ කුළුණේ කෑලි ගණන් කරමි. | I'll count the pieces in my tower. | Share/reflection line | Proud, cheerful |
+
+### Activity 10.3 — පාට මිශ්‍ර කරමු (Colour Mixing Lab) — `colour_mixing`
+
+Video-led challenge (`assets/videos/steam/colour_mixing_lab.mp4`, 10 s).
+**Nothing in this activity is recorded yet.**
+
+| ID | Sinhala (record this) | English meaning | When it plays | Say it like |
+|----|------------------------|-----------------|---------------|-------------|
+| `colour_mixing_video` [NEEDS RECORDING] | අලුත් පාටක් හදන්න පුළුවන්ද? මුලින්ම කහ ටිකක්. ඊට පස්සේ නිල් ටිකක්. දැන් හොඳට කලවම් කරමු. බලන්න! කොළ පාට! | Can we make a new colour? First a little yellow. Then a little blue. Now let's mix it well. Look! Green! | Over the 10-second intro video | Wondering, delighted |
+| `colour_mixing_title` [NEEDS RECORDING] | පාට මිශ්‍ර කරමු | Let's mix colours | Activity title | Playful, curious |
+| `colour_mixing_description` [NEEDS RECORDING] | පාට දෙකක් මිශ්‍ර කරලා අලුත් පාටක් හදමු. | Let's mix two colours and make a new one. | Activity description | Inviting |
+| `colour_mixing_prompt` [NEEDS RECORDING] | කහ සහ නිල් මිශ්‍ර කළොත් මොකද වෙන්නේ? | What happens if we mix yellow and blue? | Prompt, start of activity | Genuinely curious |
+| `colour_mixing_quiz_q1` [NEEDS RECORDING] | කහ සහ නිල් මිශ්‍ර කළොත්? | Yellow mixed with blue makes? | Video quiz, question 1 | Curious |
+| `colour_mixing_quiz_q1_green` [NEEDS RECORDING] | කොළ | Green | Q1 option (correct) | Clear, cheerful |
+| `colour_mixing_quiz_q1_red` [NEEDS RECORDING] | රතු | Red | Q1 option (incorrect) | Clear |
+| `colour_mixing_quiz_q2` [NEEDS RECORDING] | පාට කලවම් කරන්නේ මොකෙන්ද? | What do we mix the paint with? | Video quiz, question 2 | Curious |
+| `colour_mixing_quiz_q2_brush` [NEEDS RECORDING] | බුරුසුවෙන් | With a brush | Q2 option (correct) | Clear, cheerful |
+| `colour_mixing_quiz_q2_hands` [NEEDS RECORDING] | අතින් | With our hands | Q2 option (incorrect) | Clear |
+| `colour_mixing_material_yellow` [NEEDS RECORDING] | කහ පාට | Yellow paint | Materials list | Simple, friendly |
+| `colour_mixing_material_blue` [NEEDS RECORDING] | නිල් පාට | Blue paint | Materials list | Simple, friendly |
+| `colour_mixing_material_brush` [NEEDS RECORDING] | බුරුසුව | A brush | Materials list | Simple, friendly |
+| `colour_mixing_material_plate` [NEEDS RECORDING] | තැටියක් | A plate | Materials list | Simple, friendly |
+| `colour_mixing_step_1` [NEEDS RECORDING] | කහ පාට ටිකක් දාන්න. | Put a little yellow paint. | Step 1/4 | Clear, gentle |
+| `colour_mixing_step_2` [NEEDS RECORDING] | නිල් පාට ටිකක් දාන්න. | Put a little blue paint. | Step 2/4 | Clear, gentle |
+| `colour_mixing_step_3` [NEEDS RECORDING] | බුරුසුවෙන් කලවම් කරන්න. | Mix it with the brush. | Step 3/4 | Encouraging |
+| `colour_mixing_step_4` [NEEDS RECORDING] | බලන්න! අලුත් පාටක්! | Look! A new colour! | Step 4/4 | Delighted, surprised |
+| `colour_mixing_share` [NEEDS RECORDING] | මම හැදූ අලුත් පාට කියන්නම්. | I'll tell you the new colour I made. | Share/reflection line | Proud, cheerful |
+
+### Activity 10.4 — බෑවුම් රේස් එක (Ramp Race) — `ramp_race`
+
+Video-led challenge (`assets/videos/steam/ramp_race.mp4`, 10 s).
+**Nothing in this activity is recorded yet.**
+
+| ID | Sinhala (record this) | English meaning | When it plays | Say it like |
+|----|------------------------|-----------------|---------------|-------------|
+| `ramp_race_video` [NEEDS RECORDING] | පොත් ගොඩක් උඩ කාඩ්බෝඩ් එකක් හේත්තු කරමු — බෑවුමක්! දැන් කාර් එක උඩින් අත් අරිමු. ගිහින්! බෑවුම උස වැඩි වුණාම කාර් එක වේගෙන් යනවා! | Let's lean a piece of cardboard on a stack of books — a ramp! Now let the car go from the top. Off it goes! When the ramp is higher, the car goes faster! | Over the 10-second intro video | Excited, playful |
+| `ramp_race_title` [NEEDS RECORDING] | බෑවුම් රේස් එක | The ramp race | Activity title | Energetic, playful |
+| `ramp_race_description` [NEEDS RECORDING] | පොත් සහ කාඩ්බෝඩ් වලින් බෑවුමක් හදලා කාර් යවමු. | Let's make a ramp with books and cardboard and send cars down. | Activity description | Inviting |
+| `ramp_race_prompt` [NEEDS RECORDING] | කාර් එක බෑවුමෙන් පහළට යවමු! | Let's send the car down the ramp! | Prompt, start of activity | Playful, energetic |
+| `ramp_race_quiz_q1` [NEEDS RECORDING] | කාර් එක යන්නේ කොහාටද? | Which way does the car go? | Video quiz, question 1 | Curious |
+| `ramp_race_quiz_q1_down` [NEEDS RECORDING] | පහළට | Down | Q1 option (correct) | Clear, cheerful |
+| `ramp_race_quiz_q1_up` [NEEDS RECORDING] | උඩට | Up | Q1 option (incorrect) | Clear |
+| `ramp_race_quiz_q2` [NEEDS RECORDING] | බෑවුම උස වැඩි වුණොත් කාර් එක... | If the ramp is higher, the car... | Video quiz, question 2 | Curious |
+| `ramp_race_quiz_q2_faster` [NEEDS RECORDING] | වේගෙන් යයි | Goes faster | Q2 option (correct) | Clear, excited |
+| `ramp_race_quiz_q2_stops` [NEEDS RECORDING] | නවතී | Stops | Q2 option (incorrect) | Clear |
+| `ramp_race_material_books` [NEEDS RECORDING] | පොත් | Books | Materials list | Simple, friendly |
+| `ramp_race_material_cardboard` [NEEDS RECORDING] | කාඩ්බෝඩ් | Cardboard | Materials list | Simple, friendly |
+| `ramp_race_material_cars` [NEEDS RECORDING] | සෙල්ලම් කාර් | Toy cars | Materials list | Simple, friendly |
+| `ramp_race_step_1` [NEEDS RECORDING] | පොත් ටිකක් ගොඩ ගසන්න. | Stack up some books. | Step 1/4 | Clear, guiding |
+| `ramp_race_step_2` [NEEDS RECORDING] | කාඩ්බෝඩ් එක හේත්තු කරන්න. | Lean the cardboard on them. | Step 2/4 | Clear, guiding |
+| `ramp_race_step_3` [NEEDS RECORDING] | කාර් එක උඩින් අත් අරින්න. | Let the car go from the top. | Step 3/4 | Playful, excited |
+| `ramp_race_step_4` [NEEDS RECORDING] | උස වැඩි කරලා නැවත බලන්න. | Make it higher and try again. | Step 4/4 | Curious, encouraging |
+| `ramp_race_share` [NEEDS RECORDING] | වේගෙන් ගියේ මොන කාර් එකද කියන්නම්. | I'll tell you which car went faster. | Share/reflection line | Proud, cheerful |
+
+> **How to wire these in** (`little_explorer_data.dart`, zone `steam_lab`):
+> the title/prompt clips go in `siIntroAudio` plus `'titleSiAudio'` /
+> `'promptSiAudio'`, the quiz clips in `'videoQuestionAudioPaths'` (question
+> first, then one entry per option), and the rest as a `'siAudioPath'` on each
+> material / step / share entry. The three activities deliberately carry **no**
+> `siAudioPath` keys today so Sinhala stays silent rather than stalling on files
+> that don't exist yet.
+>
+> The `*_video` rows are the exception: the player keeps a video's own audio
+> track for Sinhala (and mutes it for Tamil/English, which get TTS instead), so
+> a Sinhala video narration has to be **muxed into the mp4 itself**, replacing
+> the current music track — the same as every other Little Explorer video.
+> `voiceOverPaths` is only consulted for non-Sinhala languages.
+
 ---
 
 ## Recording checklist
@@ -543,5 +654,9 @@ row below is `[NEEDS RECORDING]`.*
       `assets/audio/little_explorer/sinhala/` (matching each ID's folder
       structure) and confirm the folder is registered in `pubspec.yaml`.
 
-*Total activities covered: 10 zones, 16 activities (including the two
+- [ ] The three video-led STEAM challenges (10.2–10.4) and the shadow-puppet
+      gallery are **fully unrecorded** — they show text and pictures only until
+      these clips land, so they are the highest-value batch to record next.
+
+*Total activities covered: 10 zones, 19 activities (including the two
 animal-exploration hotspot screens), plus the seed-diary flow screens' UI text.*

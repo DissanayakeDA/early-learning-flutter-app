@@ -329,7 +329,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           landscape: false,
                         ),
                         onFestive: () => _openWebExperience(
-                            'https://ar-poson.netlify.app/lantern2'),
+                            'https://smartbuds-poson.netlify.app/lantern2'),
                       ),
                     ),
                   ),

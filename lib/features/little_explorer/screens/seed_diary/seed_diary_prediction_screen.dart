@@ -174,6 +174,7 @@ class _SeedDiaryPredictionScreenState extends State<SeedDiaryPredictionScreen> {
             Navigator.of(context).pop();
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
+                settings: kSeedDiaryRouteSettings,
                 builder: (_) => SeedDiaryCalendarScreen(
                   activity: activity,
                   color: color,
@@ -184,6 +185,24 @@ class _SeedDiaryPredictionScreenState extends State<SeedDiaryPredictionScreen> {
           },
         ),
       ],
+    );
+  }
+
+  Widget _optionCard(Map<String, dynamic> option, Color color) {
+    final key = option['key'] as String;
+    final label = option['label'] as LocalizedText;
+    return SeedDiaryOptionCard(
+      label: label.of(context),
+      imageAsset: option['imageAsset'] as String?,
+      imageSize: 150,
+      selected: _selectedKey == key,
+      color: color,
+      onTap: () => setState(() => _selectedKey = key),
+      onReplayAudio: () => SeedDiaryAudio.speak(
+        siAudioPath: option['siAudioPath'] as String?,
+        taText: label.ta,
+        enText: label.en,
+      ),
     );
   }
 
@@ -203,6 +222,12 @@ class _SeedDiaryPredictionScreenState extends State<SeedDiaryPredictionScreen> {
           color: color,
           decoration: '🔮',
         ),
+        actions: [
+          ExplorerCloseButton(
+            color: color,
+            onTap: () => closeSeedDiaryFlow(context),
+          ),
+        ],
       ),
       body: ExplorerBackground(
         child: SafeArea(
@@ -224,31 +249,28 @@ class _SeedDiaryPredictionScreenState extends State<SeedDiaryPredictionScreen> {
                   ),
                 ),
                 const SizedBox(height: 22),
-                Row(
-                  children: _options.map((option) {
-                    final key = option['key'] as String;
-                    final label =
-                        (option['label'] as LocalizedText).of(context);
-                    return Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: SeedDiaryOptionCard(
-                          label: label,
-                          imageAsset: option['imageAsset'] as String?,
-                          selected: _selectedKey == key,
-                          color: color,
-                          onTap: () => setState(() => _selectedKey = key),
-                          onReplayAudio: () => SeedDiaryAudio.speak(
-                            siAudioPath: option['siAudioPath'] as String?,
-                            taText: (option['label'] as LocalizedText).ta,
-                            enText: (option['label'] as LocalizedText).en,
+                // Two big cards per row, with a leftover one centred on the
+                // next row — three squeezed side by side left the pictures
+                // and labels too small for a child to read at a glance.
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    const gap = 14.0;
+                    final tileWidth = (constraints.maxWidth - gap) / 2;
+                    return Wrap(
+                      spacing: gap,
+                      runSpacing: gap,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        for (final option in _options)
+                          SizedBox(
+                            width: tileWidth,
+                            child: _optionCard(option, color),
                           ),
-                        ),
-                      ),
+                      ],
                     );
-                  }).toList(),
+                  },
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 18),
                 _PlantPhotoPicker(
                   color: color,
                   photo: _plantPhoto,

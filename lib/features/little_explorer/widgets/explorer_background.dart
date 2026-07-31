@@ -13,8 +13,8 @@ class ExplorerBackground extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image(image: AppAssets.image(
-          'assets/images/background/main_bg.jpg'),
+        Image(
+          image: AppAssets.image('assets/images/background/main_bg.jpg'),
           fit: BoxFit.cover,
           alignment: Alignment.topCenter,
         ),

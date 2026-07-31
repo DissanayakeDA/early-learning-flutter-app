@@ -50,7 +50,8 @@ class _ExplorerStarsBadgeState extends State<ExplorerStarsBadge>
             border: Border.all(color: const Color(0xFFFFD54F), width: 2),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFFD700).withValues(alpha: 0.25 + 0.2 * t),
+                color:
+                    const Color(0xFFFFD700).withValues(alpha: 0.25 + 0.2 * t),
                 blurRadius: 10 + 6 * t,
                 spreadRadius: 1 * t,
               ),

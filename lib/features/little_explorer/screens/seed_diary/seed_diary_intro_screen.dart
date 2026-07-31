@@ -79,6 +79,7 @@ class _SeedDiaryIntroScreenState extends State<SeedDiaryIntroScreen> {
       if (observations.isNotEmpty) {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
+            settings: kSeedDiaryRouteSettings,
             builder: (_) => SeedDiaryCalendarScreen(
               activity: widget.activity,
               color: widget.color,
@@ -156,6 +157,7 @@ class _IntroContent extends StatelessWidget {
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
+                  settings: kSeedDiaryRouteSettings,
                   builder: (_) => SeedDiaryInstructionScreen(
                     activity: activity,
                     color: color,

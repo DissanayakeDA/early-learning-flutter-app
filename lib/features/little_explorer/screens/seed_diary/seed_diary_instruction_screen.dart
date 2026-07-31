@@ -106,6 +106,12 @@ class _SeedDiaryInstructionScreenState
           color: color,
           decoration: '🪴',
         ),
+        actions: [
+          ExplorerCloseButton(
+            color: color,
+            onTap: () => closeSeedDiaryFlow(context),
+          ),
+        ],
       ),
       body: ExplorerBackground(
         child: SafeArea(
@@ -183,6 +189,7 @@ class _SeedDiaryInstructionScreenState
                     if (isLast) {
                       Navigator.of(context).push(
                         MaterialPageRoute(
+                          settings: kSeedDiaryRouteSettings,
                           builder: (_) => SeedDiaryPredictionScreen(
                             activity: widget.activity,
                             color: color,

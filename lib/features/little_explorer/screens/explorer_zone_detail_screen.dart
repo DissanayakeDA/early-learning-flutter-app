@@ -13,6 +13,7 @@ import '../models/explorer_zone.dart';
 import '../widgets/explorer_background.dart';
 import '../widgets/explorer_stars_badge.dart';
 import '../widgets/explorer_title_bar.dart';
+import '../widgets/seed_diary/seed_diary_ui_kit.dart';
 import 'explorer_activity_player_screen.dart';
 import 'seed_diary/seed_diary_intro_screen.dart';
 
@@ -32,6 +33,25 @@ Widget _activityScreenFor(
     color: color,
     activityIndex: activityIndex,
     totalActivities: totalActivities,
+  );
+}
+
+/// Route for an activity tile. The seed diary's screens are tagged so its
+/// close button can pop the whole flow back to this list in one tap.
+MaterialPageRoute<void> _activityRouteFor(
+  ExplorerActivity activity,
+  Color color,
+  int activityIndex,
+  int totalActivities,
+) {
+  return MaterialPageRoute<void>(
+    settings: activity.id == 'seed_diary' ? kSeedDiaryRouteSettings : null,
+    builder: (_) => _activityScreenFor(
+      activity,
+      color,
+      activityIndex,
+      totalActivities,
+    ),
   );
 }
 
@@ -102,7 +122,8 @@ class _ExplorerZoneDetailScreenState extends State<ExplorerZoneDetailScreen> {
       if (!mounted) return;
       try {
         await _zoneAudioPlayer.stop();
-        await _zoneAudioPlayer.play(AppAssets.audioSource(_toAssetSource(path)));
+        await _zoneAudioPlayer
+            .play(AppAssets.audioSource(_toAssetSource(path)));
         await _zoneAudioPlayer.onPlayerComplete.first;
       } catch (_) {}
     }
@@ -275,8 +296,8 @@ class _ZoneBannerState extends State<_ZoneBanner>
                   ),
                   child: widget.zone.imageAsset != null
                       ? ClipOval(
-                          child: Image(image: AppAssets.image(
-                            widget.zone.imageAsset!),
+                          child: Image(
+                            image: AppAssets.image(widget.zone.imageAsset!),
                             width: 60,
                             height: 60,
                             fit: BoxFit.cover,
@@ -543,13 +564,11 @@ class _AnimalCardState extends State<_AnimalCard> {
         await widget.onActivityOpen();
         if (!context.mounted) return;
         await Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => _activityScreenFor(
-              widget.activity,
-              color,
-              widget.activityIndex,
-              widget.totalActivities,
-            ),
+          _activityRouteFor(
+            widget.activity,
+            color,
+            widget.activityIndex,
+            widget.totalActivities,
           ),
         );
         widget.onDone();
@@ -675,8 +694,8 @@ class _AnimalCardState extends State<_AnimalCard> {
                                         color: Colors.white, width: 2.5),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: Colors.green
-                                            .withValues(alpha: 0.3),
+                                        color:
+                                            Colors.green.withValues(alpha: 0.3),
                                         blurRadius: 6,
                                       ),
                                     ],
@@ -794,8 +813,8 @@ class _ActivityCardState extends State<_ActivityCard>
     // The full title is often a whole question/sentence — too much for a
     // small child to read at a glance, so the tile shows a short caption
     // instead (falling back to the title until one has been added).
-    final label =
-        widget.activity.tileLabel?.of(context) ?? widget.activity.title.of(context);
+    final label = widget.activity.tileLabel?.of(context) ??
+        widget.activity.title.of(context);
 
     return AnimatedBuilder(
       animation: _enter,
@@ -820,13 +839,11 @@ class _ActivityCardState extends State<_ActivityCard>
           await widget.onActivityOpen();
           if (!context.mounted) return;
           await Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => _activityScreenFor(
-                widget.activity,
-                widget.zoneColor,
-                widget.activityIndex,
-                widget.totalActivities,
-              ),
+            _activityRouteFor(
+              widget.activity,
+              widget.zoneColor,
+              widget.activityIndex,
+              widget.totalActivities,
             ),
           );
           widget.onDone();
@@ -902,13 +919,14 @@ class _ActivityCardState extends State<_ActivityCard>
                                     ),
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: Colors.white.withValues(alpha: 0.5),
+                                      color:
+                                          Colors.white.withValues(alpha: 0.5),
                                       width: 2,
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color:
-                                            Colors.black.withValues(alpha: 0.18),
+                                        color: Colors.black
+                                            .withValues(alpha: 0.18),
                                         blurRadius: 10,
                                         offset: const Offset(0, 3),
                                       ),

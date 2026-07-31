@@ -13,6 +13,23 @@ import '../../../../core/widgets/tap_hint_arrow.dart';
 /// `explorer_activity_player_screen.dart` since those are file-private and
 /// this feature spans several new files.
 
+/// Route name carried by every screen of the seed-diary flow (intro →
+/// instruction → prediction, and calendar → observation). The screens are
+/// pushed one on top of another, so leaving used to mean pressing back once
+/// per step; tagging them lets the close button drop the whole flow at once.
+const String kSeedDiaryRouteName = 'seed_diary_flow';
+
+/// [MaterialPageRoute] settings that mark a route as part of the flow.
+const RouteSettings kSeedDiaryRouteSettings =
+    RouteSettings(name: kSeedDiaryRouteName);
+
+/// Pops every seed-diary screen off the stack, landing back on whatever
+/// opened the diary (normally the zone's activity list).
+void closeSeedDiaryFlow(BuildContext context) {
+  Navigator.of(context)
+      .popUntil((route) => route.settings.name != kSeedDiaryRouteName);
+}
+
 /// Plays a recorded Sinhala audio asset, or speaks Tamil/English via
 /// on-device TTS — the minimal subset the seed-diary screens need (no
 /// beep/sequence machinery, unlike the full activity player).
