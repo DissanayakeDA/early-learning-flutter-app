@@ -9,7 +9,6 @@ import '../../../core/constants/app_strings_si.dart';
 import '../../../core/constants/asset_paths.dart';
 import '../../../core/localization/app_localizer.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../../../core/assets/app_assets.dart';
 import '../../../domain/entities/models.dart';
 import '../../widgets/activity_scaffold.dart';
 import '../../widgets/blinking_button.dart';
@@ -141,8 +140,8 @@ class _DrawingBookScreenState extends State<DrawingBookScreen>
                               padding: const EdgeInsets.all(28),
                               child: Opacity(
                                 opacity: 0.12,
-                                child: Image(
-                                  image: AppAssets.image(_drawingHintAsset!),
+                                child: Image.asset(
+                                  _drawingHintAsset!,
                                   fit: BoxFit.contain,
                                   errorBuilder: (_, __, ___) {
                                     return const SizedBox.shrink();

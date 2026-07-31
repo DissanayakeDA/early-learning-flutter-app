@@ -1,6 +1,7 @@
 import 'dart:convert';
 
-import '../../../../../../core/assets/app_assets.dart';
+import 'package:flutter/services.dart';
+
 import '../models/sinhala_letter_model.dart';
 
 class LetterLoaderService {
@@ -9,7 +10,7 @@ class LetterLoaderService {
   static const String assetPath = 'assets/letters/sinhala_letters.json';
 
   Future<List<SinhalaLetterModel>> loadLetters() async {
-    final jsonString = await AppAssets.loadString(assetPath);
+    final jsonString = await rootBundle.loadString(assetPath);
     final decoded = jsonDecode(jsonString);
 
     final List<dynamic> rawLetters;

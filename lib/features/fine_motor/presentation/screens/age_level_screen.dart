@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/asset_paths.dart';
 import '../../core/theme/app_colors.dart';
-import '../../../../core/assets/app_assets.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../domain/entities/enums.dart';
 import '../widgets/app_background.dart';
 import '../widgets/blinking_button.dart';
-import 'home_meadow_screen.dart';
 
 class AgeLevelScreen extends StatelessWidget {
   const AgeLevelScreen({super.key});
@@ -26,8 +24,8 @@ class AgeLevelScreen extends StatelessWidget {
 
                 const SizedBox(height: 12),
 
-                Image(
-                  image: AppAssets.image(Assets.panda),
+                Image.asset(
+                  Assets.panda,
                   height: 112,
                 ),
 
@@ -66,6 +64,18 @@ class _TopButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
+        _CircleButton(
+          icon: Icons.translate_rounded,
+          color: AppColors.berry,
+          onTap: () async {
+            await ProgressRepository.instance.clearLanguageAndAge();
+
+            if (context.mounted && Navigator.of(context).canPop()) {
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            }
+          },
+        ),
+
         const Spacer(),
 
         Container(
@@ -133,12 +143,8 @@ class _AgeCard extends StatelessWidget {
             onTap: () async {
               await ProgressRepository.instance.setAgeBand(ageBand);
 
-              if (context.mounted) {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const HomeMeadowScreen(),
-                  ),
-                );
+              if (context.mounted && Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
               }
             },
             child: Container(
@@ -232,3 +238,39 @@ class _AgeCard extends StatelessWidget {
   }
 }
 
+class _CircleButton extends StatelessWidget {
+  const _CircleButton({
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlinkingButton(
+      child: Material(
+        color: color,
+        shape: const CircleBorder(),
+        elevation: 5,
+        shadowColor: color.withOpacity(0.35),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: 50,
+            height: 50,
+            child: Icon(
+              icon,
+              color: Colors.white,
+              size: 26,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

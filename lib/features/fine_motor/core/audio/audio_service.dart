@@ -1,32 +1,13 @@
-import '../../domain/entities/enums.dart';
-
 import 'package:flutter_tts/flutter_tts.dart';
 
-/// App voice prompts are intentionally disabled.
+import '../../domain/entities/enums.dart';
+
+/// Central app voice service.
 ///
-/// The Sinhala demo videos already contain their own recorded voice.
-/// Keeping this service as a safe no-op prevents any extra TTS/app voice
-/// from playing over the video audio, without changing the rest of the app.
-// class AudioService {
-//   AudioService._();
-//   static final AudioService instance = AudioService._();
-
-//   bool _enabled = false;
-
-//   bool get enabled => _enabled;
-//   set enabled(bool v) => _enabled = false;
-
-//   Future<void> init() async {}
-
-//   Future<void> setAppLanguage(AppLanguage language) async {}
-
-//   /// Intentionally silent. Video audio still plays through [video_player].
-//   Future<void> say(String text) async {}
-
-//   Future<void> stop() async {}
-// }
-
-
+/// Sinhala and Tamil demo videos already contain recorded narration, so TTS is
+/// kept silent for those languages to avoid double audio. English demo videos
+/// do not contain recorded English narration, therefore English mode uses the
+/// device Flutter TTS voice as a safe fallback.
 class AudioService {
   AudioService._();
   static final AudioService instance = AudioService._();
@@ -164,4 +145,3 @@ class AudioService {
     await _tts.stop();
   }
 }
-
