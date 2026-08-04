@@ -90,7 +90,11 @@ const _kFill = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class BuildShapeHouseScene extends StatefulWidget {
-  const BuildShapeHouseScene({super.key});
+  const BuildShapeHouseScene({super.key, this.onWrongAttempt});
+
+  /// Reports a wrong answer up to the level list so it can be logged against
+  /// the child's progress (drives the parent "struggling" flag).
+  final VoidCallback? onWrongAttempt;
 
   @override
   State<BuildShapeHouseScene> createState() => _BuildShapeHouseSceneState();
@@ -210,6 +214,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     _attempt.wrongDrops++;
     GameSounds.wrong();
     MathDub.tryAgain();
+    widget.onWrongAttempt?.call();
     setState(() {
       _hoveringZone = null;
       _subtitle = _kTryAgainText.current;

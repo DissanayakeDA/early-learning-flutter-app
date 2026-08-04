@@ -37,7 +37,11 @@ const _kHeaderText = LocalizedText(
 );
 
 class BiscuitCompareScene extends StatefulWidget {
-  const BiscuitCompareScene({super.key});
+  const BiscuitCompareScene({super.key, this.onWrongAttempt});
+
+  /// Reports a wrong answer up to the level list so it can be logged against
+  /// the child's progress (drives the parent "struggling" flag).
+  final VoidCallback? onWrongAttempt;
 
   @override
   State<BiscuitCompareScene> createState() => _BiscuitCompareSceneState();
@@ -101,6 +105,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
     } else {
       GameSounds.wrong();
       MathDub.wrongBiscuit();
+      widget.onWrongAttempt?.call();
       setState(() {
         _subtitle = _kTryAgainText.current;
         _mascotAsset = 'assets/images/math-func/bunny-sad.png';

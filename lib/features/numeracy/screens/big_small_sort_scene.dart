@@ -67,7 +67,11 @@ const List<SizeItem> _allItems = [
 ];
 
 class BigSmallSortScene extends StatefulWidget {
-  const BigSmallSortScene({super.key});
+  const BigSmallSortScene({super.key, this.onWrongAttempt});
+
+  /// Reports a wrong answer up to the level list so it can be logged against
+  /// the child's progress (drives the parent "struggling" flag).
+  final VoidCallback? onWrongAttempt;
 
   @override
   State<BigSmallSortScene> createState() => _BigSmallSortSceneState();
@@ -243,6 +247,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
     _attempt.wrongDrops++;
     GameSounds.wrong();
     MathDub.wrongBigSmall();
+    widget.onWrongAttempt?.call();
     setState(() {
       _subtitle = _kTryAgainText.current;
       _mascotAsset = 'assets/images/math-func/bunny-sad.png';
