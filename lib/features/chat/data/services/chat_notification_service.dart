@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vibration/vibration.dart';
 import 'package:flutter/foundation.dart';
+import 'package:early_learning_flutter_app/core/assets/app_assets.dart';
 
 /// Handles in-app notification sounds and vibrations for new chat messages.
 /// Reads user preferences (chat_sound_notifications, chat_vibe_notifications)
@@ -26,7 +27,9 @@ class ChatNotificationService {
       if (soundEnabled && !insideRoom) {
         try {
           await _audioPlayer.stop();
-          await _audioPlayer.play(AssetSource('audio/chat/notification.wav'));
+          await _audioPlayer.play(
+            AppAssets.audioSource('audio/chat/notification.wav'),
+          );
         } catch (e) {
           debugPrint('ChatNotificationService: sound error – $e');
         }
