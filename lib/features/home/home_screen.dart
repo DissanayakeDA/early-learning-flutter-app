@@ -1,18 +1,32 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../auth/data/models/auth_models.dart';
+import '../../core/content/content_flag_service.dart';
+import '../../core/content/content_keys.dart';
+import '../../l10n/app_localizations.dart';
+import '../admin/content_admin_screen.dart';
+
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/widgets/bouncing_mascot.dart';
+import '../chat/presentation/screens/chat_list_screen.dart';
 import '../letter_practice/presentation/screens/letter_practice_screen.dart';
+import '../little_explorer/screens/little_explorer_map_screen.dart';
+import '../pre_reading/presentation/screens/pre_reading_entry_screen.dart';
+import '../fine_motor/presentation/screens/fine_motor_entry_screen.dart';
 import '../numeracy/screens/numeracy_age_selection_screen.dart';
 import '../profile/profile_screen.dart';
 import '../settings/settings_screen.dart';
 import '../stories/screens/story_library_screen.dart';
 import '../sel/screens/feelings_home_screen.dart';
-import '../theme_map/screens/theme_map_screen.dart';
+import 'adventure_menu_screen.dart';
 import '../../app/router/activity_router_screen.dart';
 import '../../shared/models/activity_runtime_type.dart';
+import '../../core/utils/title_audio.dart';
+
 
 /// The child's launch pad. Unlike the rest of the app (which is landscape), the
 /// home screen is portrait so it reads like a friendly storybook cover: a full
@@ -42,21 +56,50 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// from the active child so switching accounts updates the greeting.
   late String _childName = widget.childName;
 
+  /// The currently signed-in user, resolved on start to pass roles and details dynamically.
+  AuthUser? _currentUser;
+
+  /// Whether the signed-in account is a super admin (gates the admin menu).
+  bool _isAdmin = false;
+
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _setPortrait();
-    _loadGreeting();
+    _loadAccount();
+    // Pick up any content the super admin toggled since the last launch.
+    ContentFlagService().refresh();
   }
 
-  /// Resolves the active child's name (nickname preferred) for the greeting.
-  Future<void> _loadGreeting() async {
-    final child = await _authService.activeChild();
-    if (!mounted || child == null) return;
-    final nickname = child.nickname?.trim() ?? '';
+  /// Resolves the active child's greeting name and the account's admin status
+  /// in a single `/auth/me` round-trip.
+  Future<void> _loadAccount() async {
+    final user = await _authService.me();
+    if (!mounted) return;
+    final child = await _authService.activeChild(user);
+    if (!mounted) return;
+    final nickname = child?.nickname?.trim() ?? '';
     setState(() {
-      _childName = nickname.isNotEmpty ? nickname : child.name.trim();
+      _childName = nickname.isNotEmpty
+          ? nickname
+          : (child?.name.trim() ?? _childName);
+      _isAdmin = user?.isSuperAdmin ?? false;
+    });
+  }
+
+  Future<void> _loadGreeting() async {
+    final user = await _authService.me();
+    final child = await _authService.activeChild(user);
+    if (!mounted) return;
+    setState(() {
+      _currentUser = user;
+      _isAdmin = user?.isSuperAdmin ?? false;
+      if (child != null) {
+        final nickname = child.nickname?.trim() ?? '';
+        _childName = nickname.isNotEmpty ? nickname : child.name.trim();
+      }
     });
   }
 
@@ -88,10 +131,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// Opens [screen]. Stories are designed for landscape, so we flip there and
   /// back; everything returns to portrait once we're home again.
-  Future<void> _open(Widget screen, {required bool landscape}) async {
+  Future<void> _open(Widget screen, {required bool landscape, String? routeName}) async {
     if (landscape) _setLandscape();
     await Navigator.of(context).push(
       PageRouteBuilder(
+        settings: routeName != null ? RouteSettings(name: routeName) : null,
         pageBuilder: (_, __, ___) => screen,
         transitionsBuilder: (_, anim, __, child) {
           final curved = CurvedAnimation(parent: anim, curve: Curves.easeOut);
@@ -139,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         children: [
           // ── Illustrated background ──────────────────────────────────────
           SvgPicture.asset(
-            'assets/images/home-bg.svg',
+            'assets/images/onboarding_and_general/home-bg.svg',
             fit: BoxFit.cover,
             alignment: Alignment.topCenter,
           ),
@@ -182,26 +226,41 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                         onMaths: () => _open(
                           const NumeracyAgeSelectionScreen(),
-                          landscape: true,
+                          landscape: false,
                         ),
                         onHealthyHabits: () => _open(
                           const ActivityRouterScreen(
                             activityRuntimeType:
                                 ActivityRuntimeType.healthyMeQuest,
                           ),
-                          landscape: true,
+                          landscape: false,
                         ),
                         onFeelings: () => _open(
                           const FeelingsHomeScreen(),
-                          landscape: true,
+                          landscape: false,
+                          routeName: '/feelings-home',
                         ),
                         onAdventure: () => _open(
-                          const ThemeMapScreen(),
+                          const AdventureMenuScreen(),
                           landscape: false,
                         ),
                         onLittleExplorer: () => _open(
                           const LittleExplorerMapScreen(),
-                          landscape: true,
+                          landscape: false,
+                        ),
+                        onPreReading: () => _open(
+                          PreReadingEntryScreen(
+                            languageCode:
+                                Localizations.localeOf(context).languageCode,
+                          ),
+                          landscape: false,
+                        ),
+                        onFineMotor: () => _open(
+                          FineMotorEntryScreen(
+                            languageCode:
+                                Localizations.localeOf(context).languageCode,
+                          ),
+                          landscape: false,
                         ),
                       ),
                     ),
@@ -227,9 +286,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 alignment: Alignment.topRight,
                 child: _CornerMenu(
                   open: _menuOpen,
+                  isAdmin: _isAdmin,
                   onToggle: _toggleMenu,
                   onProfile: () => _openFromMenu(const ProfileScreen()),
                   onSettings: () => _openFromMenu(const SettingsScreen()),
+                  onAdmin: () => _openFromMenu(const ContentAdminScreen()),
                 ),
               ),
             ),
@@ -248,18 +309,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 class _CornerMenu extends StatelessWidget {
   const _CornerMenu({
     required this.open,
+    required this.isAdmin,
     required this.onToggle,
     required this.onProfile,
     required this.onSettings,
+    required this.onAdmin,
   });
 
   final bool open;
+  final bool isAdmin;
   final VoidCallback onToggle;
   final VoidCallback onProfile;
   final VoidCallback onSettings;
+  final VoidCallback onAdmin;
+
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisSize: MainAxisSize.min,
@@ -312,17 +379,26 @@ class _CornerMenu extends StatelessWidget {
                     children: [
                       _MenuAction(
                         icon: Icons.person_rounded,
-                        label: 'ගිණුම',
+                        label: l.menuAccount,
                         colors: const [Color(0xFF12B886), Color(0xFF0D8B6F)],
                         onTap: onProfile,
                       ),
                       const SizedBox(height: 10),
                       _MenuAction(
                         icon: Icons.settings_rounded,
-                        label: 'සැකසුම්',
+                        label: l.settingsTitle,
                         colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
                         onTap: onSettings,
                       ),
+                      if (isAdmin) ...[
+                        const SizedBox(height: 10),
+                        _MenuAction(
+                          icon: Icons.tune_rounded,
+                          label: l.menuContentControl,
+                          colors: const [Color(0xFF845EF7), Color(0xFF5F3DC4)],
+                          onTap: onAdmin,
+                        ),
+                      ],
                     ],
                   ),
                 )
@@ -384,11 +460,16 @@ class _MenuAction extends StatelessWidget {
   }
 }
 
-// ─── Branding panel ───────────────────────────────────────────────────────────
+// ─── Header (mascot + title) ───────────────────────────────────────────────────
 
-class _Branding extends StatelessWidget {
+class _Header extends StatelessWidget {
+  const _Header({required this.childName});
+
+  final String childName;
+
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final name = childName.trim();
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
@@ -396,92 +477,40 @@ class _Branding extends StatelessWidget {
       curve: Curves.easeOutBack,
       builder: (context, t, child) => Opacity(
         opacity: t.clamp(0.0, 1.0),
-        child: Transform.translate(offset: Offset(0, (1 - t) * -24), child: child),
+        child:
+            Transform.translate(offset: Offset(0, (1 - t) * -24), child: child),
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // App icon
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF0D8B6F), Color(0xFF059669)],
-              ),
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF0D8B6F).withValues(alpha: 0.35),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
+          // Bunny mascot with a little speech bubble greeting the child.
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const BouncingMascot(emoji: '🐰', size: 58),
+              if (name.isNotEmpty) ...[
+                const SizedBox(width: 6),
+                Flexible(
+                  child: _SpeechBubble(text: l.homeGreeting(name)),
                 ),
               ],
-            ),
-            child: const Icon(
-              Icons.school_rounded,
-              size: 40,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // App name
-          const Text(
-            'Early\nLearning',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1A1A1A),
-              height: 1.15,
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          // Tagline
-          Text(
-            'Sinhala · Age 2 – 5',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: Colors.grey[500],
-              letterSpacing: 0.3,
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // Decorative dots
-          Row(
-            children: [
-              for (final c in [
-                const Color(0xFF0D8B6F),
-                const Color(0xFFFFB300),
-                const Color(0xFFE53935),
-                const Color(0xFF1565C0),
-              ])
-                Container(
-                  margin: const EdgeInsets.only(right: 8),
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: c,
-                    shape: BoxShape.circle,
-                  ),
-                ),
             ],
           ),
+          const SizedBox(height: 4),
         ],
       ),
     );
   }
 }
 
-// ─── Feature area ─────────────────────────────────────────────────────────────
+// ─── Speech bubble ─────────────────────────────────────────────────────────────
 
-class _FeatureArea extends StatelessWidget {
+/// A small rounded chat bubble with a tail pointing left toward the mascot.
+class _SpeechBubble extends StatelessWidget {
+  const _SpeechBubble({required this.text});
+
+  final String text;
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -551,6 +580,8 @@ class _ActivityGrid extends StatelessWidget {
     required this.onFeelings,
     required this.onAdventure,
     required this.onLittleExplorer,
+    required this.onPreReading,
+    required this.onFineMotor,
   });
 
   final VoidCallback onStories;
@@ -560,107 +591,144 @@ class _ActivityGrid extends StatelessWidget {
   final VoidCallback onFeelings;
   final VoidCallback onAdventure;
   final VoidCallback onLittleExplorer;
+  final VoidCallback onPreReading;
+  final VoidCallback onFineMotor;
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    // Each tile is shown only when its category is enabled by the super admin.
     final tiles = <Widget>[
+      if (ContentFlagService.isEnabled(ContentKeys.categoryStories))
+        _ActivityTile(
+          emoji: '📖',
+          title: l.tileStoriesTitle,
+          subtitle: l.tileStoriesSubtitle,
+          colors: const [Color(0xFF12B886), Color(0xFF0D8B6F)],
+          phase: 0.0,
+          delayMs: 0,
+          onTap: onStories,
+          imageAsset: 'assets/images/icons/home_page/Icon1.png',
+        ),
+      if (ContentFlagService.isEnabled(ContentKeys.categoryLetters))
+        _ActivityTile(
+          emoji: '✏️',
+          title: l.tileLettersTitle,
+          subtitle: l.tileLettersSubtitle,
+          colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
+          phase: 0.5,
+          delayMs: 120,
+          onTap: onLetters,
+          imageAsset: 'assets/images/icons/home_page/Icon2.png',
+        ),
+      if (ContentFlagService.isEnabled(ContentKeys.categoryNumeracy))
+        _ActivityTile(
+          emoji: '🔢',
+          title: l.tileMathsTitle,
+          subtitle: l.tileMathsSubtitle,
+          colors: const [Color(0xFFB197FC), Color(0xFF6A1B9A)],
+          phase: 1.0,
+          delayMs: 240,
+          onTap: onMaths,
+          imageAsset: 'assets/images/icons/home_page/Icon3.png',
+        ),
+      if (ContentFlagService.isEnabled(ContentKeys.categoryHealthyMe))
+        _ActivityTile(
+          emoji: '🥗',
+          title: l.tileHealthyTitle,
+          subtitle: l.tileHealthySubtitle,
+          colors: const [Color(0xFF69DB7C), Color(0xFF2F9E44)],
+          phase: 1.5,
+          delayMs: 360,
+          onTap: onHealthyHabits,
+          imageAsset: 'assets/images/icons/home_page/Icon4.png',
+        ),
+      if (ContentFlagService.isEnabled(ContentKeys.categoryFeelings))
+        _ActivityTile(
+          emoji: '🤗',
+          title: l.tileFeelingsTitle,
+          subtitle: '',
+          colors: const [Color(0xFFFFB300), Color(0xFFE65100)],
+          phase: 2.5,
+          delayMs: 600,
+          onTap: onFeelings,
+          imageAsset: 'assets/images/icons/home_page/Icon5.png',
+        ),
+      if (ContentFlagService.isEnabled(ContentKeys.categoryAdventure))
+        _ActivityTile(
+          emoji: '🗺️',
+          title: l.tileAdventureTitle,
+          subtitle: l.tileAdventureSubtitle,
+          colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
+          phase: 3.0,
+          delayMs: 720,
+          onTap: onAdventure,
+          imageAsset: 'assets/images/icons/home_page/Icon6.png',
+        ),
+      if (ContentFlagService.isEnabled(ContentKeys.categoryLittleExplorer))
+        _ActivityTile(
+          emoji: '🔎',
+          title: l.tileExplorerTitle,
+          subtitle: l.tileExplorerSubtitle,
+          colors: const [Color(0xFF26A69A), Color(0xFF00695C)],
+          phase: 3.5,
+          delayMs: 840,
+          onTap: onLittleExplorer,
+          imageAsset: 'assets/images/icons/home_page/Icon7.png',
+        ),
+      // ── Merged BrightSteps modules ──────────────────────────────────────
       _ActivityTile(
-        emoji: '📖',
-        title: 'කතා පොත',
-        subtitle: 'කතන්දර',
-        colors: const [Color(0xFF12B886), Color(0xFF0D8B6F)],
-        phase: 0.0,
-        delayMs: 0,
-        onTap: onStories,
-      ),
-      _ActivityTile(
-        emoji: '✏️',
-        title: 'අකුරු',
-        subtitle: 'ලියමු',
+        emoji: '📚',
+        title: 'පෙර කියවීම',
+        subtitle: 'හඬ • රූප • කතාව',
         colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
-        phase: 0.5,
-        delayMs: 120,
-        onTap: onLetters,
+        phase: 4.0,
+        delayMs: 960,
+        onTap: onPreReading,
+        imageAsset: 'assets/images/icons/home_page/Icon8.png',
       ),
       _ActivityTile(
-        emoji: '🔢',
-        title: 'ගණිත',
-        subtitle: 'ගණන්',
+        emoji: '✋',
+        title: 'අත හුරු කරමු',
+        subtitle: 'ඇඟිලි • රේඛා • රටා',
         colors: const [Color(0xFFB197FC), Color(0xFF6A1B9A)],
-        phase: 1.0,
-        delayMs: 240,
-        onTap: onMaths,
-      ),
-      _ActivityTile(
-        emoji: '🥗',
-        title: 'සුවැති දිවිය',
-        subtitle: 'සෙල්ලම්',
-        colors: const [Color(0xFF69DB7C), Color(0xFF2F9E44)],
-        phase: 1.5,
-        delayMs: 360,
-        onTap: onHealthyHabits,
-      ),
-      _ActivityTile(
-        emoji: '🤗',
-        title: 'මගේ හිත',
-        subtitle: 'සහ යාළුවෝ',
-        colors: const [Color(0xFFFFB300), Color(0xFFE65100)],
-        phase: 2.0,
-        delayMs: 480,
-        onTap: onFeelings,
-      ),
-      _ActivityTile(
-        emoji: '🗺️',
-        title: 'වික්‍රමය',
-        subtitle: 'ලෝකය',
-        colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
-        phase: 2.5,
-        delayMs: 600,
-        onTap: onAdventure,
-      ),
-      _ActivityTile(
-        emoji: '🔎',
-        title: 'පුංචි ගවේෂකයා',
-        subtitle: 'පරිසරය සහ STEAM',
-        colors: const [Color(0xFF26A69A), Color(0xFF00695C)],
-        phase: 3.0,
-        delayMs: 720,
-        onTap: onLittleExplorer,
+        phase: 4.5,
+        delayMs: 1080,
+        onTap: onFineMotor,
+        imageAsset: 'assets/images/icons/home_page/Icon9.png',
       ),
     ];
 
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      mainAxisSpacing: 16,
-      crossAxisSpacing: 16,
-      childAspectRatio: 0.92,
-      children: tiles,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tileWidth = (constraints.maxWidth - 16) / 2;
+        final tileHeight = tileWidth / 0.85;
+        final List<Widget> rows = [];
+        for (int i = 0; i < tiles.length; i += 2) {
+          if (i + 1 < tiles.length) {
+            rows.add(Row(
+              children: [
+                SizedBox(width: tileWidth, height: tileHeight, child: tiles[i]),
+                const SizedBox(width: 16),
+                SizedBox(
+                    width: tileWidth,
+                    height: tileHeight,
+                    child: tiles[i + 1]),
+              ],
+            ));
+          } else {
+            rows.add(Center(
+              child: SizedBox(
+                  width: tileWidth, height: tileHeight, child: tiles[i]),
+            ));
+          }
+          if (i + 2 < tiles.length || i + 1 == tiles.length) {
+            rows.add(const SizedBox(height: 16));
+          }
+        }
+        return Column(children: rows);
+      },
     );
-  }
-
-  void _soon(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xFF0D5C49),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          content: Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
   }
 }
 
@@ -673,17 +741,26 @@ class _ActivityTile extends StatefulWidget {
     required this.emoji,
     required this.title,
     required this.subtitle,
-    required this.color,
+    required this.colors,
+    required this.phase,
+    required this.delayMs,
     required this.onTap,
-    this.comingSoon = false,
+    this.imageAsset,
   });
 
-  final String imagePath;
-  final String sinhala;
+  final String emoji;
+  final String title;
   final String subtitle;
-  final Color color;
+  final List<Color> colors;
+  final String? imageAsset;
+
+  /// Phase offset (in radians-ish units) so tiles don't all bob in unison.
+  final double phase;
+
+  /// Entrance stagger so tiles pop in one after another.
+  final int delayMs;
+
   final VoidCallback onTap;
-  final bool comingSoon;
 
   @override
   State<_ActivityTile> createState() => _ActivityTileState();
@@ -748,8 +825,9 @@ class _ActivityTileState extends State<_ActivityTile>
               end: Alignment.bottomRight,
               colors: widget.colors,
             ),
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.6), width: 3),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+                color: Colors.white.withValues(alpha: 0.6), width: 3),
             boxShadow: [
               BoxShadow(
                 color: widget.colors.last.withValues(alpha: 0.45),
@@ -758,113 +836,53 @@ class _ActivityTileState extends State<_ActivityTile>
               ),
             ],
           ),
-          child: Stack(
+          child: Column(
             children: [
-              if (widget.comingSoon)
-                Positioned(
-                  top: 10,
-                  right: 10,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.25),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.lock_rounded,
-                        size: 14, color: Colors.white),
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(18),
                   ),
-                ),
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Emoji inside a soft white badge.
-                    Container(
-                      width: 56,
-                      height: 56,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.22),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(widget.emoji,
-                          style: const TextStyle(fontSize: 30)),
-                    ),
-                    const SizedBox(height: 10),
-                    // Title kept to a single line so a long word never pushes
-                    // the tile's content past its bounds.
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        widget.title,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          size: 18,
+                  child: widget.imageAsset != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: Image.asset(
+                            widget.imageAsset!,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                            height: double.infinity,
+                          ),
+                        )
+                      : Center(
+                          child: Text(widget.emoji,
+                              style: const TextStyle(fontSize: 48)),
                         ),
-                      ),
-                    ],
+                ),
+              ),
+              // Title text below the image area.
+              Padding(
+                padding:
+                    const EdgeInsets.only(left: 10, right: 10, bottom: 12),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    widget.title,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      height: 1.1,
+                    ),
                   ),
                 ),
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-// ─── Placeholder card ─────────────────────────────────────────────────────────
-
-class _PlaceholderCard extends StatelessWidget {
-  const _PlaceholderCard({
-    required this.icon,
-    required this.label,
-    required this.color,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: color.withValues(alpha: 0.20),
-          width: 1.5,
-        ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: color.withValues(alpha: 0.5), size: 26),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style: TextStyle(
-              color: color.withValues(alpha: 0.55),
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'soon',
-            style: TextStyle(
-              color: color.withValues(alpha: 0.35),
-              fontSize: 10,
-            ),
-          ),
-        ],
       ),
     );
   }

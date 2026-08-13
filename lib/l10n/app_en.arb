@@ -1,0 +1,105 @@
+{
+  "@@locale": "en",
+  "littleExplorerWorld": "Little Explorer World",
+  "myHome": "My Home",
+  "myVillage": "My Village",
+  "mySchool": "My School",
+  "theMarket": "The Market",
+
+  "settingsTitle": "Settings",
+  "appLabel": "App",
+  "versionLabel": "Version",
+  "languageLabel": "Language",
+  "chooseLanguage": "Choose language",
+  "logout": "Log out",
+  "logoutConfirmTitle": "Log out?",
+  "logoutConfirmBody": "You'll need to sign in again.",
+  "cancel": "No",
+  "confirmLogout": "Yes, log out",
+
+  "goodHabitsTitle": "Good Habits",
+  "lessonsCount": "{count} lessons",
+  "@lessonsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "correctAnswer": "Correct! 🎉",
+  "nextHabit": "Next habit",
+  "startOver": "Start over",
+
+  "homeGreeting": "Hi, {name}!",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "homeWelcome": "Welcome!",
+  "homeQuestion": "What shall we learn today..??",
+  "menuAccount": "Account",
+  "menuContentControl": "Content control",
+
+  "tileStoriesTitle": "Story Book",
+  "tileStoriesSubtitle": "Stories",
+  "tileLettersTitle": "Letters",
+  "tileLettersSubtitle": "Let's write",
+  "tileMathsTitle": "Maths",
+  "tileMathsSubtitle": "Numbers",
+  "tileHealthyTitle": "Healthy Life",
+  "tileHealthySubtitle": "Play",
+  "tileFeelingsTitle": "My Feelings",
+  "tileAdventureTitle": "Adventure",
+  "tileAdventureSubtitle": "World",
+  "tileExplorerTitle": "Little Explorer",
+  "tileExplorerSubtitle": "Nature & STEAM",
+
+  "dashboard": "Dashboard",
+  "refresh": "Refresh",
+  "childLabel": "Child",
+  "couldNotLoadProfile": "Could not load your profile.",
+  "childAdded": "{name} added",
+  "@childAdded": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "childRemoved": "{name} removed",
+  "@childRemoved": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "removeChildTitle": "Remove child?",
+  "removeChildBody": "{name} and their progress will be removed.",
+  "@removeChildBody": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "cancelButton": "Cancel",
+  "remove": "Remove",
+  "parent": "Parent",
+  "welcomeBack": "Welcome back,",
+  "overview": "Overview",
+  "quickActions": "Quick actions",
+  "children": "Children",
+  "contactDetails": "Contact details",
+  "activeChild": "Active child",
+  "addChild": "Add child",
+  "addChildSubtitle": "Create a new profile",
+  "switchChild": "Switch child",
+  "switchChildSubtitle": "Choose the active child",
+  "noChildrenYet": "No children yet.\nTap \"Add child\" to create one.",
+  "genderFemale": "Girl",
+  "genderMale": "Boy",
+  "ageYears": "{count} years",
+  "@ageYears": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "activeBadge": "Active",
+  "email": "Email",
+  "phone": "Phone",
+  "retry": "Retry"
+}

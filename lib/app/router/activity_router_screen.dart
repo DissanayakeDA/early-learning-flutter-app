@@ -7,6 +7,7 @@ import '../../features/activity_player/drawing_task_screen.dart';
 import '../../features/activity_player/parent_task_screen.dart';
 import '../../features/activity_player/teacher_observation_screen.dart';
 import '../../features/activity_player/unsupported_activity_screen.dart';
+import '../../features/healthy_me/healthy_me_quest_map_screen.dart';
 
 class ActivityRouterScreen extends StatelessWidget {
   const ActivityRouterScreen({
@@ -29,6 +30,8 @@ class ActivityRouterScreen extends StatelessWidget {
         return const ParentTaskScreen();
       case ActivityRuntimeType.teacherObservation:
         return const TeacherObservationScreen();
+      case ActivityRuntimeType.healthyMeQuest:
+        return const HealthyMeQuestMapScreen();
       case ActivityRuntimeType.video:
         return const UnsupportedActivityScreen(
           title: 'Video activity',

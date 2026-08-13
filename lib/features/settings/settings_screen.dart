@@ -1,0 +1,325 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/localization/language_controller.dart';
+import '../../l10n/app_localizations.dart';
+import '../auth/data/services/auth_service.dart';
+import '../auth/presentation/screens/auth_gate.dart';
+import '../auth/presentation/widgets/kid_button.dart';
+
+/// App settings for the grown-up: app info, the language switcher, and the way
+/// out of the session. Kept portrait to match the home screen it's opened from.
+class SettingsScreen extends ConsumerStatefulWidget {
+  const SettingsScreen({super.key, this.authService});
+
+  /// Injectable for tests; defaults to a fresh [AuthService] in app usage.
+  final AuthService? authService;
+
+  @override
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  late final AuthService _authService = widget.authService ?? AuthService();
+
+  bool _loggingOut = false;
+
+  Future<void> _confirmLogout() async {
+    final l10n = AppLocalizations.of(context)!;
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFFFFF8E8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Text(
+          l10n.logoutConfirmTitle,
+          style: const TextStyle(
+            color: Color(0xFF0D5C49),
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        content: Text(
+          l10n.logoutConfirmBody,
+          style: const TextStyle(
+            color: Color(0xFF1A6B57),
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(
+              l10n.cancel,
+              style: const TextStyle(
+                color: Color(0xFF0D5C49),
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(
+              l10n.confirmLogout,
+              style: const TextStyle(
+                color: Color(0xFFD9480F),
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldLogout != true || !mounted) return;
+
+    setState(() => _loggingOut = true);
+    await _authService.logout();
+    if (!mounted) return;
+
+    // Drop the whole navigation stack and hand back to the gate, which re-checks
+    // the (now-cleared) session and lands on the login screen.
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const AuthGate()),
+      (route) => false,
+    );
+  }
+
+  Future<void> _pickLanguage() async {
+    final current = ref.read(languageControllerProvider).languageCode;
+    final selected = await showModalBottomSheet<AppLanguage>(
+      context: context,
+      backgroundColor: const Color(0xFFFFF8E8),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (context) {
+        final l10n = AppLocalizations.of(context)!;
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 14),
+              Container(
+                width: 44,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF12B886).withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                l10n.chooseLanguage,
+                style: const TextStyle(
+                  color: Color(0xFF0D5C49),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 8),
+              for (final language in AppLanguage.values)
+                _LanguageTile(
+                  language: language,
+                  selected: language.code == current,
+                  onTap: () => Navigator.of(context).pop(language),
+                ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (selected != null) {
+      await ref.read(languageControllerProvider.notifier).setLanguage(selected);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    // Rebuilds whenever the language changes so the "selected" label updates.
+    final activeLanguage =
+        AppLanguage.fromCode(ref.watch(languageControllerProvider).languageCode);
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFFFF3D6),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        foregroundColor: const Color(0xFF0D5C49),
+        title: Text(
+          l10n.settingsTitle,
+          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 22),
+        ),
+      ),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          children: [
+            _InfoCard(
+              children: [
+                _InfoRow(
+                  emoji: '📚',
+                  label: l10n.appLabel,
+                  value: 'Sinhala First Learning',
+                ),
+                const Divider(height: 24),
+                _InfoRow(
+                  emoji: '🔖',
+                  label: l10n.versionLabel,
+                  value: '0.1.0',
+                ),
+                const Divider(height: 24),
+                // Tap to switch language — the whole app re-localizes instantly.
+                _InfoRow(
+                  emoji: '🗣️',
+                  label: l10n.languageLabel,
+                  value: activeLanguage.nativeName,
+                  onTap: _pickLanguage,
+                ),
+              ],
+            ),
+            const SizedBox(height: 28),
+            KidButton(
+              label: l10n.logout,
+              icon: Icons.logout_rounded,
+              loading: _loggingOut,
+              colors: const [Color(0xFFFF6B6B), Color(0xFFD9480F)],
+              onPressed: _loggingOut ? null : _confirmLogout,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Language picker tile ───────────────────────────────────────────────────
+
+class _LanguageTile extends StatelessWidget {
+  const _LanguageTile({
+    required this.language,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AppLanguage language;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      onTap: onTap,
+      title: Text(
+        language.nativeName,
+        style: const TextStyle(
+          color: Color(0xFF0D5C49),
+          fontSize: 17,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+      subtitle: language.nativeName == language.englishName
+          ? null
+          : Text(
+              language.englishName,
+              style: const TextStyle(
+                color: Color(0xFF1A6B57),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+      trailing: selected
+          ? const Icon(Icons.check_circle_rounded, color: Color(0xFF12B886))
+          : const Icon(Icons.circle_outlined, color: Color(0x331A6B57)),
+    );
+  }
+}
+
+// ─── Info card ─────────────────────────────────────────────────────────────────
+
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+            color: const Color(0xFF12B886).withValues(alpha: 0.22), width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(children: children),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({
+    required this.emoji,
+    required this.label,
+    required this.value,
+    this.onTap,
+  });
+
+  final String emoji;
+  final String label;
+  final String value;
+
+  /// When set, the row becomes tappable (used by the language switcher).
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = Row(
+      children: [
+        Text(emoji, style: const TextStyle(fontSize: 22)),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: Color(0xFF1A6B57),
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        Text(
+          value,
+          style: const TextStyle(
+            color: Color(0xFF0D5C49),
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        if (onTap != null) ...[
+          const SizedBox(width: 6),
+          const Icon(Icons.chevron_right_rounded, color: Color(0xFF1A6B57)),
+        ],
+      ],
+    );
+
+    if (onTap == null) return row;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: row,
+      ),
+    );
+  }
+}

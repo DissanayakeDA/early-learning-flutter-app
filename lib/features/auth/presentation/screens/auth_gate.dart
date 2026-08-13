@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../../../admin/admin_dashboard_screen.dart';
 import '../../../home/home_screen.dart';
+import '../../../institute_admin/institute_admin_dashboard_screen.dart';
 import '../../../teacher/teacher_dashboard_screen.dart';
+import '../../../onboarding/onboarding_screen.dart';
 import '../../data/models/auth_models.dart';
 import '../../data/services/auth_service.dart';
 import 'login_screen.dart';
@@ -65,6 +67,16 @@ class _AuthGateState extends State<AuthGate> {
     }
 
     setState(() => _checking = false);
+
+    // First launch: walk a new parent through the intro before the login form.
+    if (!await OnboardingScreen.hasSeen()) {
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+      );
+      if (!mounted) return;
+    }
+
     await _showLogin();
   }
 
@@ -106,6 +118,8 @@ class _AuthGateState extends State<AuthGate> {
     switch (_user!.role) {
       case 'SUPER_ADMIN':
         return const AdminDashboardScreen();
+      case 'INSTITUTE_ADMIN':
+        return const InstituteAdminDashboardScreen();
       case 'TEACHER':
         return const TeacherDashboardScreen();
       default:

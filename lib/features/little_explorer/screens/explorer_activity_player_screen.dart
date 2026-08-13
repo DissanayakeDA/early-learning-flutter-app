@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:video_player/video_player.dart';
+import 'dart:math' as math;
 
+import '../../../core/localization/localized_text.dart';
+import '../../../core/services/learning_progress_service.dart';
 import '../data/little_explorer_data.dart';
 import '../models/explorer_activity.dart';
 import '../widgets/explorer_background.dart';
 import '../widgets/explorer_stars_badge.dart';
 import '../widgets/explorer_title_bar.dart';
+import 'animal_exploration_screen.dart';
 
 enum _ActivityPhase { videoIntro, videoQuiz, mainActivity }
 
@@ -33,28 +39,56 @@ class _ExplorerActivityPlayerScreenState
     extends State<ExplorerActivityPlayerScreen> {
   bool _completed = false;
   bool _speaking = false;
+  int _videoIndex = 0;
+
+  /// When the child opened this activity — used to report time spent to the
+  /// parent progress dashboard on completion.
+  final DateTime _startedAt = DateTime.now();
   late _ActivityPhase _phase;
   late final FlutterTts _tts;
+  final _animalKey = GlobalKey<AnimalExplorationActivityState>();
+
+  void _setLandscape() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+  }
+
+  void _setPortrait() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+  }
 
   @override
   void initState() {
     super.initState();
-    _phase = widget.activity.videoPath != null
+    _phase = widget.activity.videoPaths.isNotEmpty
         ? _ActivityPhase.videoIntro
         : _ActivityPhase.mainActivity;
+    if (_phase == _ActivityPhase.videoIntro) {
+      _setLandscape();
+    } else {
+      _setPortrait();
+    }
     _tts = FlutterTts();
     _initTts();
   }
 
   Future<void> _initTts() async {
+    final lang = AppLanguageScope.code;
+    final ttsLang = switch (lang) {
+      'ta' => 'ta-IN',
+      'en' => 'en-US',
+      _ => 'si-LK',
+    };
     try {
-      final available = await _tts.isLanguageAvailable('si-LK');
-      await _tts.setLanguage(available ? 'si-LK' : 'si');
-    } catch (_) {
-      // Sinhala voice not available on this device — speak() will use
-      // whatever the platform default is.
-    }
-    await _tts.setSpeechRate(0.42);
+      final available = await _tts.isLanguageAvailable(ttsLang);
+      await _tts.setLanguage(available ? ttsLang : lang);
+    } catch (_) {}
+    await _tts.setSpeechRate(lang == 'si' ? 0.42 : 0.35);
     await _tts.setPitch(1.0);
     _tts.setCompletionHandler(() {
       if (mounted) setState(() => _speaking = false);
@@ -65,19 +99,38 @@ class _ExplorerActivityPlayerScreenState
     if (_speaking) {
       await _tts.stop();
       if (mounted) setState(() => _speaking = false);
-    } else {
-      setState(() => _speaking = true);
-      await _tts.speak(widget.activity.prompt);
+      return;
     }
+
+    if (widget.activity.type == ExplorerActivityType.animalExploration) {
+      setState(() => _speaking = true);
+      await _animalKey.currentState?.replayIntroAudio();
+      if (mounted) setState(() => _speaking = false);
+      return;
+    }
+
+    setState(() => _speaking = true);
+    await _tts.speak(widget.activity.prompt.current);
   }
 
   @override
   void dispose() {
     _tts.stop();
+    // Restore portrait when returning to the zone list screen.
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     super.dispose();
   }
 
   void _onVideoFinished() {
+    final videos = widget.activity.videoPaths;
+    if (_videoIndex < videos.length - 1) {
+      setState(() => _videoIndex++);
+      return;
+    }
+    _setPortrait();
     final questions = widget.activity.data['videoQuestions'] as List?;
     setState(() {
       _phase = (questions != null && questions.isNotEmpty)
@@ -90,19 +143,25 @@ class _ExplorerActivityPlayerScreenState
 
   @override
   Widget build(BuildContext context) {
+    final resolved = resolveLocalizedData(widget.activity.data, context)
+        as Map<String, dynamic>;
+
     if (_phase == _ActivityPhase.videoIntro) {
+      final videos = widget.activity.videoPaths;
       return _VideoIntroScreen(
-        videoPath: widget.activity.videoPath!,
-        title: widget.activity.title,
+        key: ValueKey(_videoIndex),
+        videoPath: videos[_videoIndex],
+        title: widget.activity.title.of(context),
         color: widget.color,
+        stepIndex: _videoIndex,
+        stepCount: videos.length,
         onFinished: _onVideoFinished,
       );
     }
 
     if (_phase == _ActivityPhase.videoQuiz) {
       return _VideoQuizScreen(
-        questions: List<Map<String, dynamic>>.from(
-            widget.activity.data['videoQuestions']),
+        questions: List<Map<String, dynamic>>.from(resolved['videoQuestions']),
         color: widget.color,
         onDone: _onQuizDone,
       );
@@ -129,10 +188,10 @@ class _ExplorerActivityPlayerScreenState
                     onBack: () => Navigator.of(context).pop(),
                     onSpeak: _toggleSpeak,
                   ),
-                  Expanded(child: _activityBody()),
+                  Expanded(child: _activityBody(resolved)),
                   if (!isLandscape)
                     _ExplorerMascotBar(
-                      text: widget.activity.prompt,
+                      text: widget.activity.prompt.of(context),
                       color: widget.color,
                     ),
                 ],
@@ -145,70 +204,100 @@ class _ExplorerActivityPlayerScreenState
     );
   }
 
-  Widget _activityBody() {
+  Widget _activityBody(Map<String, dynamic> data) {
     switch (widget.activity.type) {
       case ExplorerActivityType.predictionExperiment:
         return _PredictionExperiment(
-          data: widget.activity.data,
+          data: data,
           color: widget.color,
           onCompleted: _showCompleted,
         );
       case ExplorerActivityType.sorting:
         return _SortingActivity(
-          data: widget.activity.data,
+          data: data,
           color: widget.color,
           onCompleted: _showCompleted,
         );
       case ExplorerActivityType.observationJournal:
         return _ObservationJournal(
-          data: widget.activity.data,
+          data: data,
           color: widget.color,
           onCompleted: _showCompleted,
         );
       case ExplorerActivityType.communityMatch:
         return _CommunityMatch(
-          data: widget.activity.data,
+          data: data,
           color: widget.color,
           onCompleted: _showCompleted,
         );
       case ExplorerActivityType.steamChallenge:
         return _SteamChallenge(
-          data: widget.activity.data,
+          data: data,
           color: widget.color,
           onCompleted: _showCompleted,
         );
       case ExplorerActivityType.ecoMission:
         return _EcoMission(
-          data: widget.activity.data,
+          data: data,
           color: widget.color,
           onCompleted: _showCompleted,
+        );
+      case ExplorerActivityType.animalExploration:
+        return AnimalExplorationActivity(
+          key: _animalKey,
+          data: data,
+          color: widget.color,
+          onCompleted: _showCompleted,
+          promptText: widget.activity.prompt.current,
         );
     }
   }
 
   void _showCompleted() {
+    _ExplorerAudio.playActivityDone();
     setState(() => _completed = true);
   }
 
   void _finish() {
     widget.activity.isCompleted = true;
+    // Sub-area "Inquiring Mind" rolls up to Inquiry; everything else to
+    // Understanding the World (matches the backend tracked-activity catalog).
+    final domainId = widget.activity.subArea == 'Inquiring Mind'
+        ? LearningDomains.inquiry
+        : LearningDomains.understandingWorld;
+    recordLearningCompletion(
+      source: 'little_explorer',
+      gameActivityId: widget.activity.id,
+      domainId: domainId,
+      title: widget.activity.title.of(context),
+      durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
+    );
     Navigator.of(context).pop();
   }
 }
 
-// ─── Video intro screen ───────────────────────────────────────────────────────
+// Video intro screen
 
 class _VideoIntroScreen extends StatefulWidget {
   const _VideoIntroScreen({
     required this.videoPath,
     required this.title,
     required this.color,
+    required this.stepIndex,
+    required this.stepCount,
     required this.onFinished,
+    super.key,
   });
 
   final String videoPath;
   final String title;
   final Color color;
+
+  /// Position of this video within the activity's video sequence (0-based).
+  final int stepIndex;
+
+  /// Total number of videos in the activity's video sequence.
+  final int stepCount;
   final VoidCallback onFinished;
 
   @override
@@ -227,6 +316,9 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
     _controller = VideoPlayerController.asset(widget.videoPath);
     _initFuture = _controller.initialize().then((_) {
       _controller.addListener(_onUpdate);
+      if (AppLanguageScope.code != 'si') {
+        _controller.setVolume(0);
+      }
       if (mounted) {
         setState(() {});
         _controller.play();
@@ -275,7 +367,7 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // ── Full-screen video ──────────────────────────────────────────────
+          // Full-screen video
           FutureBuilder<void>(
             future: _initFuture,
             builder: (context, snap) {
@@ -292,7 +384,7 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
                           color: Colors.white54, size: 48),
                       const SizedBox(height: 12),
                       Text(
-                        'වීඩියෝව load වුණේ නෑ\n${snap.error ?? ''}',
+                        '${_Ui.videoLoadFailed.of(context)}\n${snap.error ?? ''}',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                             color: Colors.white54, fontSize: 13),
@@ -302,7 +394,7 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
                 );
               }
               return GestureDetector(
-                onTap: _videoEnded ? null : _togglePlay,
+                onTap: _togglePlay,
                 child: SizedBox.expand(
                   child: FittedBox(
                     fit: BoxFit.cover,
@@ -317,7 +409,7 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
             },
           ),
 
-          // ── Brief tap icon (fade-out) ──────────────────────────────────────
+          // Brief tap icon (fade-out)
           if (_showTapIcon)
             Center(
               child: Container(
@@ -335,21 +427,7 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
               ),
             ),
 
-          // ── Thin progress bar at bottom edge ──────────────────────────────
-          if (initialized && !_videoEnded)
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 5,
-                backgroundColor: Colors.white24,
-                valueColor: AlwaysStoppedAnimation<Color>(widget.color),
-              ),
-            ),
-
-          // ── Small back button – top left ───────────────────────────────────
+          // Small back button — top left
           SafeArea(
             child: Align(
               alignment: Alignment.topLeft,
@@ -372,51 +450,84 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
             ),
           ),
 
-          // ── Forward button – appears only after video ends ─────────────────
-          if (_videoEnded)
-            Center(
-              child: GestureDetector(
-                onTap: widget.onFinished,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 36, vertical: 18),
-                  decoration: BoxDecoration(
-                    color: widget.color,
-                    borderRadius: BorderRadius.circular(50),
-                    boxShadow: [
-                      BoxShadow(
-                        color: widget.color.withValues(alpha: 0.55),
-                        blurRadius: 28,
-                        spreadRadius: 4,
+          // Step badge — top right
+          if (widget.stepCount > 1)
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topRight,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.45),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '${widget.stepIndex + 1}/${widget.stepCount}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
                       ),
-                    ],
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'ඉදිරියට යමු',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      SizedBox(width: 10),
-                      Icon(Icons.arrow_forward_rounded,
-                          color: Colors.white, size: 26),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
+
+          // Progress bar at bottom edge
+          if (initialized)
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 4,
+                backgroundColor: Colors.white24,
+                valueColor: AlwaysStoppedAnimation<Color>(widget.color),
+              ),
+            ),
+
+          // Circular next button — bottom left (covers Gemini overlay)
+          Positioned(
+            bottom: 2,
+            right: 52,
+            child: SafeArea(
+              child: GestureDetector(
+                onTap: widget.onFinished,
+                child: Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.25),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    Icons.arrow_forward_rounded,
+                    color: widget.color,
+                    size: 28,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-// ─── Video quiz screen ────────────────────────────────────────────────────────
+// Video quiz screen
 
 class _VideoQuizScreen extends StatefulWidget {
   const _VideoQuizScreen({
@@ -442,6 +553,7 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
     if (_advancing) return;
     setState(() => _correct = correct);
     if (correct) {
+      _ExplorerAudio.playCorrectBeep();
       _advancing = true;
       Future.delayed(const Duration(milliseconds: 900), () {
         if (!mounted) return;
@@ -452,11 +564,12 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
             _advancing = false;
           });
         } else {
+          _ExplorerAudio.playTaskDone();
           widget.onDone();
         }
       });
     } else {
-      // Wrong: show red feedback briefly, then unlock so kid can retry
+      _ExplorerAudio.playWrongBeep();
       Future.delayed(const Duration(milliseconds: 1200), () {
         if (mounted) setState(() => _correct = null);
       });
@@ -467,17 +580,19 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
   Widget build(BuildContext context) {
     final q = widget.questions[_index];
     final options = List<Map<String, dynamic>>.from(q['options'] as List);
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
       backgroundColor: const Color(0xFFF4FBF7),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
         automaticallyImplyLeading: false,
+        toolbarHeight: isLandscape ? 48 : kToolbarHeight,
         title: ExplorerTitlePill(
-          text: 'වීඩියෝ ප්‍රශ්නය ${_index + 1}/${widget.questions.length}',
+          text: _Ui.videoQuestion(_index, widget.questions.length, context),
           color: widget.color,
           decoration: '🎬',
         ),
@@ -489,155 +604,342 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
         ],
       ),
       body: ExplorerBackground(
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.only(top: kToolbarHeight - 8),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // question bubble
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 14),
-                    decoration: BoxDecoration(
-                      color: widget.color.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                          color: widget.color.withValues(alpha: 0.30),
-                          width: 2),
-                    ),
-                    child: Text(
-                      q['question'] as String,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w900,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final compact = isLandscape || constraints.maxHeight < 390;
+            final wasAnswered = _correct != null;
+            final answerCards = options.map((opt) {
+              final isCorrect = opt['correct'] as bool;
+              return _QuizAnswerCard(
+                emoji: opt['emoji'] as String,
+                label: opt['label'] as String,
+                color: widget.color,
+                isCorrectAnswer: isCorrect,
+                answeredCorrectly: _correct,
+                onTap: wasAnswered ? null : () => _onChoice(isCorrect),
+              );
+            }).toList();
+
+            final compactAnswerButtons = options.map((opt) {
+              final isCorrect = opt['correct'] as bool;
+              return _QuizCompactAnswerButton(
+                emoji: opt['emoji'] as String,
+                label: opt['label'] as String,
+                color: widget.color,
+                isCorrectAnswer: isCorrect,
+                answeredCorrectly: _correct,
+                onTap: wasAnswered ? null : () => _onChoice(isCorrect),
+              );
+            }).toList();
+
+            final quizContent = compact
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        flex: 6,
+                        child: _QuizQuestionGarden(
+                          question: q['question'] as String,
+                          color: widget.color,
+                          index: _index,
+                          total: widget.questions.length,
+                          compact: true,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 4,
+                        child: Column(
+                          children: compactAnswerButtons
+                              .map(
+                                (card) => Expanded(
+                                  child: Padding(
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 5),
+                                    child: card,
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      ),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _QuizQuestionGarden(
+                        question: q['question'] as String,
                         color: widget.color,
-                        height: 1.3,
+                        index: _index,
+                        total: widget.questions.length,
+                      ),
+                      const SizedBox(height: 16),
+                      Expanded(
+                        child: Row(
+                          children: answerCards
+                              .map(
+                                (card) => Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 7),
+                                    child: card,
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      ),
+                    ],
+                  );
+
+            final feedback = AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              child: _correct == null
+                  ? _QuizProgressTrail(
+                      key: const ValueKey('progress'),
+                      color: widget.color,
+                      index: _index,
+                      total: widget.questions.length,
+                    )
+                  : _QuizFeedbackBubble(
+                      key: ValueKey(_correct),
+                      correct: _correct!,
+                    ),
+            );
+
+            return SafeArea(
+              child: Padding(
+                padding: compact
+                    ? const EdgeInsets.fromLTRB(12, 8, 12, 8)
+                    : const EdgeInsets.fromLTRB(24, 16, 24, 14),
+                child: Column(
+                  children: [
+                    Expanded(child: quizContent),
+                    SizedBox(height: compact ? 6 : 12),
+                    feedback,
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _QuizQuestionGarden extends StatelessWidget {
+  const _QuizQuestionGarden({
+    required this.question,
+    required this.color,
+    required this.index,
+    required this.total,
+    this.compact = false,
+  });
+
+  final String question;
+  final Color color;
+  final int index;
+  final int total;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: BoxConstraints(minHeight: compact ? 0 : 170),
+      padding: EdgeInsets.all(compact ? 14 : 18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Colors.white,
+            color.withValues(alpha: 0.08),
+            const Color(0xFFFFF7EA),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: color.withValues(alpha: 0.24), width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.13),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            right: compact ? -4 : 2,
+            top: compact ? -8 : -10,
+            child: Text('🦋', style: TextStyle(fontSize: compact ? 24 : 30)),
+          ),
+          Positioned(
+            left: compact ? -2 : 4,
+            bottom: compact ? -5 : -2,
+            child: Text('🌸', style: TextStyle(fontSize: compact ? 20 : 26)),
+          ),
+          Row(
+            children: [
+              Image.asset(
+                'assets/images/animals_and_behaviors/bunny_happy_face.png',
+                width: compact ? 60 : 72,
+                height: compact ? 60 : 72,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) =>
+                    Text('🐰', style: TextStyle(fontSize: compact ? 46 : 56)),
+              ),
+              SizedBox(width: compact ? 12 : 14),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          _Ui.questionBadge(index, total, context),
+                          style: TextStyle(
+                            color: color,
+                            fontSize: compact ? 11 : 12,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  // answer buttons
-                  Row(
-                    children: options.map((opt) {
-                      final isCorrect = opt['correct'] as bool;
-                      final wasAnswered = _correct != null;
-                      Color bg = Colors.white;
-                      Color border = Colors.grey.shade300;
-                      if (wasAnswered && isCorrect) {
-                        bg = Colors.green.shade50;
-                        border = Colors.green;
-                      } else if (wasAnswered &&
-                          !isCorrect &&
-                          _correct == false) {
-                        bg = Colors.red.shade50;
-                        border = Colors.red.shade300;
-                      }
-                      return Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: GestureDetector(
-                            onTap:
-                                wasAnswered ? null : () => _onChoice(isCorrect),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              decoration: BoxDecoration(
-                                color: bg,
-                                borderRadius: BorderRadius.circular(22),
-                                border: Border.all(color: border, width: 3),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.06),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 5),
-                                  ),
-                                ],
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(opt['emoji'] as String,
-                                      style: const TextStyle(fontSize: 44)),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    opt['label'] as String,
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w900,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 20),
-                  // feedback
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
-                    child: _correct == null
-                        ? const SizedBox(height: 44, key: ValueKey('empty'))
-                        : Container(
-                            key: ValueKey(_correct),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 20, vertical: 14),
-                            decoration: BoxDecoration(
-                              color: _correct!
-                                  ? Colors.green.shade50
-                                  : Colors.orange.shade50,
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(
-                                color: _correct!
-                                    ? Colors.green
-                                    : Colors.orange.shade300,
-                                width: 2,
-                              ),
-                            ),
-                            child: Text(
-                              _correct!
-                                  ? '🌟 නියමයි! හරියටම හිතුවා!'
-                                  : '🙈 ඕකෙ නෙවෙයි... නැවත උත්සාහ කරමු!',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                                color: _correct!
-                                    ? Colors.green.shade700
-                                    : Colors.orange.shade700,
-                              ),
-                            ),
-                          ),
-                  ),
-                  const SizedBox(height: 20),
-                  // progress dots
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(widget.questions.length, (i) {
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        margin: const EdgeInsets.symmetric(horizontal: 5),
-                        width: i == _index ? 22 : 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color:
-                              i <= _index ? widget.color : Colors.grey.shade300,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      );
-                    }),
-                  ),
-                  const SizedBox(height: 8),
-                ],
+                    SizedBox(height: compact ? 8 : 12),
+                    Text(
+                      question,
+                      textAlign: TextAlign.center,
+                      maxLines: compact ? 3 : 4,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _darken(color, 0.18),
+                        fontSize: compact ? 17 : 22,
+                        height: compact ? 1.15 : 1.22,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ),
               ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuizAnswerCard extends StatelessWidget {
+  const _QuizAnswerCard({
+    required this.emoji,
+    required this.label,
+    required this.color,
+    required this.isCorrectAnswer,
+    required this.answeredCorrectly,
+    required this.onTap,
+  });
+
+  final String emoji;
+  final String label;
+  final Color color;
+  final bool isCorrectAnswer;
+  final bool? answeredCorrectly;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final answered = answeredCorrectly != null;
+    final showCorrect = answered && isCorrectAnswer;
+    final showWrong =
+        answered && !isCorrectAnswer && answeredCorrectly == false;
+    final borderColor = showCorrect
+        ? Colors.green.shade500
+        : showWrong
+            ? Colors.orange.shade400
+            : color.withValues(alpha: 0.26);
+    final cardTint = showCorrect
+        ? Colors.green.shade50
+        : showWrong
+            ? Colors.orange.shade50
+            : Colors.white;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedScale(
+        duration: const Duration(milliseconds: 180),
+        scale: showCorrect ? 1.04 : 1.0,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                cardTint,
+                color.withValues(alpha: showCorrect ? 0.14 : 0.05),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: borderColor, width: showCorrect ? 4 : 3),
+            boxShadow: [
+              BoxShadow(
+                color: borderColor.withValues(alpha: 0.20),
+                blurRadius: showCorrect ? 18 : 12,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                right: 4,
+                top: 2,
+                child: Text(
+                  showCorrect
+                      ? '🌟'
+                      : showWrong
+                          ? '💭'
+                          : '🍃',
+                  style: const TextStyle(fontSize: 22),
+                ),
+              ),
+              Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(emoji, style: const TextStyle(fontSize: 54)),
+                    const SizedBox(height: 10),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: showCorrect
+                            ? Colors.green.shade700
+                            : _darken(color, 0.22),
+                        fontSize: 17,
+                        height: 1.18,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -645,7 +947,174 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+class _QuizCompactAnswerButton extends StatelessWidget {
+  const _QuizCompactAnswerButton({
+    required this.emoji,
+    required this.label,
+    required this.color,
+    required this.isCorrectAnswer,
+    required this.answeredCorrectly,
+    required this.onTap,
+  });
+
+  final String emoji;
+  final String label;
+  final Color color;
+  final bool isCorrectAnswer;
+  final bool? answeredCorrectly;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final answered = answeredCorrectly != null;
+    final showCorrect = answered && isCorrectAnswer;
+    final showWrong =
+        answered && !isCorrectAnswer && answeredCorrectly == false;
+    final borderColor = showCorrect
+        ? Colors.green.shade500
+        : showWrong
+            ? Colors.orange.shade400
+            : color.withValues(alpha: 0.34);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: showCorrect
+              ? Colors.green.shade50
+              : showWrong
+                  ? Colors.orange.shade50
+                  : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: borderColor, width: showCorrect ? 3 : 2),
+          boxShadow: [
+            BoxShadow(
+              color: borderColor.withValues(alpha: 0.16),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned(
+              right: 0,
+              top: -2,
+              child: Text(
+                showCorrect
+                    ? '🌟'
+                    : showWrong
+                        ? '💭'
+                        : '🍃',
+                style: const TextStyle(fontSize: 16),
+              ),
+            ),
+            Row(
+              children: [
+                Text(emoji, style: const TextStyle(fontSize: 36)),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: showCorrect
+                          ? Colors.green.shade700
+                          : _darken(color, 0.2),
+                      fontSize: 16,
+                      height: 1.15,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuizFeedbackBubble extends StatelessWidget {
+  const _QuizFeedbackBubble({required this.correct, super.key});
+
+  final bool correct;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = correct ? Colors.green.shade700 : Colors.orange.shade700;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      decoration: BoxDecoration(
+        color: correct ? Colors.green.shade50 : Colors.orange.shade50,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: correct ? Colors.green.shade300 : Colors.orange.shade300,
+          width: 2,
+        ),
+      ),
+      child: Text(
+        correct
+            ? _Ui.quizCorrect.of(context)
+            : _Ui.quizWrong.of(context),
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          color: color,
+          fontSize: 15,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+    );
+  }
+}
+
+class _QuizProgressTrail extends StatelessWidget {
+  const _QuizProgressTrail({
+    required this.color,
+    required this.index,
+    required this.total,
+    super.key,
+  });
+
+  final Color color;
+  final int index;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List.generate(total, (i) {
+        final active = i <= index;
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          margin: const EdgeInsets.symmetric(horizontal: 5),
+          width: i == index ? 26 : 12,
+          height: 12,
+          decoration: BoxDecoration(
+            color: active ? color : Colors.white,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: color.withValues(alpha: 0.24), width: 2),
+          ),
+          child: active && i == index
+              ? const Center(
+                  child: Text('✓', style: TextStyle(fontSize: 8)),
+                )
+              : null,
+        );
+      }),
+    );
+  }
+}
+
+// Activity widgets
 
 /// Header card: back button, activity title, stars badge, progress pill
 /// and an audio button that reads the activity prompt aloud.
@@ -678,6 +1147,7 @@ class _ExplorerTopBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: color.withValues(alpha: 0.12), width: 2),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
@@ -701,7 +1171,7 @@ class _ExplorerTopBar extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              activity.title,
+              activity.title.of(context),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -765,7 +1235,14 @@ class _ExplorerMascotBar extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(14, 8, 14, 14),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        gradient: LinearGradient(
+          colors: [
+            Colors.white,
+            color.withValues(alpha: 0.06),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: color.withValues(alpha: 0.18), width: 2),
       ),
@@ -838,8 +1315,16 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
       builder: (context, constraints) {
         final compact = constraints.maxHeight < 320;
         final cardDecoration = BoxDecoration(
-          color: Colors.white,
+          gradient: LinearGradient(
+            colors: [
+              Colors.white,
+              widget.color.withValues(alpha: 0.06),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
           borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: widget.color.withValues(alpha: 0.14)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.07),
@@ -850,7 +1335,7 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
         );
 
         final cardChild = compact
-            // ── Landscape: emoji+name left | choices right ──────────────────
+            // Landscape: emoji+name left, choices right
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -901,7 +1386,7 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
                   ),
                 ],
               )
-            // ── Portrait: original vertical layout ──────────────────────────
+            // Portrait: original vertical layout
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -948,12 +1433,14 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
               ),
               _PrimaryButton(
                 color: widget.color,
-                label: done ? 'සාක්ෂි සුරකින්න' : 'ඊළඟ පරීක්ෂණය',
+                label: done ? _Ui.saveEvidence.of(context) : _Ui.nextExperiment.of(context),
                 enabled: _prediction != null && _observed != null,
                 onTap: () {
                   _evidence.add('${object['name']}: $_prediction → $_observed');
                   if (_index == objects.length - 1) {
-                    widget.onCompleted();
+                    _ExplorerAudio.playTaskDone();
+                    Future.delayed(
+                        const Duration(milliseconds: 1300), widget.onCompleted);
                   } else {
                     setState(() {
                       _index++;
@@ -998,235 +1485,26 @@ class _ChoiceRow extends StatelessWidget {
           children: [
             Expanded(
               child: _PillChoice(
-                label: 'පාවෙයි',
+                label: _Ui.floatLabel.of(context),
                 emoji: '🛟',
-                selected: selected == 'පාවෙයි',
+                selected: selected == 'float',
                 color: color,
-                onTap: onSelected == null ? null : () => onSelected!('පාවෙයි'),
+                onTap: onSelected == null ? null : () => onSelected!('float'),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: _PillChoice(
-                label: 'ගිලෙයි',
+                label: _Ui.sinkLabel.of(context),
                 emoji: '⬇️',
-                selected: selected == 'ගිලෙයි',
+                selected: selected == 'sink',
                 color: color,
-                onTap: onSelected == null ? null : () => onSelected!('ගිලෙයි'),
+                onTap: onSelected == null ? null : () => onSelected!('sink'),
               ),
             ),
           ],
         ),
       ],
-    );
-  }
-}
-
-/// Shown before a drag-and-drop sorting activity starts. Plays a looping
-/// animation of one example item being dragged into its matching zone so
-/// kids understand what they need to do before they try it themselves.
-class _DragDropPracticeDemo extends StatefulWidget {
-  const _DragDropPracticeDemo({
-    required this.color,
-    required this.item,
-    required this.category,
-    required this.onContinue,
-  });
-
-  final Color color;
-  final Map<String, dynamic> item;
-  final Map<String, dynamic> category;
-  final VoidCallback onContinue;
-
-  @override
-  State<_DragDropPracticeDemo> createState() => _DragDropPracticeDemoState();
-}
-
-class _DragDropPracticeDemoState extends State<_DragDropPracticeDemo>
-    with SingleTickerProviderStateMixin {
-  static const _start = Alignment(-0.65, 0.4);
-  static const _end = Alignment(0.65, -0.35);
-
-  late final AnimationController _controller;
-  late final Animation<Alignment> _itemAlign;
-  late final Animation<double> _scale;
-  late final Animation<double> _zoneHighlight;
-  bool _disposed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1100),
-    );
-    _itemAlign = AlignmentTween(begin: _start, end: _end).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.75, curve: Curves.easeInOut),
-      ),
-    );
-    _scale = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.85), weight: 75),
-      TweenSequenceItem(tween: Tween(begin: 0.85, end: 1.0), weight: 25),
-    ]).animate(_controller);
-    _zoneHighlight = CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.7, 1.0, curve: Curves.easeOut),
-    );
-    _loop();
-  }
-
-  Future<void> _loop() async {
-    while (!_disposed) {
-      await _controller.forward(from: 0);
-      if (_disposed) return;
-      await Future.delayed(const Duration(milliseconds: 700));
-      if (_disposed) return;
-      await _controller.reverse();
-      if (_disposed) return;
-      await Future.delayed(const Duration(milliseconds: 400));
-    }
-  }
-
-  @override
-  void dispose() {
-    _disposed = true;
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-            decoration: BoxDecoration(
-              color: widget.color.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                  color: widget.color.withValues(alpha: 0.30), width: 2),
-            ),
-            child: const Text(
-              'මෙන්න මේ විදිහට ඇඟිල්ලෙන් අල්ලගෙන, ඇදගෙන, හරි තැනට දාන්න! 👆',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.w900, height: 1.3),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Expanded(
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (context, child) {
-                return Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Align(
-                      alignment: _end,
-                      child: Container(
-                        width: 110,
-                        height: 110,
-                        decoration: BoxDecoration(
-                          color: Color.lerp(
-                            Colors.white,
-                            widget.color.withValues(alpha: 0.20),
-                            _zoneHighlight.value,
-                          ),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(color: widget.color, width: 3),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(widget.category['icon'],
-                                style: const TextStyle(fontSize: 32)),
-                            const SizedBox(height: 4),
-                            Text(
-                              widget.category['name'],
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: widget.color,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Align(
-                      alignment: _itemAlign.value,
-                      child: Transform.scale(
-                        scale: _scale.value,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          alignment: Alignment.center,
-                          children: [
-                            Container(
-                              width: 100,
-                              height: 100,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: widget.color.withValues(alpha: 0.25),
-                                  width: 2,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.10),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(widget.item['emoji'],
-                                      style: const TextStyle(fontSize: 36)),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    widget.item['name'],
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w900,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Positioned(
-                              right: -10,
-                              bottom: -10,
-                              child: Icon(Icons.touch_app_rounded,
-                                  color: widget.color, size: 34),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 16),
-          _PrimaryButton(
-            color: widget.color,
-            label: 'තේරුණා! දැන් මං කරන්නම් 🚀',
-            enabled: true,
-            onTap: widget.onContinue,
-          ),
-        ],
-      ),
     );
   }
 }
@@ -1253,24 +1531,9 @@ class _SortingActivityState extends State<_SortingActivity> {
       List<Map<String, dynamic>>.from(widget.data['categories']);
   final Set<int> _sorted = {};
   String? _feedback;
-  bool _showingPractice = true;
 
   @override
   Widget build(BuildContext context) {
-    if (_showingPractice) {
-      final demoItem = _items.first;
-      final demoCategory = _categories.firstWhere(
-        (category) => category['id'] == demoItem['category'],
-        orElse: () => _categories.first,
-      );
-      return _DragDropPracticeDemo(
-        color: widget.color,
-        item: demoItem,
-        category: demoCategory,
-        onContinue: () => setState(() => _showingPractice = false),
-      );
-    }
-
     final currentIndex =
         List<int>.generate(_items.length, (index) => index).firstWhere(
       (index) => !_sorted.contains(index),
@@ -1280,54 +1543,109 @@ class _SortingActivityState extends State<_SortingActivity> {
 
     // Builds a single DragTarget zone card (used in both layouts)
     Widget buildZone(Map<String, dynamic> category) {
+      final placed = _items
+          .asMap()
+          .entries
+          .where((entry) =>
+              _sorted.contains(entry.key) &&
+              entry.value['category'] == category['id'])
+          .length;
       return Expanded(
         child: DragTarget<Map<String, dynamic>>(
           onWillAcceptWithDetails: (_) => true,
           onAcceptWithDetails: (details) {
             final item = details.data;
             if (item['category'] == category['id']) {
+              _ExplorerAudio.playCorrectBeep();
               setState(() {
                 _sorted.add(item['_index'] as int);
-                _feedback = 'නියමයි! ${item['name']} හරි තැනට ගියා.';
+                _feedback = _Ui.sortCorrect(item['name'], context);
               });
               if (_sorted.length == _items.length) {
+                Future.delayed(const Duration(milliseconds: 500), () {
+                  _ExplorerAudio.playTaskDone();
+                });
                 Future.delayed(
-                    const Duration(milliseconds: 600), widget.onCompleted);
+                    const Duration(milliseconds: 1800), widget.onCompleted);
               }
             } else {
+              _ExplorerAudio.playWrongBeep();
               setState(() {
-                _feedback = 'තව ටිකක් හිතමු. ${item['name']} වෙන තැනකට යයි.';
+                _feedback = _Ui.sortWrong(item['name'], context);
               });
             }
           },
           builder: (context, candidate, rejected) {
-            return Container(
+            final active = candidate.isNotEmpty;
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
               margin: const EdgeInsets.all(8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
-                color: candidate.isEmpty
-                    ? Colors.white
-                    : widget.color.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(24),
+                gradient: LinearGradient(
+                  colors: active
+                      ? [
+                          widget.color.withValues(alpha: 0.22),
+                          Colors.white,
+                        ]
+                      : [
+                          Colors.white,
+                          widget.color.withValues(alpha: 0.06),
+                        ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(26),
                 border: Border.all(
-                  color:
-                      candidate.isEmpty ? Colors.grey.shade300 : widget.color,
+                  color: active
+                      ? widget.color
+                      : widget.color.withValues(alpha: 0.26),
                   width: 3,
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: widget.color.withValues(alpha: active ? 0.22 : 0.08),
+                    blurRadius: active ? 16 : 8,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(category['icon'], style: const TextStyle(fontSize: 38)),
+                  Text(category['icon'], style: const TextStyle(fontSize: 36)),
                   const SizedBox(height: 6),
                   Text(
                     category['name'],
                     textAlign: TextAlign.center,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: widget.color,
-                      fontSize: 14,
+                      fontSize: 13,
+                      height: 1.15,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
+                  if (placed > 0) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 9, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.82),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '$placed',
+                        style: TextStyle(
+                          color: widget.color,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             );
@@ -1337,8 +1655,8 @@ class _SortingActivityState extends State<_SortingActivity> {
     }
 
     final draggableChild = current == null
-        ? const Text('සියල්ල වර්ග කර අවසන්! 🌟',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900))
+        ? Text(_Ui.allSorted.of(context),
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900))
         : Draggable<Map<String, dynamic>>(
             data: {...current, '_index': currentIndex},
             feedback: Material(
@@ -1355,17 +1673,37 @@ class _SortingActivityState extends State<_SortingActivity> {
     final instructionBar = Container(
       width: double.infinity,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: Colors.white.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: widget.color.withValues(alpha: 0.16)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
-      child: Text(
-        _feedback ?? widget.data['instruction'],
-        textAlign: TextAlign.center,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            _feedback == null ? '👀' : '✨',
+            style: const TextStyle(fontSize: 19),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              _feedback ?? widget.data['instruction'],
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
+            ),
+          ),
+        ],
       ),
     );
 
@@ -1374,14 +1712,27 @@ class _SortingActivityState extends State<_SortingActivity> {
         final compact = constraints.maxHeight < 320;
 
         if (compact) {
-          // ── Landscape: draggable LEFT | drop zones RIGHT (stacked) ────────
+          // Landscape: draggable left, drop zones right
           return Column(
             children: [
               instructionBar,
               Expanded(
                 child: Row(
                   children: [
-                    Expanded(child: Center(child: draggableChild)),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _DragPracticeHint(
+                            color: widget.color,
+                            compact: true,
+                            label: _Ui.dragDrop.of(context),
+                          ),
+                          const SizedBox(height: 8),
+                          Flexible(child: Center(child: draggableChild)),
+                        ],
+                      ),
+                    ),
                     Expanded(
                       child: Column(
                         children: _categories.map(buildZone).toList(),
@@ -1394,11 +1745,16 @@ class _SortingActivityState extends State<_SortingActivity> {
           );
         }
 
-        // ── Portrait: original vertical layout ────────────────────────────
+        // Portrait: original vertical layout
         final dropH = (constraints.maxHeight * 0.44).clamp(130.0, 215.0);
         return Column(
           children: [
             instructionBar,
+            _DragPracticeHint(
+              color: widget.color,
+              compact: constraints.maxHeight < 520,
+              label: _Ui.dragHint.of(context),
+            ),
             Expanded(child: Center(child: draggableChild)),
             SizedBox(
               height: dropH,
@@ -1411,6 +1767,180 @@ class _SortingActivityState extends State<_SortingActivity> {
       },
     );
   }
+}
+
+class _DragPracticeHint extends StatefulWidget {
+  const _DragPracticeHint({
+    required this.color,
+    required this.label,
+    this.compact = false,
+  });
+
+  final Color color;
+  final String label;
+  final bool compact;
+
+  @override
+  State<_DragPracticeHint> createState() => _DragPracticeHintState();
+}
+
+class _DragPracticeHintState extends State<_DragPracticeHint>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1700),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final height = widget.compact ? 54.0 : 70.0;
+    return Container(
+      height: height,
+      margin: EdgeInsets.symmetric(
+        horizontal: widget.compact ? 8 : 16,
+        vertical: widget.compact ? 2 : 4,
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: widget.compact ? 10 : 14,
+        vertical: widget.compact ? 6 : 8,
+      ),
+      decoration: BoxDecoration(
+        color: widget.color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: widget.color.withValues(alpha: 0.18)),
+      ),
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final t = Curves.easeInOut.transform(_controller.value);
+          return Row(
+            children: [
+              _MiniItem(color: widget.color),
+              Expanded(
+                child: SizedBox(
+                  height: widget.compact ? 28 : 38,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _DottedLinePainter(widget.color),
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment(-0.82 + (1.64 * t), 0.1),
+                        child: Transform.rotate(
+                          angle: -0.18 + (0.12 * t),
+                          child: Text(
+                            '👆',
+                            style:
+                                TextStyle(fontSize: widget.compact ? 24 : 30),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              _MiniBasket(color: widget.color),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  widget.label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _darken(widget.color, 0.16),
+                    fontSize: widget.compact ? 11 : 12,
+                    height: 1.1,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _MiniItem extends StatelessWidget {
+  const _MiniItem({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 38,
+      height: 38,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: color.withValues(alpha: 0.28), width: 2),
+      ),
+      child: const Text('🌸', style: TextStyle(fontSize: 22)),
+    );
+  }
+}
+
+class _MiniBasket extends StatelessWidget {
+  const _MiniBasket({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 42,
+      height: 38,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.35), width: 2),
+      ),
+      child: const Text('🧺', style: TextStyle(fontSize: 22)),
+    );
+  }
+}
+
+class _DottedLinePainter extends CustomPainter {
+  const _DottedLinePainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color.withValues(alpha: 0.42)
+      ..style = PaintingStyle.fill;
+    const dotCount = 9;
+    for (var i = 0; i < dotCount; i++) {
+      final x = size.width * (i + 1) / (dotCount + 1);
+      final y = size.height / 2;
+      canvas.drawCircle(Offset(x, y), 3.0, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DottedLinePainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class _ObservationJournal extends StatefulWidget {
@@ -1472,7 +2002,7 @@ class _ObservationJournalState extends State<_ObservationJournal> {
               borderRadius: BorderRadius.circular(18),
             ),
             child: Text(
-              'දිනපොත: ${widget.data['reflection']}',
+              '${_Ui.diaryPrefix.of(context)} ${widget.data['reflection']}',
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
             ),
@@ -1480,9 +2010,13 @@ class _ObservationJournalState extends State<_ObservationJournal> {
           const SizedBox(height: 12),
           _PrimaryButton(
             color: widget.color,
-            label: 'නිරීක්ෂණය සුරකින්න',
+            label: _Ui.saveObservation.of(context),
             enabled: _selected != null,
-            onTap: widget.onCompleted,
+            onTap: () {
+              _ExplorerAudio.playTaskDone();
+              Future.delayed(
+                  const Duration(milliseconds: 1300), widget.onCompleted);
+            },
           ),
         ],
       ),
@@ -1546,12 +2080,17 @@ class _CommunityMatchState extends State<_CommunityMatch> {
           const SizedBox(height: 18),
           _PrimaryButton(
             color: widget.color,
-            label: _index == pairs.length - 1 ? 'සුරකින්න' : 'ඊළඟ',
+            label: _index == pairs.length - 1 ? _Ui.save.of(context) : _Ui.next.of(context),
             enabled: _selected != null,
             onTap: () {
               if (_selected == pair['place']) {
+                _ExplorerAudio.playCorrectBeep();
                 if (_index == pairs.length - 1) {
-                  widget.onCompleted();
+                  Future.delayed(const Duration(milliseconds: 500), () {
+                    _ExplorerAudio.playTaskDone();
+                  });
+                  Future.delayed(
+                      const Duration(milliseconds: 1800), widget.onCompleted);
                 } else {
                   setState(() {
                     _index++;
@@ -1559,8 +2098,9 @@ class _CommunityMatchState extends State<_CommunityMatch> {
                   });
                 }
               } else {
+                _ExplorerAudio.playWrongBeep();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('නැවත උත්සාහ කරමු.')),
+                  SnackBar(content: Text(_Ui.tryAgain.of(context))),
                 );
               }
             },
@@ -1571,10 +2111,7 @@ class _CommunityMatchState extends State<_CommunityMatch> {
   }
 }
 
-/// A STEAM challenge walks the kid through it one screen at a time —
-/// materials as icon cards, then one big-icon step at a time, then a
-/// "share" card — so there's never a wall of text to read.
-class _SteamChallenge extends StatefulWidget {
+class _SteamChallenge extends StatelessWidget {
   const _SteamChallenge({
     required this.data,
     required this.color,
@@ -1586,237 +2123,41 @@ class _SteamChallenge extends StatefulWidget {
   final VoidCallback onCompleted;
 
   @override
-  State<_SteamChallenge> createState() => _SteamChallengeState();
-}
-
-class _SteamChallengeState extends State<_SteamChallenge> {
-  int _page = 0;
-
-  @override
   Widget build(BuildContext context) {
-    final materials =
-        List<Map<String, dynamic>>.from(widget.data['materials']);
-    final steps = List<Map<String, dynamic>>.from(widget.data['steps']);
-    final share = Map<String, dynamic>.from(widget.data['share']);
-    final lastPage = steps.length + 1; // 0 = materials, last = share
-
-    Widget body;
-    if (_page == 0) {
-      body = _MaterialsPage(materials: materials, color: widget.color);
-    } else if (_page <= steps.length) {
-      body = _StepPage(
-        step: steps[_page - 1],
-        index: _page,
-        total: steps.length,
-        color: widget.color,
-      );
-    } else {
-      body = _SharePage(share: share, color: widget.color);
-    }
-
-    return Padding(
+    final materials = List<String>.from(data['materials']);
+    final steps = List<String>.from(data['steps']);
+    return ListView(
       padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Expanded(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 240),
-              child: KeyedSubtree(key: ValueKey(_page), child: body),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(lastPage + 1, (i) {
-              return AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                width: i == _page ? 20 : 9,
-                height: 9,
-                decoration: BoxDecoration(
-                  color:
-                      i <= _page ? widget.color : Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-              );
-            }),
-          ),
-          const SizedBox(height: 14),
-          _PrimaryButton(
-            color: widget.color,
-            label: _page == lastPage ? 'අභියෝගය සම්පූර්ණයි' : 'ඊළඟ',
-            enabled: true,
-            onTap: () {
-              if (_page == lastPage) {
-                widget.onCompleted();
-              } else {
-                setState(() => _page++);
-              }
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// "What you need" — a row of big icon cards, one per material.
-class _MaterialsPage extends StatelessWidget {
-  const _MaterialsPage({required this.materials, required this.color});
-
-  final List<Map<String, dynamic>> materials;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text('🧰', style: TextStyle(fontSize: 48)),
-        const SizedBox(height: 8),
-        const Text(
-          'අවශ්‍ය දේ',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+        _SectionCard(
+          title: _Ui.materialsTitle.of(context),
+          icon: '🧰',
+          children: materials.map((item) => '• $item').toList(),
         ),
-        const SizedBox(height: 20),
-        Wrap(
-          spacing: 14,
-          runSpacing: 14,
-          alignment: WrapAlignment.center,
-          children: materials.map((item) {
-            return Container(
-              width: 110,
-              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: color.withValues(alpha: 0.22), width: 2),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
-                    blurRadius: 10,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(item['emoji'], style: const TextStyle(fontSize: 40)),
-                  const SizedBox(height: 8),
-                  Text(
-                    item['label'],
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
-                  ),
-                ],
-              ),
-            );
-          }).toList(),
+        const SizedBox(height: 14),
+        _SectionCard(
+          title: 'Ask - Imagine - Make - Observe - Improve',
+          icon: '🧪',
+          children: steps,
+        ),
+        const SizedBox(height: 14),
+        _SectionCard(
+          title: 'Share',
+          icon: '🎤',
+          children: [data['share']],
+        ),
+        const SizedBox(height: 18),
+        _PrimaryButton(
+          color: color,
+          label: _Ui.challengeDone.of(context),
+          enabled: true,
+          onTap: () {
+            _ExplorerAudio.playTaskDone();
+            Future.delayed(
+                const Duration(milliseconds: 1300), onCompleted);
+          },
         ),
       ],
-    );
-  }
-}
-
-/// One STEAM step at a time: a big emoji, a step counter pill and a
-/// short instruction (a few words, not a sentence).
-class _StepPage extends StatelessWidget {
-  const _StepPage({
-    required this.step,
-    required this.index,
-    required this.total,
-    required this.color,
-  });
-
-  final Map<String, dynamic> step;
-  final int index;
-  final int total;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 360),
-        padding: const EdgeInsets.all(28),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.07),
-              blurRadius: 14,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                'පියවර $index/$total',
-                style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 13),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Text(step['emoji'], style: const TextStyle(fontSize: 72)),
-            const SizedBox(height: 18),
-            Text(
-              step['text'],
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, height: 1.3),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Final "tell someone about it" card.
-class _SharePage extends StatelessWidget {
-  const _SharePage({required this.share, required this.color});
-
-  final Map<String, dynamic> share;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 360),
-        padding: const EdgeInsets.all(28),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.07),
-              blurRadius: 14,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(share['emoji'], style: const TextStyle(fontSize: 72)),
-            const SizedBox(height: 18),
-            Text(
-              share['text'],
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, height: 1.3),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -1886,16 +2227,81 @@ class _EcoMissionState extends State<_EcoMission> {
             ),
           ),
           Text(
-            'පොරොන්දුව: ${widget.data['promise']}',
+            '${_Ui.promisePrefix.of(context)} ${widget.data['promise']}',
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 12),
           _PrimaryButton(
             color: widget.color,
-            label: 'පරිසර මෙහෙයුම සුරකින්න',
+            label: _Ui.saveEcoMission.of(context),
             enabled: _selectedUnsafe.containsAll(unsafeLabels),
-            onTap: widget.onCompleted,
+            onTap: () {
+              _ExplorerAudio.playTaskDone();
+              Future.delayed(
+                  const Duration(milliseconds: 1300), widget.onCompleted);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({
+    required this.title,
+    required this.icon,
+    required this.children,
+  });
+
+  final String title;
+  final String icon;
+  final List<String> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [
+            Colors.white,
+            Color(0xFFFFFBF2),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFFFECB3), width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '$icon $title',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 12),
+          ...children.map(
+            (child) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                child,
+                style: const TextStyle(
+                  fontSize: 15,
+                  height: 1.35,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -1916,7 +2322,14 @@ class _ObjectCard extends StatelessWidget {
       height: 150,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: Colors.white,
+        gradient: LinearGradient(
+          colors: [
+            Colors.white,
+            color.withValues(alpha: 0.06),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(26),
         border: Border.all(color: color.withValues(alpha: 0.22), width: 2),
         boxShadow: [
@@ -1981,6 +2394,15 @@ class _PillChoice extends StatelessWidget {
             color: selected ? color : Colors.grey.shade300,
             width: selected ? 3 : 2,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: selected
+                  ? color.withValues(alpha: 0.14)
+                  : Colors.black.withValues(alpha: 0.04),
+              blurRadius: selected ? 12 : 8,
+              offset: const Offset(0, 5),
+            ),
+          ],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -2068,14 +2490,14 @@ class _CompletionOverlay extends StatelessWidget {
                       const Text('🌟', style: TextStyle(fontSize: 70)),
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'ගවේෂණ සාක්ෂි සුරැකුණා!',
+                Text(
+                  _Ui.evidenceSaved.of(context),
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'නිරීක්ෂණය, අනුමානය සහ ක්‍රියාවලිය ප්‍රගතියට එක් වුණා.',
+                Text(
+                  _Ui.evidenceBody.of(context),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Color(0xFF5D6F68),
@@ -2087,7 +2509,7 @@ class _CompletionOverlay extends StatelessWidget {
                 const SizedBox(height: 18),
                 _PrimaryButton(
                   color: const Color(0xFF1B7F5A),
-                  label: 'හරි',
+                  label: _Ui.ok.of(context),
                   enabled: true,
                   onTap: onClose,
                 ),
@@ -2098,4 +2520,116 @@ class _CompletionOverlay extends StatelessWidget {
       ),
     );
   }
+}
+
+// ── Translated UI strings ─────────────────────────────────────────────────────
+
+class _Ui {
+  _Ui._();
+  static const quizCorrect = LocalizedText(
+    '🌟 නියමයි! හරියටම හිතුවා!',
+    ta: '🌟 அருமை! சரியாக யோசித்தீர்கள்!',
+    en: '🌟 Great! You got it right!',
+  );
+  static const quizWrong = LocalizedText(
+    '💛 තව ටිකක් හිතමු. නැවත උත්සාහ කරමු!',
+    ta: '💛 இன்னும் யோசிப்போம். மீண்டும் முயற்சிப்போம்!',
+    en: '💛 Let\'s think more. Try again!',
+  );
+  static const saveEvidence = LocalizedText('සාක්ෂි සුරකින්න', ta: 'சான்றுகளை சேமி', en: 'Save evidence');
+  static const nextExperiment = LocalizedText('ඊළඟ පරීක්ෂණය', ta: 'அடுத்த பரிசோதனை', en: 'Next experiment');
+  static const allSorted = LocalizedText('සියල්ල වර්ග කර අවසන්! 🌟', ta: 'எல்லாம் வகைப்படுத்தப்பட்டது! 🌟', en: 'All sorted! 🌟');
+  static const dragDrop = LocalizedText('ඇදලා දමමු', ta: 'இழுத்து போடு', en: 'Drag & drop');
+  static const dragHint = LocalizedText('කාඩ් එක අල්ලා කූඩයට ඇදන්න', ta: 'கார்டைப் பிடித்து கூடையில் இழுங்கள்', en: 'Hold the card and drag to the basket');
+  static const saveObservation = LocalizedText('නිරීක්ෂණය සුරකින්න', ta: 'அவதானிப்பை சேமி', en: 'Save observation');
+  static const save = LocalizedText('සුරකින්න', ta: 'சேமி', en: 'Save');
+  static const next = LocalizedText('ඊළඟ', ta: 'அடுத்தது', en: 'Next');
+  static const tryAgain = LocalizedText('නැවත උත්සාහ කරමු.', ta: 'மீண்டும் முயற்சிப்போம்.', en: 'Let\'s try again.');
+  static const challengeDone = LocalizedText('අභියෝගය සම්පූර්ණයි', ta: 'சவால் முடிந்தது', en: 'Challenge complete');
+  static const saveEcoMission = LocalizedText('පරිසර මෙහෙයුම සුරකින්න', ta: 'சுற்றுச்சூழல் பணியை சேமி', en: 'Save eco mission');
+  static const evidenceSaved = LocalizedText('ගවේෂණ සාක්ෂි සුරැකුණා!', ta: 'ஆய்வு சான்றுகள் சேமிக்கப்பட்டன!', en: 'Explorer evidence saved!');
+  static const evidenceBody = LocalizedText(
+    'නිරීක්ෂණය, අනුමානය සහ ක්‍රියාවලිය ප්‍රගතියට එක් වුණා.',
+    ta: 'அவதானிப்பு, ஊகம் மற்றும் செயல்முறை முன்னேற்றத்தில் சேர்ந்தன.',
+    en: 'Observation, prediction and process added to your progress.',
+  );
+  static const ok = LocalizedText('හරි', ta: 'சரி', en: 'OK');
+  static const videoLoadFailed = LocalizedText('වීඩියෝව load වුණේ නැහැ', ta: 'வீடியோ ஏற்றப்படவில்லை', en: 'Video failed to load');
+  static const diaryPrefix = LocalizedText('දිනපොත:', ta: 'நாட்குறிப்பு:', en: 'Diary:');
+  static const promisePrefix = LocalizedText('පොරොන්දුව:', ta: 'உறுதிமொழி:', en: 'Promise:');
+  static const materialsTitle = LocalizedText('අවශ්‍ය දේ', ta: 'தேவையானவை', en: 'Materials needed');
+  static const floatLabel = LocalizedText('පාවෙයි', ta: 'மிதக்கும்', en: 'Floats');
+  static const sinkLabel = LocalizedText('ගිලෙයි', ta: 'மூழ்கும்', en: 'Sinks');
+
+  static String videoQuestion(int index, int total, BuildContext ctx) {
+    final lang = Localizations.localeOf(ctx).languageCode;
+    return switch (lang) {
+      'ta' => 'வீடியோ கேள்வி ${index + 1}/$total',
+      'en' => 'Video question ${index + 1}/$total',
+      _ => 'වීඩියෝ ප්‍රශ්නය ${index + 1}/$total',
+    };
+  }
+
+  static String questionBadge(int index, int total, BuildContext ctx) {
+    final lang = Localizations.localeOf(ctx).languageCode;
+    return switch (lang) {
+      'ta' => 'கேள்வி ${index + 1}/$total',
+      'en' => 'Question ${index + 1}/$total',
+      _ => 'ප්‍රශ්නය ${index + 1}/$total',
+    };
+  }
+
+  static String sortCorrect(String name, BuildContext ctx) {
+    final lang = Localizations.localeOf(ctx).languageCode;
+    return switch (lang) {
+      'ta' => 'அருமை! $name சரியான இடத்திற்கு சென்றது.',
+      'en' => 'Great! $name went to the right place.',
+      _ => 'නියමයි! $name හරි තැනට ගියා.',
+    };
+  }
+
+  static String sortWrong(String name, BuildContext ctx) {
+    final lang = Localizations.localeOf(ctx).languageCode;
+    return switch (lang) {
+      'ta' => 'இன்னும் யோசிப்போம். $name வேறு இடத்திற்கு செல்லும்.',
+      'en' => 'Let\'s think more. $name goes somewhere else.',
+      _ => 'තව ටිකක් හිතමු. $name වෙන තැනකට යයි.',
+    };
+  }
+}
+
+// ── Explorer Audio Helper ─────────────────────────────────────────────────────
+
+class _ExplorerAudio {
+  static final _player = AudioPlayer();
+  static final _rand = math.Random();
+
+  // Tier 1 — quick beep for individual question right/wrong
+  static void playCorrectBeep() => _play('audio/correct.mp3');
+  static void playWrongBeep() => _play('audio/wrong.mp3');
+
+  // Tier 2 — celebratory voice when a full task is completed
+  //          (all items sorted, all quiz Qs answered, all pairs matched, etc.)
+  static const _taskDoneFiles = [
+    'audio/correct_ans_feed_01.mp3',
+  ];
+  static void playTaskDone() =>
+      _play(_taskDoneFiles[_rand.nextInt(_taskDoneFiles.length)]);
+
+  // Tier 3 — big celebration when the whole activity is finished
+  static void playActivityDone() => _play('audio/explorer_happy_feed.mp3');
+
+  static Future<void> _play(String assetPath) async {
+    try {
+      await _player.stop();
+      await _player.play(AssetSource(assetPath));
+    } catch (_) {}
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+Color _darken(Color color, [double amount = 0.2]) {
+  final hsv = HSVColor.fromColor(color);
+  return hsv.withValue((hsv.value - amount).clamp(0.0, 1.0)).toColor();
 }

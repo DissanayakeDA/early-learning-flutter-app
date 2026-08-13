@@ -1,0 +1,492 @@
+import 'dart:ui' show ImageFilter;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../models/health_module.dart';
+import '../models/health_activity.dart';
+import 'activity_player_screen.dart';
+import '../widgets/healthy_header_bar.dart';
+
+class ModuleDetailScreen extends StatefulWidget {
+  final HealthModule module;
+  final VoidCallback onProgressChanged;
+
+  const ModuleDetailScreen({
+    required this.module,
+    required this.onProgressChanged,
+    super.key,
+  });
+
+  @override
+  State<ModuleDetailScreen> createState() => _ModuleDetailScreenState();
+}
+
+class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
+  Color get _themeColor {
+    final Map<String, Color> moduleColors = {
+      'handwashing_hero': const Color(0xFF1E88E5),
+      'bright_smile': const Color(0xFFFFD54F),
+      'healthy_plate': const Color(0xFF43A047),
+      'good_manners': const Color(0xFF8E24AA),
+      'safe_home': const Color(0xFFFB8C00),
+      'medicine_safety': const Color(0xFFE53935),
+      'electricity_safety': const Color(0xFF00ACC1),
+      'trusted_adult': const Color(0xFF00897B),
+      'body_safety': const Color(0xFF5E35B1),
+      'mosquito_detective': const Color(0xFF7CB342),
+      'road_safety': const Color(0xFF607D8B),
+      'fire_safety': const Color(0xFFE65100),
+      'active_body': const Color(0xFF558B2F),
+      'good_sleep': const Color(0xFF3F51B5),
+      'hydration_hero': const Color(0xFF00ACC1),
+      'animal_safety': const Color(0xFF6D4C41),
+      'eye_care': const Color(0xFFD48F1F),
+      'nail_care': const Color(0xFFD81B60),
+      'ear_care': const Color(0xFFFFCA28),
+      'clean_surroundings': const Color(0xFF2E7D32),
+    };
+    return moduleColors[widget.module.id] ?? const Color(0xFF0D8B6F);
+  }
+
+
+
+  void _navigateToActivity(BuildContext context, HealthActivity activity, String langCode) async {
+    // Force landscape before showing the screen
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+
+    if (!context.mounted) return;
+
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => ActivityPlayerScreen(
+          activity: activity,
+          languageCode: langCode,
+          onCompleted: () {
+            setState(() {});
+            widget.onProgressChanged();
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final themeColor = _themeColor;
+
+    return Scaffold(
+      body: Stack(
+        children: [
+          // Dynamic Gradient background matching module theme
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    themeColor.withOpacity(0.08),
+                    const Color(0xFFFDFBF7),
+                    const Color(0xFFF5EFE0),
+                  ],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+              ),
+            ),
+          ),
+          // Custom Bubble background overlay
+          Positioned.fill(
+            child: CustomPaint(
+              painter: BubblePainter(color: themeColor),
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.topLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: CircleAvatar(
+                      backgroundColor: Colors.white.withOpacity(0.5),
+                      child: const BackButton(),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                final isLandscape =
+                    MediaQuery.of(context).orientation == Orientation.landscape;
+
+                // Frosted glass effect header card with glow border
+                final headerCard = Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [themeColor, themeColor.darken(0.18)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(32),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.25),
+                      width: 1.5,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: themeColor.withOpacity(0.35),
+                        blurRadius: 16,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          shape: BoxShape.circle,
+                        ),
+                        child: SizedBox(
+                          width: 80,
+                          height: 80,
+                          child: Image.asset(
+                            'assets/icons/healthy_me/${widget.module.id}.png',
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        widget.module.sinhalaTitle,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                          shadows: [
+                            Shadow(
+                              color: Colors.black26,
+                              blurRadius: 4,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        widget.module.description,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.white.withOpacity(0.9),
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      // Styled Progress Bar Capsule
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: LinearProgressIndicator(
+                          value: widget.module.progress,
+                          minHeight: 10,
+                          backgroundColor: Colors.white.withOpacity(0.28),
+                          valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'ප්‍රගතිය: ${(widget.module.progress * 100).toInt()}%  ⭐',
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.92),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+
+                // Activities list
+                Widget buildActivitiesList(EdgeInsets padding) {
+                  return ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: padding,
+                    itemCount: widget.module.activities.length,
+                    itemBuilder: (context, index) {
+                      final activity = widget.module.activities[index];
+
+                      return _ActivityCard(
+                        activity: activity,
+                        themeColor: themeColor,
+                        onTap: () {
+                          final langCode = Localizations.localeOf(context).languageCode;
+                          _navigateToActivity(context, activity, langCode);
+                        },
+                      );
+                    },
+                  );
+                }
+
+                Widget content;
+                if (isLandscape) {
+                  content = Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Left Side: Header Card (Flexible constraint)
+                      Expanded(
+                        flex: 4,
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          alignment: Alignment.center,
+                          child: SingleChildScrollView(
+                            child: headerCard,
+                          ),
+                        ),
+                      ),
+                      // Right Side: Activities List
+                      Expanded(
+                        flex: 6,
+                        child: SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                    left: 20, right: 20, top: 24, bottom: 8),
+                                child: Text(
+                                  'ක්‍රියාකාරකම්',
+                                  style: TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                    color: themeColor.darken(0.2),
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                              buildActivitiesList(
+                                  const EdgeInsets.symmetric(horizontal: 16)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                } else {
+                  content = SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Container(
+                          margin: const EdgeInsets.all(16),
+                          child: headerCard,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
+                          child: Text(
+                            'ක්‍රියාකාරකම්',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: themeColor.darken(0.2),
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+                        buildActivitiesList(
+                            const EdgeInsets.symmetric(horizontal: 16)),
+                      ],
+                    ),
+                  );
+                }
+
+                // Centering container with maxWidth constraint to prevent stretching on tablets & wide monitors
+                return Center(
+                  child: Container(
+                    constraints: const BoxConstraints(maxWidth: 1000),
+                    width: double.infinity,
+                    child: content,
+                  ),
+                );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+
+// ── ActivityCard Component ──────────────────────────────────────────────
+class _ActivityCard extends StatefulWidget {
+  final HealthActivity activity;
+  final Color themeColor;
+  final VoidCallback onTap;
+
+  const _ActivityCard({
+    required this.activity,
+    required this.themeColor,
+    required this.onTap,
+  });
+
+  @override
+  State<_ActivityCard> createState() => _ActivityCardState();
+}
+
+class _ActivityCardState extends State<_ActivityCard>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _anim;
+
+  @override
+  void initState() {
+    super.initState();
+    _anim = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 100),
+      lowerBound: 0.95,
+      upperBound: 1.0,
+      value: 1.0,
+    );
+  }
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isCompleted = widget.activity.isCompleted;
+
+    return GestureDetector(
+      onTapDown: (_) => _anim.reverse(),
+      onTapUp: (_) => _anim.forward(),
+      onTapCancel: () => _anim.forward(),
+      onTap: widget.onTap,
+      child: ScaleTransition(
+        scale: _anim,
+        child: Card(
+          elevation: 4,
+          margin: const EdgeInsets.only(bottom: 16),
+          shadowColor: widget.themeColor.withOpacity(0.18),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(
+              color: isCompleted ? Colors.green.shade200 : widget.themeColor.withOpacity(0.15),
+              width: 2,
+            ),
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: LinearGradient(
+                colors: isCompleted
+                    ? [Colors.white, const Color(0xFFF1F8E9)]
+                    : [Colors.white, Colors.white.withOpacity(0.95)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(18.0),
+              child: Row(
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: isCompleted
+                            ? [const Color(0xFF81C784), const Color(0xFF4CAF50)]
+                            : [widget.themeColor.withOpacity(0.2), widget.themeColor],
+                      ),
+                      borderRadius: BorderRadius.circular(18),
+                      boxShadow: [
+                        BoxShadow(
+                          color: (isCompleted ? Colors.green : widget.themeColor)
+                              .withOpacity(0.25),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        )
+                      ],
+                    ),
+                    child: Icon(
+                      isCompleted
+                          ? Icons.check_circle_outline_rounded
+                          : Icons.play_arrow_rounded,
+                      color: Colors.white,
+                      size: 32,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.activity.title,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.chevron_right_rounded, color: Colors.grey),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+extension _ColorDarken on Color {
+  Color darken([double amount = 0.2]) {
+    assert(amount >= 0 && amount <= 1);
+    final hsv = HSVColor.fromColor(this);
+    final darkenedValue = (hsv.value - amount).clamp(0.0, 1.0);
+    return hsv.withValue(darkenedValue).toColor();
+  }
+}
+
+// ── BubblePainter ───────────────────────────────────────────────────────────
+class BubblePainter extends CustomPainter {
+  final Color color;
+  BubblePainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color.withOpacity(0.08)
+      ..style = PaintingStyle.fill;
+
+    canvas.drawCircle(Offset(size.width * 0.1, size.height * 0.2), 40, paint);
+    canvas.drawCircle(Offset(size.width * 0.9, size.height * 0.15), 65, paint);
+    canvas.drawCircle(Offset(size.width * 0.85, size.height * 0.7), 35, paint);
+    canvas.drawCircle(Offset(size.width * 0.2, size.height * 0.85), 55, paint);
+    canvas.drawCircle(Offset(size.width * 0.05, size.height * 0.6), 25, paint);
+    canvas.drawCircle(Offset(size.width * 0.7, size.height * 0.4), 20, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}

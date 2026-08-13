@@ -1,0 +1,318 @@
+import '../../widgets/theme_header_bar.dart';
+import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import '../../../models/theme_activity.dart';
+import '../../../models/theme_module.dart';
+import '../../../../../core/utils/theme_sounds.dart';
+import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/deepawali_decorations.dart';
+
+class StarHiddenItem {
+  final String emoji;
+  final String name;
+  final Offset position; // 0.0 to 1.0 for x and y
+  bool isFound;
+
+  StarHiddenItem({
+    required this.emoji,
+    required this.name,
+    required this.position,
+    this.isFound = false,
+  });
+}
+
+class DeepawaliFindingStarGame extends StatefulWidget {
+  final ThemeActivity activity;
+  final ThemeModule module;
+
+  const DeepawaliFindingStarGame({
+    super.key,
+    required this.activity,
+    required this.module,
+  });
+
+  @override
+  State<DeepawaliFindingStarGame> createState() =>
+      _DeepawaliFindingStarGameState();
+}
+
+class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
+    with TickerProviderStateMixin {
+  late AnimationController _successCtrl;
+  late Animation<double> _successAnim;
+
+  List<StarHiddenItem> _items = [];
+  bool _positionsInitialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ThemeSounds.play('audio/themes/avurudu_moon_next_star.mp3');
+
+    _successCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+    _successAnim = CurvedAnimation(
+      parent: _successCtrl,
+      curve: Curves.elasticOut,
+    );
+  }
+
+  void _initPositions(Size size) {
+    if (_positionsInitialized) return;
+    _positionsInitialized = true;
+
+    // Scattered stars
+    _items = [
+      StarHiddenItem(
+          emoji: '✨', name: 'තරුව', position: const Offset(0.1, 0.2)),
+      StarHiddenItem(
+          emoji: '✨', name: 'තරුව', position: const Offset(0.8, 0.1)),
+      StarHiddenItem(
+          emoji: '✨', name: 'තරුව', position: const Offset(0.3, 0.7)),
+      StarHiddenItem(
+          emoji: '✨', name: 'තරුව', position: const Offset(0.9, 0.8)),
+      StarHiddenItem(
+          emoji: '✨', name: 'තරුව', position: const Offset(0.6, 0.4)),
+    ];
+  }
+
+  @override
+  void dispose() {
+    _successCtrl.dispose();
+    super.dispose();
+  }
+
+  String get _speechText {
+    final remaining = _items.where((i) => !i.isFound).length;
+    if (remaining == 0) {
+      return 'සුපිරි! ඔයා හැම තරුවක්ම හොයාගත්තා.';
+    }
+    return 'මුලින්ම තාරකාව හොයමු!';
+  }
+
+  void _onItemTap(StarHiddenItem item) {
+    if (item.isFound) return;
+
+    setState(() {
+      item.isFound = true;
+    });
+
+    final remaining = _items.where((i) => !i.isFound).length;
+    if (remaining == 0) {
+      ThemeSounds.playCorrectVoice();
+      widget.activity.isCompleted = true;
+      _successCtrl.forward();
+    } else {
+      ThemeSounds.playCorrectVoice();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    _initPositions(size);
+    final isCompleted = _items.every((i) => i.isFound);
+
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
+      ),
+      body: DeepawaliBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              // --- Instruction Card ---
+              DeepawaliInstructionCard(
+                onPlayPrompt: () {
+                  final remaining = _items.where((i) => !i.isFound).length;
+                  if (remaining == 0) {
+                    ThemeSounds.playCorrectVoice();
+                  } else {
+                    ThemeSounds.play('audio/themes/avurudu_moon_next_star.mp3');
+                  }
+                },
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
+                  ),
+                ),
+              ),
+
+              // --- Progress indicator / Target items ---
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: const Color(0xFFFFB703).withValues(alpha: 0.5),
+                      width: 2.0,
+                    ),
+                  ),
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      const Text(
+                        'සොයන්න: ',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFFFFB703),
+                        ),
+                      ),
+                      ..._items.map((item) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                          child: AnimatedOpacity(
+                            duration: const Duration(milliseconds: 300),
+                            opacity: item.isFound ? 0.3 : 1.0,
+                            child: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: item.isFound ? Colors.transparent : Colors.white24,
+                                shape: BoxShape.circle,
+                                border: item.isFound ? null : Border.all(color: const Color(0xFFFFB703), width: 1.5),
+                              ),
+                              child: Text(item.emoji,
+                                  style: const TextStyle(fontSize: 28, fontFamily: 'Roboto')),
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+              ),
+
+              // --- Game Area ---
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: SizedBox.expand(
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: GestureDetector(
+                            onTap: () {
+                              if (!isCompleted) {
+                                ThemeSounds.playWrongSkyVoice();
+                              }
+                            },
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.05),
+                                borderRadius: BorderRadius.circular(28),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.15),
+                                  width: 2.0,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        // Decorative background elements (Moon, Clouds, Fireworks)
+                        Positioned(
+                          left: 10,
+                          top: 20,
+                          child: Opacity(
+                            opacity: 0.8,
+                            child: const Text('🌙',
+                                style: TextStyle(fontSize: 100, fontFamily: 'Roboto')),
+                          ),
+                        ),
+                        Positioned(
+                          right: -10,
+                          bottom: 60,
+                          child: Opacity(
+                            opacity: 0.4,
+                            child: const Text('🎆',
+                                style: TextStyle(fontSize: 150, fontFamily: 'Roboto')),
+                          ),
+                        ),
+                        Positioned(
+                          left: 40,
+                          bottom: 40,
+                          child: Opacity(
+                            opacity: 0.4,
+                            child: const Text('☁️',
+                                style: TextStyle(fontSize: 80, fontFamily: 'Roboto')),
+                          ),
+                        ),
+
+                        // Hidden Items
+                        ..._items.map((item) {
+                          return Positioned(
+                            left: item.position.dx * (size.width - 120) + 10,
+                            top: item.position.dy * (size.height * 0.4) + 10,
+                            child: GestureDetector(
+                              onTap: () => _onItemTap(item),
+                              child: AnimatedOpacity(
+                                duration: const Duration(milliseconds: 500),
+                                opacity: item.isFound ? 1.0 : 0.75,
+                                child: AnimatedScale(
+                                  scale: item.isFound ? 1.3 : 1.0,
+                                  duration: const Duration(milliseconds: 500),
+                                  curve: Curves.elasticOut,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: item.isFound
+                                          ? Colors.white.withValues(alpha: 0.5)
+                                          : Colors.white.withValues(alpha: 0.08),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: item.isFound
+                                            ? Colors.yellow
+                                            : Colors.white12,
+                                        width: 1.5,
+                                      ),
+                                      boxShadow: item.isFound
+                                          ? [
+                                              BoxShadow(
+                                                  color: Colors.yellow.withValues(alpha: 0.6),
+                                                  blurRadius: 20,
+                                                  spreadRadius: 5)
+                                            ]
+                                          : null,
+                                    ),
+                                    child: Text(item.emoji,
+                                        style: const TextStyle(fontSize: 44, fontFamily: 'Roboto')),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+
+                        // Success Overlay
+                        if (isCompleted)
+                          AutoNavigateOverlay(
+                            activity: widget.activity,
+                            module: widget.module,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

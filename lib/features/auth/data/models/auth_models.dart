@@ -121,6 +121,7 @@ class AuthUser {
     required this.email,
     this.phone,
     required this.role,
+    this.chatNickname,
     this.children = const [],
     this.maxChildren,
     this.instituteId,
@@ -132,6 +133,7 @@ class AuthUser {
   final String email;
   final String? phone;
   final String role;
+  final String? chatNickname;
   final List<ChildProfile> children;
 
   // Teacher-only fields (null for parents/super admins).
@@ -141,6 +143,7 @@ class AuthUser {
 
   bool get isParent => role == 'PARENT';
   bool get isTeacher => role == 'TEACHER';
+  bool get isInstituteAdmin => role == 'INSTITUTE_ADMIN';
   bool get isSuperAdmin => role == 'SUPER_ADMIN';
 
   factory AuthUser.fromJson(Map<String, dynamic> json) {
@@ -149,9 +152,10 @@ class AuthUser {
     return AuthUser(
       id: json['id'] as String,
       name: json['name'] as String,
-      email: json['email'] as String,
+      email: json['email'] as String? ?? '',
       phone: json['phone'] as String?,
       role: json['role'] as String? ?? 'PARENT',
+      chatNickname: json['chatNickname'] as String?,
       children: rawChildren
           .map((c) => ChildProfile.fromJson(c as Map<String, dynamic>))
           .toList(),
