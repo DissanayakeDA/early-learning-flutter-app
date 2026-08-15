@@ -10,6 +10,7 @@ import '../../numeracy/widgets/tap_count_bubble.dart';
 import '../../../core/widgets/tap_hint_arrow.dart';
 import '../../numeracy/widgets/game_motion.dart';
 import '../../numeracy/widgets/math_header_bar.dart';
+import '../../numeracy/screens/match_number_basket_scene.dart';
 import '../../numeracy/widgets/math_theme.dart';
 import '../../../core/assets/app_assets.dart';
 
@@ -37,7 +38,26 @@ const _kHeaderTitle = LocalizedText(
 );
 
 class CountMangoEightScene extends StatefulWidget {
-  const CountMangoEightScene({super.key});
+  const CountMangoEightScene({
+    super.key,
+    this.onWrongAttempt,
+    this.onReplay,
+    this.chainToMatchNumber = false,
+  });
+
+  /// When true, finishing the count leads into the match-number activity —
+  /// the counting garden zone is a two-part flow. Set by the zone list on
+  /// whichever mango scene is the zone's main path, so the adaptive fallback
+  /// stays a single short activity.
+  final bool chainToMatchNumber;
+
+  /// Reports a wrong answer up to the zone list so it can be logged against
+  /// the child's progress (drives the parent "struggling" alerts).
+  final VoidCallback? onWrongAttempt;
+
+  /// Reports a replay from the completion popup, which starts a fresh attempt.
+  /// The zone list already counts the first play when it opens the scene.
+  final VoidCallback? onReplay;
 
   @override
   State<CountMangoEightScene> createState() => _CountMangoEightSceneState();
@@ -145,6 +165,7 @@ class _CountMangoEightSceneState extends State<CountMangoEightScene>
       _autoShowCompletion();
     } else {
       GameSounds.wrong();
+      widget.onWrongAttempt?.call();
       setState(() {
         _subtitle = _kRetrySubtitle.current;
         _mascotAsset = 'assets/images/math-func/bunny-sad.png';
@@ -168,15 +189,27 @@ class _CountMangoEightSceneState extends State<CountMangoEightScene>
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
-      onNext: () {
-        Navigator.of(context).pop();
-        Navigator.of(context).pop(true);
-      },
+      onNext: widget.chainToMatchNumber ? _goToMatchNumber : _finish,
     );
+  }
+
+  void _finish() {
+    Navigator.of(context).pop();
+    Navigator.of(context).pop(true);
+  }
+
+  Future<void> _goToMatchNumber() async {
+    Navigator.of(context).pop();
+    final result = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const MatchNumberBasketScene()),
+    );
+    if (!mounted) return;
+    Navigator.of(context).pop(result);
   }
 
   void _onReplay() {
     Navigator.of(context).pop();
+    widget.onReplay?.call();
     setState(() {
       for (var i = 0; i < _correctCount; i++) {
         _tappedMangoes[i] = false;

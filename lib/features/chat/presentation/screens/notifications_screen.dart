@@ -140,7 +140,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           leading: CircleAvatar(
                             backgroundColor: item.read ? Colors.grey.shade200 : const Color(0xFFE8F5E9),
                             child: Icon(
-                              item.type == 'CHAT' ? Icons.chat : Icons.notifications,
+                              switch (item.type) {
+                                'CHAT' => Icons.chat,
+                                'MATH_STRUGGLE' => Icons.calculate_rounded,
+                                _ => Icons.notifications,
+                              },
                               color: item.read ? Colors.grey : const Color(0xFF0D8B6F),
                             ),
                           ),

@@ -50,7 +50,15 @@ String _countingProgressText(int count) => LocalizedText(
     ).current;
 
 class FlowerCountScene extends StatefulWidget {
-  const FlowerCountScene({super.key});
+  const FlowerCountScene({super.key, this.onWrongAttempt, this.onReplay});
+
+  /// Reports a wrong answer up to the level list so it can be logged against
+  /// the child's progress (drives the parent "struggling" alerts).
+  final VoidCallback? onWrongAttempt;
+
+  /// Reports a replay from the completion popup, which starts a fresh attempt.
+  /// The level list already counts the first play when it opens the scene.
+  final VoidCallback? onReplay;
 
   @override
   State<FlowerCountScene> createState() => _FlowerCountSceneState();
@@ -184,6 +192,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
 
   void _onReplay() {
     Navigator.of(context).pop();
+    widget.onReplay?.call();
     setState(() {
       for (var i = 0; i < _flowerCount; i++) {
         _isAwake[i] = false;
@@ -251,6 +260,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
     } else {
       GameSounds.wrong();
       MathDub.tryAgain();
+      widget.onWrongAttempt?.call();
       setState(() {
         _subtitle = _kTryAgainText.current;
         _mascotAsset = 'assets/images/math-func/bunny-sad.png';

@@ -19,6 +19,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:vibration/vibration.dart';
+import 'package:early_learning_flutter_app/core/assets/app_assets.dart';
 
 import '../../../core/audio/audio_service.dart';
 import '../../../core/constants/app_strings_si.dart';
@@ -107,7 +108,7 @@ class _SandTrayScreenState extends State<SandTrayScreen>
     try {
       await _sandSoundPlayer.setReleaseMode(ReleaseMode.loop);
       await _sandSoundPlayer.play(
-        AssetSource('audio/sand_draw.mp3'),
+        AppAssets.audioSource('audio/sand_draw.mp3'),
         volume: 0.65,
       );
     } catch (e) {

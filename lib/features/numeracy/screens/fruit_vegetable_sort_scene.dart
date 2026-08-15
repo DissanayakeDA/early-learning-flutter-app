@@ -75,7 +75,11 @@ const List<SortItem> _allItems = [
 ];
 
 class FruitVegetableSortScene extends StatefulWidget {
-  const FruitVegetableSortScene({super.key});
+  const FruitVegetableSortScene({super.key, this.onWrongAttempt});
+
+  /// Reports a wrong answer up to the level list so it can be logged against
+  /// the child's progress (drives the parent "struggling" flag).
+  final VoidCallback? onWrongAttempt;
 
   @override
   State<FruitVegetableSortScene> createState() =>
@@ -278,6 +282,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
   void _onDragCanceled() {
     if (_completed) return;
     _attempt.wrongDrops++;
+    widget.onWrongAttempt?.call();
   }
 
   void _onWrongDrop(SortItem item) {
@@ -285,6 +290,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     _attempt.wrongDrops++;
     GameSounds.wrong();
     MathDub.wrongFruitSmall();
+    widget.onWrongAttempt?.call();
     setState(() {
       _subtitle = _kTryAgainText.current;
       _mascotAsset = 'assets/images/math-func/bunny-sad.png';

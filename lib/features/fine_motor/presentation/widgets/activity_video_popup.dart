@@ -1,18 +1,12 @@
-// // import 'package:flutter/material.dart';
-// // import 'package:video_player/video_player.dart';
-// // import '../../core/constants/app_strings_si.dart';
-// // import '../../core/localization/app_localizer.dart';
-// // import '../../core/theme/app_colors.dart';
-// // import 'blinking_button.dart';
-
-// import 'package:flutter/material.dart';
-// import 'package:video_player/video_player.dart';
-// import '../../core/constants/app_strings_si.dart';
-// import '../../core/audio/audio_service.dart';
-// import '../../core/localization/app_localizer.dart';
-// import '../../domain/entities/enums.dart';
-// import '../../core/theme/app_colors.dart';
-// import 'blinking_button.dart';
+import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
+import 'package:early_learning_flutter_app/core/assets/app_assets.dart';
+import '../../core/audio/audio_service.dart';
+import '../../core/constants/app_strings_si.dart';
+import '../../core/localization/app_localizer.dart';
+import '../../domain/entities/enums.dart';
+import '../../core/theme/app_colors.dart';
+import 'blinking_button.dart';
 
 // /// A friendly modal that plays a short "how to play" demo clip before a
 // /// child starts an activity.
@@ -304,7 +298,7 @@ class _ActivityVideoPopupState extends State<ActivityVideoPopup> {
   @override
   void initState() {
     super.initState();
-    final controller = VideoPlayerController.asset(widget.videoAsset);
+    final controller = AppAssets.videoController(widget.videoAsset);
     _controller = controller;
     controller.addListener(_handleVideoTick);
     controller.initialize().then((_) {

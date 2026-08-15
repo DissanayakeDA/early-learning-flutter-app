@@ -43,7 +43,11 @@ const _kHeaderText = LocalizedText(
 );
 
 class BirdFeedingScene extends StatefulWidget {
-  const BirdFeedingScene({super.key});
+  const BirdFeedingScene({super.key, this.onWrongAttempt});
+
+  /// Reports a wrong answer up to the level list so it can be logged against
+  /// the child's progress (drives the parent "struggling" flag).
+  final VoidCallback? onWrongAttempt;
 
   @override
   State<BirdFeedingScene> createState() => _BirdFeedingSceneState();
@@ -190,6 +194,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
     _attempt.wrongDrops++;
     GameSounds.wrong();
     MathDub.tryAgain();
+    widget.onWrongAttempt?.call();
     setState(() {
       _subtitle = _kWrongDropText.current;
       _mascotAsset = 'assets/images/math-func/bunny-sad.png';

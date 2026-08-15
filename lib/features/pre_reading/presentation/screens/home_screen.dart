@@ -238,8 +238,8 @@ class _TopBar extends StatelessWidget {
 
           Hero(
             tag: 'mascot',
-            child: Image.asset(
-              ImgAssets.uiPandaWave,
+            child: Image(
+              image: AppAssets.image(ImgAssets.uiPandaWave),
               height: 58,
               fit: BoxFit.contain,
             ),
@@ -267,8 +267,8 @@ class _StarPill extends StatelessWidget {
         color: Colors.white.withOpacity(.92),
         borderRadius: BorderRadius.circular(22),
       ),
-      child: Image.asset(
-        ImgAssets.uiStar,
+      child: Image(
+        image: AppAssets.image(ImgAssets.uiStar),
         height: 26,
       ),
     );
@@ -367,8 +367,8 @@ class _ModuleCard extends StatelessWidget {
                       padding: const EdgeInsets.all(8),
                       child: Hero(
                         tag: module.id,
-                        child: Image.asset(
-                          module.heroAsset,
+                        child: Image(
+                          image: AppAssets.image(module.heroAsset),
                           fit: BoxFit.contain,
                         ),
                       ),

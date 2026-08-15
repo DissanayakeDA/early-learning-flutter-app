@@ -39,7 +39,26 @@ const _kHeaderTitle = LocalizedText(
 );
 
 class CountMangoScene extends StatefulWidget {
-  const CountMangoScene({super.key});
+  const CountMangoScene({
+    super.key,
+    this.onWrongAttempt,
+    this.onReplay,
+    this.chainToMatchNumber = false,
+  });
+
+  /// When true, finishing the count leads into the match-number activity —
+  /// the counting garden zone is a two-part flow. Set by the zone list on
+  /// whichever mango scene is the zone's main path, so the adaptive fallback
+  /// stays a single short activity.
+  final bool chainToMatchNumber;
+
+  /// Reports a wrong answer up to the zone list so it can be logged against
+  /// the child's progress (drives the parent "struggling" alerts).
+  final VoidCallback? onWrongAttempt;
+
+  /// Reports a replay from the completion popup, which starts a fresh attempt.
+  /// The zone list already counts the first play when it opens the scene.
+  final VoidCallback? onReplay;
 
   @override
   State<CountMangoScene> createState() => _CountMangoSceneState();
@@ -147,6 +166,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
       _autoShowCompletion();
     } else {
       GameSounds.wrong();
+      widget.onWrongAttempt?.call();
       setState(() {
         _subtitle = _kRetrySubtitle.current;
         _mascotAsset = 'assets/images/math-func/bunny-sad.png';
@@ -170,19 +190,27 @@ class _CountMangoSceneState extends State<CountMangoScene>
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
-      onNext: () async {
-        Navigator.of(context).pop();
-        final result = await Navigator.of(context).push<bool>(
-          MaterialPageRoute(builder: (_) => const MatchNumberBasketScene()),
-        );
-        if (!context.mounted) return;
-        Navigator.of(context).pop(result);
-      },
+      onNext: widget.chainToMatchNumber ? _goToMatchNumber : _finish,
     );
+  }
+
+  void _finish() {
+    Navigator.of(context).pop();
+    Navigator.of(context).pop(true);
+  }
+
+  Future<void> _goToMatchNumber() async {
+    Navigator.of(context).pop();
+    final result = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const MatchNumberBasketScene()),
+    );
+    if (!mounted) return;
+    Navigator.of(context).pop(result);
   }
 
   void _onReplay() {
     Navigator.of(context).pop();
+    widget.onReplay?.call();
     setState(() {
       for (var i = 0; i < _correctCount; i++) {
         _tappedMangoes[i] = false;

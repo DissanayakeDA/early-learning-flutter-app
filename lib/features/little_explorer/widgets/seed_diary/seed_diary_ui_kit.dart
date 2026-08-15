@@ -66,10 +66,9 @@ class SeedDiaryAudio {
     if (siAudioPath == null) return;
     try {
       await _player.stop();
-      final relative = siAudioPath.startsWith('assets/')
-          ? siAudioPath.replaceFirst('assets/', '')
-          : siAudioPath;
-      await _player.play(AssetSource(relative));
+      // Via AppAssets so clips migrated to S3 resolve from CloudFront; it
+      // normalises the `assets/` prefix for bundled and remote sources alike.
+      await _player.play(AppAssets.audioSource(siAudioPath));
       if (waitForComplete) {
         await Future.any([
           _player.onPlayerComplete.first,

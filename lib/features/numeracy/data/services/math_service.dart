@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../../core/config/api_config.dart';
 import '../../../auth/data/services/auth_service.dart';
+import '../../models/math_attempt_start.dart';
 import '../../models/math_level_progress.dart';
 import '../../models/math_summary.dart';
 
@@ -42,6 +43,31 @@ class MathService {
     await _post('/math/progress/$childId/complete', {
       'activityId': activityId,
       if (durationSeconds != null) 'durationSeconds': durationSeconds,
+    });
+  }
+
+  /// POST /math/progress/:childId/attempt-start
+  ///
+  /// Call right before the child starts a play of the activity (opening it
+  /// from the level map, or replaying it). Counts the play as an attempt and
+  /// answers whether to load the activity-bank alternate this time.
+  Future<MathAttemptStart> startAttempt(
+      String childId, String activityId) async {
+    final json = await _post('/math/progress/$childId/attempt-start', {
+      'activityId': activityId,
+    });
+    return MathAttemptStart.fromJson(json as Map<String, dynamic>);
+  }
+
+  /// POST /math/progress/:childId/wrong-attempt
+  ///
+  /// Fire on every wrong answer/drop so the backend can track how many wrong
+  /// answers landed in this attempt (and alert the parent when it gets high).
+  /// Ignoring the response is fine — the caller just wants this reported, not
+  /// an immediate UI reaction.
+  Future<void> recordWrongAttempt(String childId, String activityId) async {
+    await _post('/math/progress/$childId/wrong-attempt', {
+      'activityId': activityId,
     });
   }
 

@@ -8,6 +8,7 @@ import 'sort_by_color_scene.dart';
 import 'shape_three_sides_scene.dart';
 import 'pattern_continue_scene.dart';
 import 'position_under_table_scene.dart';
+import '../../activity_bank/screens/count_mango_eight_scene.dart';
 
 import '../../../core/content/content_flag_service.dart';
 import '../../../core/content/content_keys.dart';
@@ -54,6 +55,11 @@ const List<Color> _kZoneColors = [
   Color(0xFF42A5F5),
 ];
 
+/// Builds a playable scene, wired with the two callbacks the zone list needs:
+/// one per wrong answer, one per replay (a replay starts a fresh attempt).
+typedef _SceneBuilder = Widget Function(
+    VoidCallback? onWrongAttempt, VoidCallback? onReplay);
+
 class Age45ZoneListScreen extends StatefulWidget {
   const Age45ZoneListScreen({super.key});
 
@@ -65,13 +71,26 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
   final AuthService _authService = AuthService();
   final MathService _mathService = MathService();
 
-  static final List<Widget Function()> _sceneBuilders = [
-    () => const CountMangoScene(),
-    () => const SortByColorScene(),
-    () => const ShapeThreeSidesScene(),
-    () => const PatternContinueScene(),
-    () => const PositionUnderTableScene(),
+  static final List<_SceneBuilder> _sceneBuilders = [
+    (onWrong, onReplay) => CountMangoEightScene(
+          onWrongAttempt: onWrong,
+          onReplay: onReplay,
+          chainToMatchNumber: true,
+        ),
+    (_, __) => const SortByColorScene(),
+    (_, __) => const ShapeThreeSidesScene(),
+    (_, __) => const PatternContinueScene(),
+    (_, __) => const PositionUnderTableScene(),
   ];
+
+  /// Activity-bank alternates, keyed by the backend slug they can stand in
+  /// for. Served once the backend says the child has struggled repeatedly, so
+  /// they step down to an easier version instead of the one they got stuck on
+  /// (8 mangoes → 7 mangoes).
+  static final Map<String, _SceneBuilder> _kBankAlternates = {
+    'count-mango': (onWrong, onReplay) =>
+        CountMangoScene(onWrongAttempt: onWrong, onReplay: onReplay),
+  };
 
   String? _childId;
   List<MathLevelProgress> _progress = const [];
@@ -91,7 +110,64 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
   List<String> get _emojis => [for (final i in _shown) _kZoneEmojis[i]];
   List<Color> get _colors => [for (final i in _shown) _kZoneColors[i]];
   List<String> get _images => [for (final i in _shown) _kZoneImages[i]];
-  Widget Function() _builderAt(int i) => _sceneBuilders[_shown[i]];
+
+  MathLevelProgress? _progressForSlug(String slug) => _progress
+      .cast<MathLevelProgress?>()
+      .firstWhere((p) => p?.slug == slug, orElse: () => null);
+
+  /// Backend id for a zone, falling back to the slug when progress hasn't
+  /// loaded (the API accepts either).
+  String _activityIdFor(int index) {
+    final slug = _slugs[index];
+    return _progressForSlug(slug)?.activityId ?? slug;
+  }
+
+  /// Picks the activity-bank alternate when the backend says the child has
+  /// struggled through enough attempts, otherwise the normal scene.
+  Widget _builderAt(
+    int i, {
+    required bool useAlternate,
+    VoidCallback? onWrongAttempt,
+    VoidCallback? onReplay,
+  }) {
+    final slug = _slugs[i];
+    final builder = (useAlternate ? _kBankAlternates[slug] : null) ??
+        _sceneBuilders[_shown[i]];
+    return builder(onWrongAttempt, onReplay);
+  }
+
+  /// Builds the callback a scene calls on every wrong answer/drop, reporting
+  /// it to the backend so it can count wrong answers within this attempt and
+  /// alert the parent when the child is struggling.
+  VoidCallback? _onWrongAttemptFor(int index) {
+    final childId = _childId;
+    if (childId == null) return null;
+    final activityId = _activityIdFor(index);
+    return () => unawaited(
+        _mathService.recordWrongAttempt(childId, activityId).catchError((_) {}));
+  }
+
+  /// Builds the callback a scene calls when the child replays it from the
+  /// completion popup — that counts as a fresh attempt.
+  VoidCallback? _onReplayFor(int index) {
+    final childId = _childId;
+    if (childId == null) return null;
+    final activityId = _activityIdFor(index);
+    return () => unawaited(_startAttempt(childId, activityId));
+  }
+
+  /// Registers a play of the activity and returns whether to serve the
+  /// activity-bank alternate. Best-effort — on failure the caller keeps the
+  /// last state it loaded from `GET /math/progress`.
+  Future<bool?> _startAttempt(String childId, String activityId) async {
+    try {
+      final attempt = await _mathService.startAttempt(childId, activityId);
+      return attempt.useAlternate;
+    } catch (e) {
+      debugPrint('[Age45] startAttempt failed for $activityId: $e');
+      return null;
+    }
+  }
 
   @override
   void initState() {
@@ -129,12 +205,28 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
   Future<bool> _onZoneTap(int index) async {
     if (index >= _slugs.length) return false;
 
+    // Register the play as an attempt first — the answer decides whether the
+    // child has struggled enough to be given the activity-bank alternate.
+    var useAlternate = _progressForSlug(_slugs[index])?.useAlternate ?? false;
+    if (_childId != null) {
+      final fromServer = await _startAttempt(_childId!, _activityIdFor(index));
+      if (fromServer != null) useAlternate = fromServer;
+      if (!mounted) return false;
+    }
+
     // Time the child spends in the pushed game → reported to the parent
     // progress dashboard when the zone is completed.
     final openedAt = DateTime.now();
     final completed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => MathLoadingTransition(child: _builderAt(index)()),
+        builder: (_) => MathLoadingTransition(
+          child: _builderAt(
+            index,
+            useAlternate: useAlternate,
+            onWrongAttempt: _onWrongAttemptFor(index),
+            onReplay: _onReplayFor(index),
+          ),
+        ),
       ),
     );
 
