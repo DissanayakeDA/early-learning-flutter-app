@@ -12,8 +12,14 @@ enum ExpansionActivityKind {
   digitalDough,
   threadBeads,
   pourToLine,
+  spoonTransfer,
   cutPath,
+  gluePaste,
   memoryCopy,
+  shadowMatch,
+  cleanPath,
+  openCloseContainers,
+  drawAndTell,
 }
 
 class ExpansionActivity {

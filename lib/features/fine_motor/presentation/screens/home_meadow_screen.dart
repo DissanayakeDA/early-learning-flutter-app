@@ -8,7 +8,9 @@ import '../../data/datasources/activity_catalog.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../domain/entities/enums.dart';
 import '../../domain/entities/models.dart';
-import '../../expansion/expansion_module_screen.dart';
+import '../../expansion/expansion_activity.dart';
+import '../../expansion/expansion_activity_screen.dart';
+import '../../expansion/expansion_catalog.dart';
 import '../../expansion/expansion_unlock_service.dart';
 import 'activity_launcher.dart';
 import 'age_level_screen.dart';
@@ -51,6 +53,9 @@ class _HomeMeadowScreenState extends State<HomeMeadowScreen> {
             ? ActivityCatalog.modules
             : ActivityCatalog.modulesForAge(ageBand);
         final expansionUnlocked = ExpansionUnlockService.instance.isUnlocked;
+        final expansionActivities = ageBand == null
+            ? const <ExpansionActivity>[]
+            : ExpansionCatalog.forAge(ageBand);
 
         return Scaffold(
           backgroundColor: Colors.transparent,
@@ -67,31 +72,54 @@ class _HomeMeadowScreenState extends State<HomeMeadowScreen> {
                           child: _LevelPill(ageBand: ageBand),
                         ),
                       Expanded(
-                        child: modules.isEmpty
-                            ? Center(
-                                child: Text(AppLocalizer.noActivitiesForLevel),
-                              )
-                            : GridView.builder(
-                                padding: const EdgeInsets.fromLTRB(14, 6, 14, 20),
-                                gridDelegate:
-                                    const SliverGridDelegateWithMaxCrossAxisExtent(
-                                  maxCrossAxisExtent: 230,
-                                  childAspectRatio: 0.82,
-                                  crossAxisSpacing: 14,
-                                  mainAxisSpacing: 14,
-                                ),
-                                itemCount: modules.length +
-                                    (expansionUnlocked ? 1 : 0),
-                                itemBuilder: (context, i) {
-                                  if (i < modules.length) {
-                                    return _ModuleCard(
-                                      module: modules[i],
-                                      index: i,
-                                    );
-                                  }
-                                  return _ExpansionModuleCard(index: i);
-                                },
-                              ),
+                        child: expansionUnlocked
+                            ? (expansionActivities.isEmpty
+                                ? Center(
+                                    child: Text(AppLocalizer.noActivitiesForLevel),
+                                  )
+                                : GridView.builder(
+                                    padding: const EdgeInsets.fromLTRB(14, 6, 14, 20),
+                                    gridDelegate:
+                                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                                      maxCrossAxisExtent: 230,
+                                      childAspectRatio: 0.82,
+                                      crossAxisSpacing: 14,
+                                      mainAxisSpacing: 14,
+                                    ),
+                                    itemCount: expansionActivities.length,
+                                    itemBuilder: (context, i) {
+                                      final activity = expansionActivities[i];
+                                      final next = i + 1 < expansionActivities.length
+                                          ? expansionActivities[i + 1]
+                                          : null;
+                                      return _ExpansionActivityHomeCard(
+                                        activity: activity,
+                                        next: next,
+                                        index: i,
+                                      );
+                                    },
+                                  ))
+                            : (modules.isEmpty
+                                ? Center(
+                                    child: Text(AppLocalizer.noActivitiesForLevel),
+                                  )
+                                : GridView.builder(
+                                    padding: const EdgeInsets.fromLTRB(14, 6, 14, 20),
+                                    gridDelegate:
+                                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                                      maxCrossAxisExtent: 230,
+                                      childAspectRatio: 0.82,
+                                      crossAxisSpacing: 14,
+                                      mainAxisSpacing: 14,
+                                    ),
+                                    itemCount: modules.length,
+                                    itemBuilder: (context, i) {
+                                      return _ModuleCard(
+                                        module: modules[i],
+                                        index: i,
+                                      );
+                                    },
+                                  )),
                       ),
                     ],
                   ),
@@ -416,31 +444,50 @@ class _ModuleCard extends StatelessWidget {
 }
 
 
-/// Separate card for activities added after the original-only two-week period.
-/// Original module cards and their activity lists are not modified.
-class _ExpansionModuleCard extends StatelessWidget {
-  const _ExpansionModuleCard({required this.index});
+/// Individual new activity card shown after the original 14-day period expires.
+class _ExpansionActivityHomeCard extends StatelessWidget {
+  const _ExpansionActivityHomeCard({
+    required this.activity,
+    required this.next,
+    required this.index,
+  });
 
+  final ExpansionActivity activity;
+  final ExpansionActivity? next;
   final int index;
 
-  String get title => switch (
-        ProgressRepository.instance.selectedLanguage ?? AppLanguage.sinhala
-      ) {
-        AppLanguage.sinhala => 'අලුත් අත්-හුරු ක්‍රීඩා',
-        AppLanguage.tamil => 'புதிய கைத் திறன் விளையாட்டுகள்',
-        AppLanguage.english => 'New Hand-Skill Games',
+  String? get imageAsset => switch (activity.id) {
+        'FM_EXP_FEED_FISH_001' => 'assets/images/FM_EXP_FEED_FISH_001.png',
+        'FM_EXP_PICK_SEEDS_002' => 'assets/images/FM_EXP_PICK_SEEDS_002.png',
+        'FM_EXP_PINCH_GROW_003' => 'assets/images/FM_EXP_PINCH_GROW_003.png',
+        'FM_EXP_BEADS_006' => 'assets/images/FM_EXP_BEADS_006.png',
+        'FM_EXP_POUR_007' => 'assets/images/FM_EXP_POUR_007.png',
+        'FM_EXP_SPOON_008' => 'assets/images/FM_EXP_SPOON_008.png',
+        'FM_EXP_MEMORY_011' => 'assets/images/FM_EXP_MEMORY_011.png',
+        'FM_EXP_SHADOW_012' => 'assets/images/FM_EXP_SHADOW_012.png',
+        'FM_EXP_CLEAN_013' => 'assets/images/FM_EXP_CLEAN_013.png',
+        'FM_EXP_CONTAINER_014' => 'assets/images/FM_EXP_CONTAINER_014.png',
+        _ => null,
       };
 
   @override
   Widget build(BuildContext context) {
+    final repo = ProgressRepository.instance;
+    final language = repo.selectedLanguage ?? AppLanguage.sinhala;
     final color = AppColors.playful[index % AppColors.playful.length];
+    final title = activity.title(language);
 
     return BlinkingButton(
       child: GestureDetector(
         onTap: () {
           AudioService.instance.say(title);
           Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const ExpansionModuleScreen()),
+            MaterialPageRoute(
+              builder: (_) => ExpansionActivityScreen(
+                activity: activity,
+                next: next,
+              ),
+            ),
           );
         },
         child: Container(
@@ -462,28 +509,30 @@ class _ExpansionModuleCard extends StatelessWidget {
               Expanded(
                 child: Container(
                   width: double.infinity,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFFD1C4E9), Color(0xFFB3E5FC)],
-                    ),
-                  ),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Positioned(
-                        top: 10,
-                        right: 12,
-                        child: Icon(
-                          Icons.auto_awesome_rounded,
-                          color: Colors.white70,
-                          size: 42,
+                  color: Colors.white,
+                  child: imageAsset == null
+                      ? Center(
+                          child: Icon(
+                            activity.icon,
+                            color: color,
+                            size: 96,
+                          ),
+                        )
+                      : Image.asset(
+                          imageAsset!,
+                          width: double.infinity,
+                          height: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Center(
+                              child: Icon(
+                                activity.icon,
+                                color: color,
+                                size: 96,
+                              ),
+                            );
+                          },
                         ),
-                      ),
-                      Image.asset(Assets.pandaWave, height: 112),
-                    ],
-                  ),
                 ),
               ),
               Container(
