@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:early_learning_flutter_app/core/models/theme_model.dart';
 import 'package:early_learning_flutter_app/core/models/mission_model.dart';

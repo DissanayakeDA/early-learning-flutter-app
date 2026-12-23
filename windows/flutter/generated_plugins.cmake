@@ -6,7 +6,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   audioplayers_windows
   file_selector_windows
   flutter_tts
-  isar_flutter_libs
+  isar_community_flutter_libs
   record_windows
   url_launcher_windows
 )

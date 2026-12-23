@@ -1,7 +1,7 @@
 name: early_learning_flutter_app
 description: Sinhala-first early childhood learning platform mobile app.
 publish_to: "none"
-version: 0.1.0+5
+version: 0.1.1+6
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -25,8 +25,11 @@ dependencies:
   # feature asset preloader's shared disk cache (core/assets/asset_cache.dart).
   flutter_cache_manager: ^3.4.1
   video_player: ^2.11.1
-  isar: ^3.1.0+1
-  isar_flutter_libs: ^3.1.0+1
+  # isar_community: maintained fork of isar 3.x (same API and on-disk format).
+  # Its Android libisar.so is 16 KB page-aligned, which Google Play requires;
+  # the original isar_flutter_libs 3.1.0+1 binary is not.
+  isar_community: ^3.4.1
+  isar_community_flutter_libs: ^3.4.1
   path_provider: ^2.1.5
   flutter_riverpod: 2.5.1
   archive: ^4.0.9
@@ -55,7 +58,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^4.0.0
   build_runner: ^2.4.13
-  isar_generator: ^3.1.0+1
+  isar_community_generator: ^3.4.1
   flutter_launcher_icons: ^0.14.4
 
 flutter_launcher_icons:

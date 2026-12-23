@@ -10,7 +10,7 @@ import device_info_plus
 import file_picker
 import file_selector_macos
 import flutter_tts
-import isar_flutter_libs
+import isar_community_flutter_libs
 import record_macos
 import shared_preferences_foundation
 import sqflite_darwin
