@@ -180,6 +180,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get tileFestiveTitle => 'Festival';
 
   @override
+  String get tileArStoryTitle => 'Cerita AR';
+
+  @override
   String get webExperienceUnavailable =>
       'Tidak dapat membuka aktivitas ini. Silakan coba lagi.';
 

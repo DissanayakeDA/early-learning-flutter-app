@@ -181,6 +181,9 @@ class AppLocalizationsSi extends AppLocalizations {
   String get tileFestiveTitle => 'උත්සව';
 
   @override
+  String get tileArStoryTitle => 'AR කතාව';
+
+  @override
   String get webExperienceUnavailable =>
       'මෙම ක්‍රියාකාරකම විවෘත කළ නොහැක. නැවත උත්සාහ කරන්න.';
 

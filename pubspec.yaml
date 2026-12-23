@@ -100,6 +100,9 @@ flutter:
     # ship and AppAssets prefers them over the missing remote ones.
     - assets/images/new/count-continue.mp4
     - assets/images/screens/book_cover_front.png
+    # Added after the migration, so it ships in the bundle until it is
+    # uploaded to S3 and deleted from assets/.
+    - assets/images/ar-stroy-crd.jpeg
     - assets/letters/
     - assets/lottie/
     - assets/placeholders/

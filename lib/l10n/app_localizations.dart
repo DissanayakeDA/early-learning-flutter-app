@@ -432,6 +432,12 @@ abstract class AppLocalizations {
   /// **'Festive'**
   String get tileFestiveTitle;
 
+  /// No description provided for @tileArStoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AR Story'**
+  String get tileArStoryTitle;
+
   /// No description provided for @webExperienceUnavailable.
   ///
   /// In en, this message translates to:

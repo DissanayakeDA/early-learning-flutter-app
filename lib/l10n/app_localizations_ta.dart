@@ -181,6 +181,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get tileFestiveTitle => 'விழா';
 
   @override
+  String get tileArStoryTitle => 'AR கதை';
+
+  @override
   String get webExperienceUnavailable =>
       'இந்த செயல்பாட்டைத் திறக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
 

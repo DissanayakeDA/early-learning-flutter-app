@@ -323,13 +323,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                         onToysLand: _openToysLand,
                         onArtWorld: () => _openWebExperience(
-                            'https://candid-basbousa-77b97e.netlify.app/'),
+                            'https://melodious-melomakarona-7bf99d.netlify.app/'),
                         onArZoo: () => _open(
                           const ArZooScreen(),
                           landscape: false,
                         ),
                         onFestive: () => _openWebExperience(
                             'https://smartbuds-poson.netlify.app/lantern2'),
+                        onArStory: () => _openWebExperience(
+                            'https://elliejourney.netlify.app/'),
                       ),
                     ),
                   ),
@@ -654,6 +656,7 @@ class _ActivityGrid extends StatelessWidget {
     required this.onArtWorld,
     required this.onArZoo,
     required this.onFestive,
+    required this.onArStory,
   });
 
   final VoidCallback onStories;
@@ -669,6 +672,7 @@ class _ActivityGrid extends StatelessWidget {
   final VoidCallback onArtWorld;
   final VoidCallback onArZoo;
   final VoidCallback onFestive;
+  final VoidCallback onArStory;
 
   @override
   Widget build(BuildContext context) {
@@ -815,6 +819,16 @@ class _ActivityGrid extends StatelessWidget {
         delayMs: 1560,
         onTap: onFestive,
         imageAsset: 'assets/images/Lantern.png',
+      ),
+      _ActivityTile(
+        emoji: '🐘',
+        title: l.tileArStoryTitle,
+        subtitle: '',
+        colors: const [Color(0xFF63E6BE), Color(0xFF0B7285)],
+        phase: 7.0,
+        delayMs: 1680,
+        onTap: onArStory,
+        imageAsset: 'assets/images/ar-stroy-crd.jpeg',
       ),
     ];
 
