@@ -22,6 +22,7 @@ class AdminOverview {
     required this.topActivities,
     this.completionsByDay = const [],
     this.childrenByAge = const [],
+    this.behavior = const BehaviorSummary(),
   });
 
   final int institutes;
@@ -40,6 +41,9 @@ class AdminOverview {
 
   /// Children grouped by age; null age = profiles without an age set.
   final List<AgeCount> childrenByAge;
+
+  /// Navigation/frustration rollup; empty on backends that predate it.
+  final BehaviorSummary behavior;
 
   factory AdminOverview.fromJson(Map<String, dynamic> json) {
     final totals = json['totals'] as Map<String, dynamic>? ?? const {};
@@ -77,8 +81,159 @@ class AdminOverview {
             count: (e['count'] as num?)?.toInt() ?? 0,
           ),
       ],
+      behavior: BehaviorSummary.fromJson(
+        json['behavior'] as Map<String, dynamic>? ?? const {},
+      ),
     );
   }
+}
+
+/// Platform-wide behavioural rollup: back presses, mid-activity exits,
+/// impatient double-taps and retries after a wrong answer.
+///
+/// An *attempt* is one time a child opened an activity; it either completed or
+/// was abandoned, so `attempts = completedPlays + abandons`. Every rate below
+/// divides by attempts, which is why none of them can exceed 100%.
+class BehaviorSummary {
+  const BehaviorSummary({
+    this.attempts = 0,
+    this.completedPlays = 0,
+    this.backPresses = 0,
+    this.rapidBacks = 0,
+    this.abandons = 0,
+    this.retries = 0,
+    this.abandonRatePercent,
+    this.signalMix = const [],
+    this.byFeature = const [],
+    this.topExitedActivities = const [],
+    this.quitDepth = const [],
+  });
+
+  final int attempts;
+  final int completedPlays;
+  final int backPresses;
+  final int rapidBacks;
+  final int abandons;
+  final int retries;
+
+  /// Share of attempts left unfinished; null when nothing has been attempted.
+  final int? abandonRatePercent;
+
+  /// Signal counts by event type; [CountSlice.label] holds the type key.
+  final List<CountSlice> signalMix;
+
+  final List<FeatureBehavior> byFeature;
+  final List<ExitedActivity> topExitedActivities;
+
+  /// How far in children were when they left; [CountSlice.label] is the
+  /// progress band ("21-40"), ordered shallowest first.
+  final List<CountSlice> quitDepth;
+
+  /// Whether there is anything to draw — the cards are hidden otherwise.
+  bool get hasData => attempts > 0 && signalMix.isNotEmpty;
+
+  factory BehaviorSummary.fromJson(Map<String, dynamic> json) {
+    final totals = json['totals'] as Map<String, dynamic>? ?? const {};
+    return BehaviorSummary(
+      attempts: (totals['attempts'] as num?)?.toInt() ?? 0,
+      completedPlays: (totals['completedPlays'] as num?)?.toInt() ?? 0,
+      backPresses: (totals['backPresses'] as num?)?.toInt() ?? 0,
+      rapidBacks: (totals['rapidBacks'] as num?)?.toInt() ?? 0,
+      abandons: (totals['abandons'] as num?)?.toInt() ?? 0,
+      retries: (totals['retries'] as num?)?.toInt() ?? 0,
+      abandonRatePercent: (totals['abandonRatePercent'] as num?)?.toInt(),
+      signalMix: [
+        for (final e in json['signalMix'] as List<dynamic>? ?? const [])
+          CountSlice(
+            label: (e as Map<String, dynamic>)['type'] as String? ?? '?',
+            count: (e['count'] as num?)?.toInt() ?? 0,
+          ),
+      ],
+      byFeature: [
+        for (final e in json['byFeature'] as List<dynamic>? ?? const [])
+          FeatureBehavior.fromJson(e as Map<String, dynamic>),
+      ],
+      topExitedActivities: [
+        for (final e
+            in json['topExitedActivities'] as List<dynamic>? ?? const [])
+          ExitedActivity.fromJson(e as Map<String, dynamic>),
+      ],
+      quitDepth: [
+        for (final e in json['quitDepth'] as List<dynamic>? ?? const [])
+          CountSlice(
+            label: (e as Map<String, dynamic>)['bucket'] as String? ?? '?',
+            count: (e['count'] as num?)?.toInt() ?? 0,
+          ),
+      ],
+    );
+  }
+}
+
+/// One feature's behavioural profile — the "which areas frustrate children"
+/// row. Rates are null when the feature has no recorded attempts.
+class FeatureBehavior {
+  const FeatureBehavior({
+    required this.source,
+    required this.attempts,
+    required this.backPresses,
+    required this.rapidBacks,
+    required this.abandons,
+    required this.retries,
+    this.backPer100Attempts,
+    this.abandonRatePercent,
+  });
+
+  final String source;
+  final int attempts;
+  final int backPresses;
+  final int rapidBacks;
+  final int abandons;
+  final int retries;
+  final double? backPer100Attempts;
+  final int? abandonRatePercent;
+
+  factory FeatureBehavior.fromJson(Map<String, dynamic> json) =>
+      FeatureBehavior(
+        source: json['source'] as String? ?? '?',
+        attempts: (json['attempts'] as num?)?.toInt() ?? 0,
+        backPresses: (json['backPresses'] as num?)?.toInt() ?? 0,
+        rapidBacks: (json['rapidBacks'] as num?)?.toInt() ?? 0,
+        abandons: (json['abandons'] as num?)?.toInt() ?? 0,
+        retries: (json['retries'] as num?)?.toInt() ?? 0,
+        backPer100Attempts: (json['backPer100Attempts'] as num?)?.toDouble(),
+        abandonRatePercent: (json['abandonRatePercent'] as num?)?.toInt(),
+      );
+}
+
+/// An activity children leave unfinished most often.
+class ExitedActivity {
+  const ExitedActivity({
+    required this.slug,
+    required this.title,
+    required this.source,
+    required this.attempts,
+    required this.abandons,
+    required this.backPresses,
+    this.abandonRatePercent,
+  });
+
+  final String slug;
+  final String title;
+  final String source;
+  final int attempts;
+  final int abandons;
+  final int backPresses;
+  final int? abandonRatePercent;
+
+  factory ExitedActivity.fromJson(Map<String, dynamic> json) => ExitedActivity(
+        slug: json['slug'] as String? ?? '?',
+        title: json['title'] as String? ?? '?',
+        source: json['source'] as String? ?? '?',
+        attempts: (json['attempts'] as num?)?.toInt() ?? 0,
+        abandons: (json['abandons'] as num?)?.toInt() ?? 0,
+        backPresses: (json['backPresses'] as num?)?.toInt() ?? 0,
+        abandonRatePercent: (json['abandonRatePercent'] as num?)?.toInt(),
+      );
 }
 
 /// One day of the completion trend: per-source counts for a calendar date.

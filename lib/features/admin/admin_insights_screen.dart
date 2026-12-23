@@ -6,13 +6,21 @@ import '../auth/data/models/auth_models.dart';
 import 'data/admin_analytics_service.dart';
 import 'data/admin_demo_data.dart';
 
-/// Super-admin insights: platform-wide usage charts (the analytics view the
-/// dashboard's "Insights" entry opens). Each dataset gets the form its job
-/// calls for — KPI stat tiles, a stacked-area trend of daily completions, a
-/// ranked bar chart of feature plays, a dot plot of average session length, a
-/// donut of users by role (the one true part-to-whole), an active-rate meter,
-/// an age-distribution column chart, and a "top activities" bar card per
-/// feature — all fed by GET /analytics/admin/overview.
+/// Super-admin insights: platform-wide charts (the analytics view the
+/// dashboard's "Insights" entry opens), in two blocks.
+///
+/// **Usage** — what children reach for: KPI stat tiles, a stacked-area trend of
+/// daily completions, a ranked bar chart of feature plays, a dot plot of
+/// average session length, a donut of users by role, an active-rate meter, an
+/// age-distribution column chart, and a "top activities" bar card per feature.
+///
+/// **Behaviour** — what they do once inside: back presses, activities left
+/// unfinished, impatient double-taps and retries after a wrong answer, as rates
+/// per attempt so popularity doesn't decide the ranking.
+///
+/// Each dataset gets the form its job calls for, and both blocks come from a
+/// single GET /analytics/admin/overview. Features keep one color throughout, so
+/// a feature is the same visual entity in every card on the screen.
 class AdminInsightsScreen extends StatefulWidget {
   const AdminInsightsScreen({super.key, this.service});
 
@@ -67,10 +75,11 @@ const _kTrendDays = 30;
 /// folds into one gray "Other" band (never a generated hue).
 const _kTrendSeries = 5;
 
-/// Ordinal ramp for the age columns — one blue, light→dark, because age is an
-/// ordered scale, not identity. Validated with the palette script (--ordinal,
-/// white surface): monotone lightness, visible step gaps, light end 2.11:1.
-const _ageRamp = [
+/// Ordinal ramp for the column charts — one blue, light→dark, for scales that
+/// are ordered rather than identities (child age, how far into an activity a
+/// child got). Validated with the palette script (--ordinal, white surface):
+/// monotone lightness, visible step gaps, light end 2.11:1.
+const _ordinalRamp = [
   Color(0xFF86B6EF),
   Color(0xFF5598E7),
   Color(0xFF2A78D6),
@@ -258,8 +267,145 @@ class _AdminInsightsScreenState extends State<AdminInsightsScreen> {
           const SizedBox(height: 16),
           _CardGrid(minCardWidth: 320, children: bars),
         ],
+        if (data.behavior.hasData) ..._behaviorSection(data.behavior, colorOf),
       ],
     );
+  }
+
+  /// The behaviour block: how children move through activities rather than how
+  /// much they finish. Kept behind its own heading because it answers a
+  /// different question from the usage charts above — not "what is popular" but
+  /// "what is children giving up on".
+  List<Widget> _behaviorSection(
+    BehaviorSummary behavior,
+    Map<String, Color> colorOf,
+  ) {
+    return [
+      const SizedBox(height: 24),
+      const _SectionHeader(
+        title: 'Behaviour',
+        subtitle: 'how children navigate activities, and where they give up',
+      ),
+      const SizedBox(height: 12),
+      _CardGrid(minCardWidth: 150, children: [
+        _StatTile(value: _fmt(behavior.backPresses), label: 'Back presses'),
+        _StatTile(
+          value: '${behavior.abandonRatePercent ?? 0}%',
+          label: 'Left unfinished',
+        ),
+        _StatTile(value: _fmt(behavior.rapidBacks), label: 'Impatient taps'),
+        _StatTile(value: _fmt(behavior.retries), label: 'Retries'),
+      ]),
+      const SizedBox(height: 12),
+      _CardGrid(
+        minCardWidth: 320,
+        children: _behaviorCards(behavior, colorOf),
+      ),
+    ];
+  }
+
+  /// The behaviour cards. Features keep the same color they wear in the usage
+  /// charts above, so a feature is one visual entity across the whole screen.
+  List<Widget> _behaviorCards(
+    BehaviorSummary behavior,
+    Map<String, Color> colorOf,
+  ) {
+    Color colorFor(String source) => colorOf[source] ?? _otherGray;
+
+    // Exit rate per feature — a rate, not a count, so a heavily played feature
+    // doesn't lead the chart on volume alone.
+    final exitRates = [
+      for (final f in behavior.byFeature)
+        if (f.abandonRatePercent != null && f.attempts > 0) f,
+    ]..sort(
+        (a, b) => b.abandonRatePercent!.compareTo(a.abandonRatePercent!),
+      );
+    final worstExitRate = exitRates.isEmpty
+        ? 1
+        : math.max(exitRates.first.abandonRatePercent!, 1);
+
+    // Back taps normalised the same way. Per 100 opens rather than per open,
+    // which keeps the numbers whole instead of a column of "1.6"s.
+    final backRates = [
+      for (final f in behavior.byFeature)
+        if ((f.backPer100Attempts ?? 0) > 0)
+          _DotRow(
+            label: _sourceLabel(f.source),
+            value: f.backPer100Attempts!,
+            display: f.backPer100Attempts!.round().toString(),
+            color: colorFor(f.source),
+          ),
+    ]..sort((a, b) => b.value.compareTo(a.value));
+
+    final quitColumns = _quitDepthColumns(behavior);
+
+    final worstExits = behavior.topExitedActivities.isEmpty
+        ? 1
+        : math.max(behavior.topExitedActivities.first.abandons, 1);
+
+    return [
+      if (exitRates.isNotEmpty)
+        _ChartCard(
+          title: 'Least finished features',
+          subtitle: 'share of opens the child left unfinished',
+          child: _Bars(rows: [
+            for (final f in exitRates)
+              _BarRow(
+                label: _sourceLabel(f.source),
+                fraction: f.abandonRatePercent! / worstExitRate,
+                display: '${f.abandonRatePercent}%',
+                color: colorFor(f.source),
+              ),
+          ]),
+        ),
+      if (backRates.isNotEmpty)
+        _ChartCard(
+          title: 'Back taps per 100 opens',
+          subtitle: 'by feature',
+          child: _DotPlot(rows: backRates),
+        ),
+      if (quitColumns.isNotEmpty)
+        _ChartCard(
+          title: 'Where children give up',
+          subtitle: 'progress reached before leaving',
+          child: _Columns(columns: quitColumns),
+        ),
+      if (behavior.topExitedActivities.isNotEmpty)
+        _ChartCard(
+          title: 'Most abandoned activities',
+          subtitle: 'exits, with the share of opens they represent',
+          child: _Bars(rows: [
+            for (final a in behavior.topExitedActivities)
+              _BarRow(
+                label: a.title,
+                fraction: a.abandons / worstExits,
+                display: a.abandonRatePercent == null
+                    ? _fmt(a.abandons)
+                    : '${_fmt(a.abandons)} · ${a.abandonRatePercent}%',
+                color: colorFor(a.source),
+              ),
+          ]),
+        ),
+    ];
+  }
+
+  /// Drop-off bands as ordered columns wearing the blue ordinal ramp — how far
+  /// in a child got is a magnitude, not an identity. Labels stay as the raw
+  /// band ("21-40%") because the column labels are single-line and narrow.
+  List<_ColumnDatum> _quitDepthColumns(BehaviorSummary behavior) {
+    final bands = behavior.quitDepth;
+    if (bands.every((b) => b.count == 0)) return const [];
+
+    return [
+      for (var i = 0; i < bands.length; i++)
+        _ColumnDatum(
+          label: '${bands[i].label}%',
+          count: bands[i].count,
+          color: _ordinalRamp[bands.length <= 1
+              ? _ordinalRamp.length ~/ 2
+              : ((i * (_ordinalRamp.length - 1)) / (bands.length - 1)).round()],
+        ),
+    ];
   }
 
   List<Widget> _chartCards(
@@ -327,7 +473,7 @@ class _AdminInsightsScreenState extends State<AdminInsightsScreen> {
         _ChartCard(
           title: 'Children by age',
           subtitle: 'all child profiles',
-          child: _AgeColumns(columns: ageColumns),
+          child: _Columns(columns: ageColumns),
         ),
     ];
   }
@@ -339,9 +485,9 @@ class _AdminInsightsScreenState extends State<AdminInsightsScreen> {
       ..sort((a, b) => (a.age ?? 999).compareTo(b.age ?? 999));
     final known = buckets.where((b) => b.age != null).length;
 
-    Color rampColor(int i) => _ageRamp[known <= 1
-        ? _ageRamp.length ~/ 2
-        : ((i * (_ageRamp.length - 1)) / (known - 1)).round()];
+    Color rampColor(int i) => _ordinalRamp[known <= 1
+        ? _ordinalRamp.length ~/ 2
+        : ((i * (_ordinalRamp.length - 1)) / (known - 1)).round()];
 
     var rank = 0;
     return [
@@ -475,6 +621,42 @@ class _CardGrid extends StatelessWidget {
         ],
       );
     });
+  }
+}
+
+/// A heading that splits the scroll into blocks answering different questions.
+/// Sits on the page background rather than in a card, so it reads as a divider
+/// between groups instead of as another chart.
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, required this.subtitle});
+
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: _T.ink,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          subtitle,
+          style: const TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: _T.inkSoft,
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -1123,7 +1305,7 @@ class _StackedAreaPainter extends CustomPainter {
       old.series != series || old.dates != dates;
 }
 
-// ── Age distribution columns ─────────────────────────────────────────────────
+// ── Ordered columns ──────────────────────────────────────────────────────────
 
 class _ColumnDatum {
   const _ColumnDatum({
@@ -1137,11 +1319,12 @@ class _ColumnDatum {
   final Color color;
 }
 
-/// Ordered column chart: one column per age bucket, value on the cap, category
+/// Ordered column chart: one column per bucket, value on the cap, category
 /// label under the baseline. Columns wear the ordinal ramp (assigned by the
-/// caller) so the age order reads light→dark.
-class _AgeColumns extends StatelessWidget {
-  const _AgeColumns({required this.columns});
+/// caller) so the bucket order reads light→dark. Labels are single-line, so
+/// callers keep them short.
+class _Columns extends StatelessWidget {
+  const _Columns({required this.columns});
 
   final List<_ColumnDatum> columns;
 

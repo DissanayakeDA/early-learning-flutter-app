@@ -72,6 +72,81 @@ final _sample = AdminOverview(
   ],
 );
 
+/// Behaviour payload whose every rate is derivable from its own counts, so the
+/// assertions below check the screen's arithmetic rather than echoing it.
+const _behavior = BehaviorSummary(
+  attempts: 1000,
+  completedPlays: 800,
+  backPresses: 1200,
+  rapidBacks: 150,
+  abandons: 200,
+  retries: 300,
+  abandonRatePercent: 20,
+  signalMix: [
+    CountSlice(label: 'BACK_PRESSED', count: 1200),
+    CountSlice(label: 'RAPID_BACK', count: 150),
+    CountSlice(label: 'ACTIVITY_ABANDONED', count: 200),
+    CountSlice(label: 'RETRY_AFTER_FAIL', count: 300),
+  ],
+  byFeature: [
+    FeatureBehavior(
+      source: 'fine_motor',
+      attempts: 500,
+      backPresses: 800,
+      rapidBacks: 100,
+      abandons: 140,
+      retries: 200,
+      backPer100Attempts: 160.0,
+      abandonRatePercent: 28,
+    ),
+    FeatureBehavior(
+      source: 'stories',
+      attempts: 500,
+      backPresses: 400,
+      rapidBacks: 50,
+      abandons: 60,
+      retries: 100,
+      backPer100Attempts: 80.0,
+      abandonRatePercent: 12,
+    ),
+  ],
+  topExitedActivities: [
+    ExitedActivity(
+      slug: 'fine_motor:tracing_curves',
+      title: 'Tracing Curves',
+      source: 'fine_motor',
+      attempts: 200,
+      abandons: 60,
+      backPresses: 120,
+      abandonRatePercent: 30,
+    ),
+  ],
+  quitDepth: [
+    CountSlice(label: '0-20', count: 30),
+    CountSlice(label: '21-40', count: 100),
+    CountSlice(label: '41-60', count: 50),
+    CountSlice(label: '61-80', count: 18),
+    CountSlice(label: '81-99', count: 2),
+  ],
+);
+
+/// [_sample] plus the behaviour rollup, kept separate so the usage-chart
+/// assertions stay unaffected by the extra cards.
+final _sampleWithBehavior = AdminOverview(
+  institutes: _sample.institutes,
+  users: _sample.users,
+  children: _sample.children,
+  usersByRole: _sample.usersByRole,
+  activeChildren: _sample.activeChildren,
+  inactiveChildren: _sample.inactiveChildren,
+  activeWindowDays: _sample.activeWindowDays,
+  featureUsage: _sample.featureUsage,
+  topActivities: _sample.topActivities,
+  completionsByDay: _sample.completionsByDay,
+  childrenByAge: _sample.childrenByAge,
+  behavior: _behavior,
+);
+
 void main() {
   testWidgets('insights screen renders bars, dots, donut, meter and tiles',
       (tester) async {
@@ -127,6 +202,73 @@ void main() {
     expect(find.text('Top Good Habits'), findsOneWidget);
     expect(find.text('The Clever Hare'), findsOneWidget);
     expect(find.text('62'), findsOneWidget);
+  });
+
+  testWidgets('behaviour block renders rates derived from the counts',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(MaterialApp(
+      home: AdminInsightsScreen(
+        service: _FakeAnalyticsService(_sampleWithBehavior),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    // Its own section, distinct from the usage charts above.
+    expect(find.text('Behaviour'), findsOneWidget);
+
+    // Headline counters, including the platform-wide unfinished share.
+    expect(find.text('Back presses'), findsOneWidget);
+    expect(find.text('1200'), findsOneWidget);
+    expect(find.text('Left unfinished'), findsOneWidget);
+    expect(find.text('20%'), findsOneWidget);
+    expect(find.text('Impatient taps'), findsOneWidget);
+    expect(find.text('Retries'), findsOneWidget);
+
+    // One card per question the block answers.
+    expect(find.text('Least finished features'), findsOneWidget);
+    expect(find.text('Back taps per 100 opens'), findsOneWidget);
+    expect(find.text('Where children give up'), findsOneWidget);
+    expect(find.text('Most abandoned activities'), findsOneWidget);
+
+    // Exit rates are shown as rates, so the heavily played feature does not
+    // automatically lead: both have 500 attempts but 28% vs 12%.
+    expect(find.text('28%'), findsOneWidget);
+    expect(find.text('12%'), findsOneWidget);
+
+    // Back taps normalised per 100 opens: 800/500 and 400/500.
+    expect(find.text('160'), findsOneWidget);
+    expect(find.text('80'), findsOneWidget);
+
+    // Drop-off bands, ordered, with the value on the column cap.
+    expect(find.text('21-40%'), findsOneWidget);
+    expect(find.text('100'), findsOneWidget);
+
+    // The worst activity carries both its count and its share of opens.
+    expect(find.text('Tracing Curves'), findsOneWidget);
+    expect(find.text('60 · 30%'), findsOneWidget);
+  });
+
+  testWidgets('behaviour block is absent when nothing has been recorded',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    // _sample carries no behaviour payload at all.
+    await tester.pumpWidget(MaterialApp(
+      home: AdminInsightsScreen(service: _FakeAnalyticsService(_sample)),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Behaviour'), findsNothing);
+    expect(find.text('Least finished features'), findsNothing);
+    expect(find.text('Where children give up'), findsNothing);
+    // The usage charts are unaffected.
+    expect(find.text('Most used features'), findsOneWidget);
   });
 
   testWidgets('empty platform falls back to sample data', (tester) async {
