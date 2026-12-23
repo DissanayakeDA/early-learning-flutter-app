@@ -73,9 +73,17 @@ class _DragPathHintState extends State<DragPathHint>
   @override
   void didUpdateWidget(covariant DragPathHint old) {
     super.didUpdateWidget(old);
-    if (widget.visible && _entry == null) {
+    // Only react to [visible] flipping — never to a plain parent rebuild.
+    // Re-showing on every rebuild puts the input-blocking overlay back after
+    // the hint has already played, and a scene that rebuilds mid-drag (to glow
+    // the hovered zone) would then have that overlay swallow the drag's
+    // hit-test: the DragTarget under the finger never enters, so even a
+    // correct drop is reported as canceled and nothing gets placed.
+    if (widget.visible == old.visible) return;
+    if (widget.visible) {
       _scheduleShow();
-    } else if (!widget.visible && _entry != null) {
+    } else {
+      _showToken++; // cancel any pending delayed show
       _hide();
     }
   }

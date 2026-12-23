@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../core/localization/localized_text.dart';
@@ -76,8 +78,10 @@ const double _kMouthH = 0.10;
 const double _kMouthX = 0.35; // left edge
 const double _kMouthY = 0.70; // top edge
 
-// Drop-zone detection – generous so small fingers hit reliably
-const double _kHitPad = 0.05;
+// Drop-zone detection – generous so small fingers hit reliably. Zones may
+// overlap at this padding; that is harmless because each one only accepts its
+// own shape, so the matching zone always wins the drop.
+const double _kHitPad = 0.08;
 
 // Placed-shape fill colours
 const _kFill = {
@@ -261,14 +265,6 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
         final double shapesH = (h * 0.17).clamp(72.0, 105.0);
         const double vPad = 10;
         const double gap = 8;
-        // Account for the glass-card padding (24px) wrapped around the face.
-        final double faceAreaH =
-            h - vPad * 2 - mascotH - gap * 2 - shapesH - 24;
-        // Face is a square: W = available width minus padding, H = W.
-        final double faceW =
-            (constraints.maxWidth - 32 - 24).clamp(100.0, 500.0);
-        // If face is taller than the area, shrink W so it fits.
-        final double finalW = (faceAreaH < faceW) ? faceAreaH : faceW;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -292,7 +288,20 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
                   borderColor: _kThemeColor,
                   padding: const EdgeInsets.all(12),
                   onReplayVoice: () => MathDub.catShapeQuiz(),
-                  child: _buildCatFaceWidget(finalW),
+                  // Size the square face from the space the card actually
+                  // hands us. Guessing it from the screen height can overshoot
+                  // (the header bar isn't in that sum), and the card clips —
+                  // a clipped drop zone stops hit-testing, so shapes dropped
+                  // on it would never land.
+                  child: LayoutBuilder(
+                    builder: (context, cardConstraints) {
+                      final double side = math
+                          .min(cardConstraints.maxWidth,
+                              cardConstraints.maxHeight)
+                          .clamp(100.0, 500.0);
+                      return _buildCatFaceWidget(side);
+                    },
+                  ),
                 ),
               ),
             ),
@@ -314,11 +323,18 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     Widget buildTarget(
         ShapeType type, double left, double top, double width, double height,
         {Key? key}) {
+      // Keep the zone inside the canvas: a Positioned that spills past the
+      // Stack still paints (Clip.none) but never hit-tests, so padding placed
+      // outside is dead space the child's finger can't use.
+      final double l = left.clamp(0.0, W);
+      final double t = top.clamp(0.0, H);
+      final double r = (left + width).clamp(0.0, W);
+      final double b = (top + height).clamp(0.0, H);
       return Positioned(
-        left: left,
-        top: top,
-        width: width,
-        height: height,
+        left: l,
+        top: t,
+        width: r - l,
+        height: b - t,
         child: DragTarget<ShapeType>(
           key: key,
           onWillAcceptWithDetails: (details) {
